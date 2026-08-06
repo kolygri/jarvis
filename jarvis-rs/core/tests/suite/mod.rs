@@ -1,4 +1,5 @@
 // Aggregates all former standalone integration tests as modules.
+use ctor::ctor;
 use jarvis_apply_patch::JARVIS_CORE_APPLY_PATCH_ARG1;
 #[cfg(unix)]
 use jarvis_exec_server::JARVIS_ARG0_EXEC_HELPER_ARG1;
@@ -7,7 +8,6 @@ use jarvis_sandboxing::landlock::JARVIS_LINUX_SANDBOX_ARG0;
 use jarvis_test_binary_support::TestBinaryDispatchGuard;
 use jarvis_test_binary_support::TestBinaryDispatchMode;
 use jarvis_test_binary_support::configure_test_binary_dispatch;
-use ctor::ctor;
 
 // This code runs before any other tests are run.
 // It allows the test binary to behave like jarvis and dispatch to apply_patch and jarvis-linux-sandbox
@@ -50,7 +50,6 @@ mod client;
 mod client_websockets;
 mod code_mode;
 mod code_mode_elicitation;
-mod jarvis_delegate;
 mod collaboration_instructions;
 mod compact;
 mod compact_remote;
@@ -74,6 +73,7 @@ mod hooks_mcp;
 mod image_rollout;
 mod injected_models_cache;
 mod items;
+mod jarvis_delegate;
 mod json_result;
 mod live_cli;
 mod mcp_auth_elicitation;

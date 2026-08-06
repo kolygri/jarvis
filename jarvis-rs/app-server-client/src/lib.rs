@@ -914,6 +914,8 @@ impl AppServerClient {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use futures::SinkExt;
+    use futures::StreamExt;
     use jarvis_app_server_protocol::AccountUpdatedNotification;
     use jarvis_app_server_protocol::ConfigRequirementsReadResponse;
     use jarvis_app_server_protocol::GetAccountResponse;
@@ -930,8 +932,6 @@ mod tests {
     use jarvis_core::init_state_db;
     use jarvis_uds::UnixListener;
     use jarvis_utils_absolute_path::AbsolutePathBuf;
-    use futures::SinkExt;
-    use futures::StreamExt;
     use pretty_assertions::assert_eq;
     use std::ops::Deref;
     use std::path::Path;
@@ -1478,8 +1478,9 @@ mod tests {
     #[tokio::test]
     async fn remote_unix_socket_typed_request_roundtrip_works() {
         let socket_dir = TempDir::new().expect("socket dir");
-        let socket_path = AbsolutePathBuf::from_absolute_path(socket_dir.path().join("jarvis.sock"))
-            .expect("socket path should resolve");
+        let socket_path =
+            AbsolutePathBuf::from_absolute_path(socket_dir.path().join("jarvis.sock"))
+                .expect("socket path should resolve");
         let mut listener = UnixListener::bind(socket_path.as_path())
             .await
             .expect("listener should bind");

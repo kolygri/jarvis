@@ -1,4 +1,12 @@
 use anyhow::Result;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_models_once;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::sse;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::wait_for_event;
 use jarvis_core::config::Constrained;
 use jarvis_login::JarvisAuth;
 use jarvis_models_manager::manager::RefreshStrategy;
@@ -12,14 +20,6 @@ use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
 use jarvis_protocol::protocol::ThreadSettingsOverrides;
 use jarvis_protocol::user_input::UserInput;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_models_once;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::sse;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::wait_for_event;
 use pretty_assertions::assert_eq;
 use wiremock::MockServer;
 

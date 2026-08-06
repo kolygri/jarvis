@@ -11,15 +11,15 @@ use crate::chatwidget::tests::helpers::render_bottom_popup;
 use crate::keymap::KeymapContext;
 use crate::test_support::test_path_display;
 use crate::tui::Tui;
+use crossterm::event::KeyCode;
+use crossterm::event::KeyEvent;
+use crossterm::event::KeyModifiers;
 use jarvis_app_server_protocol::ToolRequestUserInputOption;
 use jarvis_app_server_protocol::ToolRequestUserInputParams;
 use jarvis_app_server_protocol::ToolRequestUserInputQuestion;
 use jarvis_config::types::KeybindingSpec;
 use jarvis_config::types::KeybindingsSpec;
 use jarvis_config::types::TuiKeymap;
-use crossterm::event::KeyCode;
-use crossterm::event::KeyEvent;
-use crossterm::event::KeyModifiers;
 use pretty_assertions::assert_eq;
 
 async fn chord_app() -> Result<(App, Tui, AppServerSession)> {

@@ -1,9 +1,9 @@
 use crate::remote::RemotePluginServiceConfig;
+use http::Method;
+use http::StatusCode;
 use jarvis_http_client::RouteAwareRequestError;
 use jarvis_login::JarvisAuth;
 use jarvis_protocol::protocol::Product;
-use http::Method;
-use http::StatusCode;
 use serde::Deserialize;
 use std::time::Duration;
 use url::Url;

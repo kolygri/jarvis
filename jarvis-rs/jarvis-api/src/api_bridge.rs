@@ -6,13 +6,13 @@ use crate::rate_limits::parse_rate_limit_reached_type;
 use base64::Engine;
 use chrono::DateTime;
 use chrono::Utc;
+use http::HeaderMap;
 use jarvis_protocol::auth::PlanType;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::JarvisErrorDetails;
 use jarvis_protocol::error::RetryLimitReachedError;
 use jarvis_protocol::error::UnexpectedResponseError;
 use jarvis_protocol::error::UsageLimitReachedError;
-use http::HeaderMap;
 use serde::Deserialize;
 use serde_json::Value;
 

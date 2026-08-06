@@ -8,6 +8,7 @@ use crate::OPENAI_CURATED_MARKETPLACE_NAME;
 use crate::PluginsConfigInput;
 use crate::http_client_selector::HttpClientSelector;
 use crate::remote::RemotePluginServiceConfig;
+use http::Method;
 use jarvis_config::LoaderOverrides;
 use jarvis_config::NoopThreadConfigLoader;
 use jarvis_config::loader::load_config_layers_state;
@@ -18,7 +19,6 @@ use jarvis_http_client::OutboundProxyPolicy;
 use jarvis_http_client::RouteAwareClientPool;
 use jarvis_http_client::RouteAwareRequestBuilder;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use http::Method;
 use toml::Value;
 
 pub(crate) const TEST_CURATED_PLUGIN_SHA: &str = "0123456789abcdef0123456789abcdef01234567";
@@ -200,7 +200,8 @@ pub(crate) fn write_curated_plugin_sha_with(jarvis_home: &Path, sha: &str) {
 }
 
 pub(crate) async fn load_plugins_config(jarvis_home: &Path, cwd: &Path) -> PluginsConfigInput {
-    let jarvis_home = AbsolutePathBuf::try_from(jarvis_home).expect("jarvis home should be absolute");
+    let jarvis_home =
+        AbsolutePathBuf::try_from(jarvis_home).expect("jarvis home should be absolute");
     let cwd = AbsolutePathBuf::try_from(cwd).expect("cwd should be absolute");
     let config_layer_stack = load_config_layers_state(
         LOCAL_FS.as_ref(),

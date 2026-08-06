@@ -14,16 +14,16 @@ use jarvis_extension_api::ExtensionRegistry;
 use jarvis_extension_api::McpServerContribution;
 use jarvis_extension_api::McpServerContributionContext;
 use jarvis_login::JarvisAuth;
-use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
 use jarvis_mcp::EffectiveMcpServer;
+use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
 use jarvis_mcp::McpConfig;
 use jarvis_mcp::McpPluginAttribution;
 use jarvis_mcp::McpServerRegistration;
 use jarvis_mcp::McpToolCatalogCache;
 use jarvis_mcp::ToolInfo;
-use jarvis_mcp::jarvis_apps_mcp_server_config;
 use jarvis_mcp::configured_mcp_servers;
 use jarvis_mcp::effective_mcp_servers;
+use jarvis_mcp::jarvis_apps_mcp_server_config;
 use jarvis_plugin::AppConnectorId;
 use jarvis_protocol::capabilities::SelectedCapabilityRoot;
 

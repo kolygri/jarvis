@@ -6,7 +6,10 @@ use pretty_assertions::assert_eq;
 #[test]
 fn map_api_error_maps_server_overloaded() {
     let err = map_api_error(ApiError::ServerOverloaded);
-    assert!(matches!(err.details(), JarvisErrorDetails::ServerOverloaded));
+    assert!(matches!(
+        err.details(),
+        JarvisErrorDetails::ServerOverloaded
+    ));
 }
 
 #[test]
@@ -39,7 +42,10 @@ fn map_api_error_maps_server_overloaded_from_503_body() {
         body: Some(body),
     }));
 
-    assert!(matches!(err.details(), JarvisErrorDetails::ServerOverloaded));
+    assert!(matches!(
+        err.details(),
+        JarvisErrorDetails::ServerOverloaded
+    ));
 }
 
 #[test]

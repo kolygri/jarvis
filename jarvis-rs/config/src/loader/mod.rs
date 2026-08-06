@@ -34,6 +34,7 @@ use crate::strict_config::ignored_toml_value_field;
 use crate::strict_config::unknown_feature_toml_value_field;
 use crate::thread_config::ThreadConfigContext;
 use crate::thread_config::ThreadConfigLoader;
+use dunce::canonicalize as normalize_path;
 use jarvis_file_system::ExecutorFileSystem;
 use jarvis_git_utils::resolve_root_git_project_for_trust;
 use jarvis_protocol::config_types::ApprovalsReviewer;
@@ -43,7 +44,6 @@ use jarvis_protocol::protocol::AskForApproval;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_absolute_path::AbsolutePathBufGuard;
 use jarvis_utils_path_uri::PathUri;
-use dunce::canonicalize as normalize_path;
 use serde::Deserialize;
 use std::io;
 use std::path::Path;
@@ -1261,8 +1261,8 @@ async fn load_project_layers(
         let decision = trust_context.decision_for_dir(&dir);
         let disabled_reason = trust_context.disabled_reason_for_decision(&decision);
         let hooks_config_folder_override = trust_context.root_checkout_hooks_folder_for_dir(&dir);
-        let dot_jarvis_normalized =
-            normalize_path(dot_jarvis_abs.as_path()).unwrap_or_else(|_| dot_jarvis_abs.to_path_buf());
+        let dot_jarvis_normalized = normalize_path(dot_jarvis_abs.as_path())
+            .unwrap_or_else(|_| dot_jarvis_abs.to_path_buf());
         if dot_jarvis_abs == jarvis_home_abs || dot_jarvis_normalized == jarvis_home_normalized {
             continue;
         }

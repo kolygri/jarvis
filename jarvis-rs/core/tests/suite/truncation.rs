@@ -3,13 +3,6 @@
 
 use anyhow::Context;
 use anyhow::Result;
-use jarvis_config::types::McpServerConfig;
-use jarvis_config::types::McpServerTransportConfig;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::TempDirExt;
 use core_test_support::assert_regex_match;
 use core_test_support::responses;
@@ -26,6 +19,13 @@ use core_test_support::test_jarvis::local_selections;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
 use core_test_support::wait_for_mcp_server;
+use jarvis_config::types::McpServerConfig;
+use jarvis_config::types::McpServerTransportConfig;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
 use serde_json::Value;
 use serde_json::json;
 use std::collections::HashMap;
@@ -551,7 +551,10 @@ async fn mcp_image_output_preserves_image_and_no_text_summary() -> Result<()> {
         .await?;
 
     // Wait for completion to ensure the outbound request is captured.
-    wait_for_event(&fixture.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&fixture.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
     let output_item = final_mock.single_request().function_call_output(call_id);
     // Expect exactly the wall-time text and image item; no trailing truncation summary.
     let output = output_item.get("output").expect("output");

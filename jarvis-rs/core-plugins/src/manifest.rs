@@ -24,7 +24,8 @@ use agent_plugin_manifest::parse_agent_plugin_manifest_uri;
 
 pub type PluginManifest = jarvis_plugin::manifest::PluginManifest<AbsolutePathBuf>;
 pub type PluginManifestHooks = jarvis_plugin::manifest::PluginManifestHooks<AbsolutePathBuf>;
-pub type PluginManifestInterface = jarvis_plugin::manifest::PluginManifestInterface<AbsolutePathBuf>;
+pub type PluginManifestInterface =
+    jarvis_plugin::manifest::PluginManifestInterface<AbsolutePathBuf>;
 pub type PluginManifestMcpServers =
     jarvis_plugin::manifest::PluginManifestMcpServers<AbsolutePathBuf>;
 pub type PluginManifestPaths = jarvis_plugin::manifest::PluginManifestPaths<AbsolutePathBuf>;
@@ -424,7 +425,8 @@ fn resolve_manifest_hooks(
                 .iter()
                 .filter_map(|path| resolve_manifest_path(plugin_root, "hooks", Some(path)))
                 .collect::<Vec<_>>();
-            (!hooks.is_empty()).then_some(jarvis_plugin::manifest::PluginManifestHooks::Paths(hooks))
+            (!hooks.is_empty())
+                .then_some(jarvis_plugin::manifest::PluginManifestHooks::Paths(hooks))
         }
         RawPluginManifestHooks::Inline(hooks) => {
             Some(jarvis_plugin::manifest::PluginManifestHooks::Inline(vec![

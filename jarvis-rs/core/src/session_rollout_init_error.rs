@@ -12,7 +12,9 @@ pub(crate) fn map_session_init_error(err: &anyhow::Error, jarvis_home: &Path) ->
     {
         match store_error {
             ThreadStoreError::Unsupported { operation } => {
-                return JarvisErr::UnsupportedOperation(format!("{operation} is not supported yet"));
+                return JarvisErr::UnsupportedOperation(format!(
+                    "{operation} is not supported yet"
+                ));
             }
             ThreadStoreError::Conflict { message } => {
                 return JarvisErr::InvalidRequest(message.clone());

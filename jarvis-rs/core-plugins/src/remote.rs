@@ -5,6 +5,8 @@ use crate::store::PLUGINS_CACHE_DIR;
 use crate::store::PluginStore;
 use chrono::DateTime;
 use chrono::Utc;
+use http::Method;
+use http::StatusCode;
 use jarvis_app_server_protocol::JSONRPCErrorError;
 use jarvis_app_server_protocol::PluginAuthPolicy;
 use jarvis_app_server_protocol::PluginAvailability;
@@ -28,8 +30,6 @@ use jarvis_plugin::PluginId;
 use jarvis_plugin::app_connector_ids_from_declarations;
 use jarvis_plugin::prompt_safe_plugin_description;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use http::Method;
-use http::StatusCode;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::Value as JsonValue;
@@ -935,7 +935,8 @@ pub async fn fetch_and_cache_global_remote_plugin_catalog(
     config: &RemotePluginServiceConfig,
     auth: Option<&JarvisAuth>,
 ) -> Result<(), RemotePluginCatalogError> {
-    fetch_and_cache_remote_plugin_catalog(jarvis_home, config, auth, RemotePluginScope::Global).await
+    fetch_and_cache_remote_plugin_catalog(jarvis_home, config, auth, RemotePluginScope::Global)
+        .await
 }
 
 pub fn invalidate_cached_remote_plugin_catalog_scopes(
@@ -1064,7 +1065,8 @@ pub(crate) fn cached_remote_plugin_catalog_scopes(
     RemotePluginScope::CATALOG_CACHE_SCOPES
         .into_iter()
         .filter(|scope| {
-            catalog_cache::load_cached_directory_plugins(jarvis_home, config, auth, *scope).is_some()
+            catalog_cache::load_cached_directory_plugins(jarvis_home, config, auth, *scope)
+                .is_some()
         })
         .collect()
 }

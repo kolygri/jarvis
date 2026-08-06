@@ -122,7 +122,8 @@ pub fn prepare_validated_session_import_with_metadata_mode(
     else {
         return Ok(None);
     };
-    pending.target = match ledger::find_existing_session_import(jarvis_home, &pending.source_path)? {
+    pending.target = match ledger::find_existing_session_import(jarvis_home, &pending.source_path)?
+    {
         ledger::SessionImportSourceMapping::None => SessionImportTarget::New,
         ledger::SessionImportSourceMapping::Unique {
             source_content_sha256,

@@ -3,6 +3,7 @@ use super::intersect_permission_profiles;
 use super::merge_file_system_policy_with_additional_permissions;
 use super::normalize_additional_permissions;
 use super::should_require_platform_sandbox;
+use dunce::canonicalize;
 use jarvis_protocol::models::AdditionalPermissionProfile as PermissionProfile;
 use jarvis_protocol::models::FileSystemPermissions;
 use jarvis_protocol::models::NetworkPermissions;
@@ -13,7 +14,6 @@ use jarvis_protocol::permissions::FileSystemSandboxPolicy;
 use jarvis_protocol::permissions::FileSystemSpecialPath;
 use jarvis_protocol::permissions::NetworkSandboxPolicy;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use dunce::canonicalize;
 use pretty_assertions::assert_eq;
 #[cfg(unix)]
 use std::path::Path;

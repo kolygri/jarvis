@@ -1057,7 +1057,10 @@ impl ThreadHistoryBuilder {
         self.upsert_item_in_current_turn(item);
     }
 
-    fn handle_collab_close_end(&mut self, payload: &jarvis_protocol::protocol::CollabCloseEndEvent) {
+    fn handle_collab_close_end(
+        &mut self,
+        payload: &jarvis_protocol::protocol::CollabCloseEndEvent,
+    ) {
         let status = match &payload.status {
             AgentStatus::Errored(_) | AgentStatus::NotFound => CollabAgentToolCallStatus::Failed,
             _ => CollabAgentToolCallStatus::Completed,
@@ -1529,9 +1532,9 @@ fn convert_dynamic_tool_content_items(
         .iter()
         .cloned()
         .map(|item| match item {
-            jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputText { text } => {
-                DynamicToolCallOutputContentItem::InputText { text }
-            }
+            jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputText {
+                text,
+            } => DynamicToolCallOutputContentItem::InputText { text },
             jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputImage {
                 image_url,
             } => DynamicToolCallOutputContentItem::InputImage { image_url },
@@ -1645,7 +1648,6 @@ mod tests {
     use jarvis_protocol::protocol::AgentReasoningEvent;
     use jarvis_protocol::protocol::AgentReasoningRawContentEvent;
     use jarvis_protocol::protocol::ApplyPatchApprovalRequestEvent;
-    use jarvis_protocol::protocol::JarvisErrorInfo;
     use jarvis_protocol::protocol::CompactedItem;
     use jarvis_protocol::protocol::DynamicToolCallResponseEvent;
     use jarvis_protocol::protocol::EnteredReviewModeEvent;
@@ -1654,6 +1656,7 @@ mod tests {
     use jarvis_protocol::protocol::ExecCommandSource;
     use jarvis_protocol::protocol::ExitedReviewModeEvent;
     use jarvis_protocol::protocol::ItemStartedEvent;
+    use jarvis_protocol::protocol::JarvisErrorInfo;
     use jarvis_protocol::protocol::McpInvocation;
     use jarvis_protocol::protocol::McpToolCallEndEvent;
     use jarvis_protocol::protocol::PatchApplyBeginEvent;

@@ -59,9 +59,13 @@ fn global_catalog_cache_reuses_legacy_cache_file() {
     let contents = serde_json::to_string_pretty(&legacy_cache).expect("serialize legacy cache");
     jarvis_utils_path::write_atomically(&legacy_cache_path, &contents).expect("write legacy cache");
 
-    let cached =
-        load_cached_directory_plugins(jarvis_home.path(), &config, &auth, RemotePluginScope::Global)
-            .expect("load legacy global cache");
+    let cached = load_cached_directory_plugins(
+        jarvis_home.path(),
+        &config,
+        &auth,
+        RemotePluginScope::Global,
+    )
+    .expect("load legacy global cache");
     assert!(cached.plugins.is_empty());
     assert_eq!(cached.freshness, RemotePluginCatalogCacheFreshness::Stale);
 
@@ -96,8 +100,13 @@ fn header_auth_does_not_cache_private_catalogs_without_a_stable_identity() {
         &[],
     );
     assert!(
-        load_cached_directory_plugins(jarvis_home.path(), &config, &auth, RemotePluginScope::Global)
-            .is_some()
+        load_cached_directory_plugins(
+            jarvis_home.path(),
+            &config,
+            &auth,
+            RemotePluginScope::Global
+        )
+        .is_some()
     );
 
     for scope in [RemotePluginScope::User, RemotePluginScope::Workspace] {

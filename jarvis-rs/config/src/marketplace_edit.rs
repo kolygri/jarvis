@@ -38,7 +38,10 @@ pub fn record_user_marketplace(
     fs::write(config_path, doc.to_string())
 }
 
-pub fn remove_user_marketplace(jarvis_home: &Path, marketplace_name: &str) -> std::io::Result<bool> {
+pub fn remove_user_marketplace(
+    jarvis_home: &Path,
+    marketplace_name: &str,
+) -> std::io::Result<bool> {
     let outcome = remove_user_marketplace_config(jarvis_home, marketplace_name)?;
     Ok(outcome == RemoveMarketplaceConfigOutcome::Removed)
 }

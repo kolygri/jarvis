@@ -1,7 +1,7 @@
+use http::Method;
 use jarvis_http_client::OutboundProxyPolicy;
 use jarvis_http_client::RouteAwareClientPool;
 use jarvis_http_client::RouteAwareRequestBuilder;
-use http::Method;
 use std::fmt::Debug;
 
 /// Builds requests whose URL is also used to resolve their outbound route.

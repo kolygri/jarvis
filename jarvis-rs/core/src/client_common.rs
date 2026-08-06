@@ -1,3 +1,4 @@
+use futures::Stream;
 pub use jarvis_api::ResponseEvent;
 use jarvis_protocol::error::Result;
 use jarvis_protocol::models::BaseInstructions;
@@ -5,7 +6,6 @@ use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::FunctionCallOutputContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_tools::ToolSpec;
-use futures::Stream;
 use serde_json::Value;
 use std::pin::Pin;
 use std::task::Context;

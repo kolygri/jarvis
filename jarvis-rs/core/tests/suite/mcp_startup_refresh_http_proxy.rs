@@ -2,6 +2,14 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 use anyhow::Result;
+use core_test_support::apps_test_server::AppsTestServer;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_target_windows;
+use core_test_support::test_jarvis::local_selections;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::test_jarvis::turn_permission_fields;
+use core_test_support::wait_for_mcp_server;
 use jarvis_config::DEFAULT_MCP_SERVER_ENVIRONMENT_ID;
 use jarvis_config::McpServerConfig;
 use jarvis_config::McpServerTransportConfig;
@@ -13,14 +21,6 @@ use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::apps_test_server::AppsTestServer;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_target_windows;
-use core_test_support::test_jarvis::local_selections;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::test_jarvis::turn_permission_fields;
-use core_test_support::wait_for_mcp_server;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -157,7 +157,10 @@ async fn local_mcp_startup_and_refresh_use_configured_http_client() -> Result<()
         .mcp_servers
         .set(servers)
         .expect("test MCP servers should accept the refreshed configuration");
-    fixture.jarvis.refresh_runtime_config(refreshed_config).await;
+    fixture
+        .jarvis
+        .refresh_runtime_config(refreshed_config)
+        .await;
     let result = fixture
         .jarvis
         .call_mcp_tool(

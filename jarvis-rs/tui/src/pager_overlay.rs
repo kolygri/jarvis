@@ -1086,8 +1086,8 @@ fn render_offset_content(
 mod tests {
     use super::*;
     use crate::history_cell::ReviewDecision;
-    use jarvis_app_server_protocol::CommandExecutionSource as ExecCommandSource;
     use insta::assert_snapshot;
+    use jarvis_app_server_protocol::CommandExecutionSource as ExecCommandSource;
     use pretty_assertions::assert_eq;
     use std::collections::HashMap;
     use std::path::PathBuf;

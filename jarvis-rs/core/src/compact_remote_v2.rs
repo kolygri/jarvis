@@ -20,13 +20,14 @@ use crate::hook_runtime::PostCompactHookOutcome;
 use crate::hook_runtime::PreCompactHookOutcome;
 use crate::hook_runtime::run_post_compact_hooks;
 use crate::hook_runtime::run_pre_compact_hooks;
-use crate::responses_metadata::JarvisResponsesMetadata;
 use crate::responses_metadata::CompactionTurnMetadata;
+use crate::responses_metadata::JarvisResponsesMetadata;
 use crate::responses_retry::ResponsesStreamRequest;
 use crate::responses_retry::handle_retryable_response_stream_error;
 use crate::session::session::Session;
 use crate::session::step_context::StepContext;
 use crate::session::turn_context::TurnContext;
+use futures::StreamExt;
 use jarvis_analytics::CompactionImplementation;
 use jarvis_analytics::CompactionPhase;
 use jarvis_analytics::CompactionReason;
@@ -47,7 +48,6 @@ use jarvis_rollout_trace::CompactionCheckpointTracePayload;
 use jarvis_rollout_trace::InferenceTraceContext;
 use jarvis_utils_output_truncation::approx_token_count;
 use jarvis_utils_output_truncation::truncate_text;
-use futures::StreamExt;
 use tokio_util::sync::CancellationToken;
 
 #[path = "compact_remote_v2_attempt.rs"]

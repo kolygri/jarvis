@@ -1,7 +1,4 @@
 use anyhow::Result;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::responses::ev_response_created;
 use core_test_support::responses::mount_sse_once;
 use core_test_support::responses::sse;
@@ -9,6 +6,9 @@ use core_test_support::responses::start_mock_server;
 use core_test_support::skip_if_no_network;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 

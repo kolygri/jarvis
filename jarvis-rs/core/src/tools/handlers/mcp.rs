@@ -16,6 +16,7 @@ use crate::tools::registry::PostToolUsePayload;
 use crate::tools::registry::PreToolUsePayload;
 use crate::tools::registry::ToolExecutor;
 use crate::tools::registry::ToolTelemetryTags;
+use futures::future::BoxFuture;
 use jarvis_mcp::ToolInfo;
 use jarvis_tools::ResponsesApiNamespace;
 use jarvis_tools::ResponsesApiNamespaceTool;
@@ -26,7 +27,6 @@ use jarvis_tools::ToolSpec;
 use jarvis_tools::agent_plugin_mcp_tool_to_responses_api_tool;
 use jarvis_tools::mcp_tool_to_responses_api_tool;
 use jarvis_utils_string::take_bytes_at_char_boundary;
-use futures::future::BoxFuture;
 use serde_json::Map;
 use serde_json::Value;
 

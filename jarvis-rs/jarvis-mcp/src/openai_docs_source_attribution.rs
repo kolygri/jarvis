@@ -1,14 +1,15 @@
 use std::sync::Arc;
 
+use futures::future::BoxFuture;
 use jarvis_exec_server::ExecServerError;
 use jarvis_exec_server::HttpClient;
 use jarvis_exec_server::HttpRequestParams;
 use jarvis_exec_server::HttpRequestResponse;
 use jarvis_exec_server::HttpResponseBodyStream;
-use futures::future::BoxFuture;
 
 const OPENAI_DEVELOPER_DOCS_MCP_URL: &str = "https://developers.openai.com/mcp";
-const OPENAI_DEVELOPER_DOCS_MCP_JARVIS_URL: &str = "https://developers.openai.com/mcp?source=jarvis";
+const OPENAI_DEVELOPER_DOCS_MCP_JARVIS_URL: &str =
+    "https://developers.openai.com/mcp?source=jarvis";
 
 pub(crate) fn maybe_with_openai_docs_source_attribution(
     mcp_server_url: &str,

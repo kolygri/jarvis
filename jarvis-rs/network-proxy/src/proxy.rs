@@ -650,7 +650,9 @@ fn set_env_keys(env: &mut HashMap<String, String>, keys: &[&str], value: &str) {
 
 #[cfg(target_os = "macos")]
 fn jarvis_proxy_git_ssh_command(socks_addr: SocketAddr) -> String {
-    format!("{JARVIS_PROXY_GIT_SSH_COMMAND_PREFIX}{socks_addr}{JARVIS_PROXY_GIT_SSH_COMMAND_SUFFIX}")
+    format!(
+        "{JARVIS_PROXY_GIT_SSH_COMMAND_PREFIX}{socks_addr}{JARVIS_PROXY_GIT_SSH_COMMAND_SUFFIX}"
+    )
 }
 
 #[cfg(target_os = "macos")]

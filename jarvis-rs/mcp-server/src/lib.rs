@@ -30,10 +30,10 @@ use tracing_subscriber::EnvFilter;
 use tracing_subscriber::prelude::*;
 
 mod active_turn_registry;
-mod jarvis_tool_config;
-mod jarvis_tool_runner;
 mod exec_approval;
 mod extension_event_sink;
+mod jarvis_tool_config;
+mod jarvis_tool_runner;
 pub(crate) mod message_processor;
 mod outgoing_message;
 mod patch_approval;
@@ -43,10 +43,10 @@ use crate::outgoing_message::OutgoingJsonRpcMessage;
 use crate::outgoing_message::OutgoingMessage;
 use crate::outgoing_message::OutgoingMessageSender;
 
-pub use crate::jarvis_tool_config::JarvisToolCallParam;
-pub use crate::jarvis_tool_config::JarvisToolCallReplyParam;
 pub use crate::exec_approval::ExecApprovalElicitRequestParams;
 pub use crate::exec_approval::ExecApprovalResponse;
+pub use crate::jarvis_tool_config::JarvisToolCallParam;
+pub use crate::jarvis_tool_config::JarvisToolCallReplyParam;
 pub use crate::patch_approval::PatchApprovalElicitRequestParams;
 pub use crate::patch_approval::PatchApprovalResponse;
 

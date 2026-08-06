@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use chrono::DateTime;
 use chrono::Utc;
+use futures::StreamExt;
 use jarvis_arg0::Arg0DispatchPaths;
 use jarvis_core::ThreadManager;
 use jarvis_core::config::ConfigOverrides;
@@ -38,7 +39,6 @@ use jarvis_thread_store::ThreadMetadataPatch;
 use jarvis_thread_store::ThreadPersistenceMetadata;
 use jarvis_thread_store::ThreadStore;
 use jarvis_thread_store::UpdateThreadMetadataParams;
-use futures::StreamExt;
 use tokio::sync::Semaphore;
 
 use crate::config_manager::ConfigManager;
@@ -367,7 +367,11 @@ impl ExternalAgentSessionImporter {
     ) -> Result<Option<PendingSessionImport>, SessionImportStepFailure> {
         let jarvis_home = self.jarvis_home.clone();
         tokio::task::spawn_blocking(move || {
-            prepare_validated_session_import_with_metadata_mode(&jarvis_home, session, metadata_mode)
+            prepare_validated_session_import_with_metadata_mode(
+                &jarvis_home,
+                session,
+                metadata_mode,
+            )
         })
         .await
         .map_err(|err| {

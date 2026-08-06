@@ -17,6 +17,9 @@ use crate::legacy_core::config::bootstrap_auth_config;
 use crate::legacy_core::config::load_config_toml_with_layer_stack;
 use crate::legacy_core::config::resolve_oss_provider;
 use crate::legacy_core::config::resolve_profile_v2_config_path;
+use color_eyre::eyre::Result;
+use color_eyre::eyre::WrapErr;
+use color_eyre::eyre::eyre;
 use jarvis_app_server_protocol::Thread as AppServerThread;
 use jarvis_app_server_protocol::ThreadListParams;
 use jarvis_app_server_protocol::ThreadSortKey;
@@ -31,9 +34,6 @@ use jarvis_protocol::ThreadId;
 use jarvis_utils_cli::CliConfigOverrides;
 use jarvis_utils_home_dir::find_jarvis_home;
 use jarvis_utils_oss::get_default_model_for_oss_provider;
-use color_eyre::eyre::Result;
-use color_eyre::eyre::WrapErr;
-use color_eyre::eyre::eyre;
 
 use super::RemoteAppServerEndpoint;
 

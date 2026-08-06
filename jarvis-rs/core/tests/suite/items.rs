@@ -1,25 +1,6 @@
 #![cfg(not(target_os = "windows"))]
 
 use anyhow::Ok;
-use jarvis_features::Feature;
-use jarvis_protocol::config_types::CollaborationMode;
-use jarvis_protocol::config_types::ModeKind;
-use jarvis_protocol::config_types::Settings;
-use jarvis_protocol::items::AgentMessageContent;
-use jarvis_protocol::items::TurnItem;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::models::WebSearchAction;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::ItemCompletedEvent;
-use jarvis_protocol::protocol::ItemStartedEvent;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
-use jarvis_protocol::protocol::ThreadHistoryMode;
-use jarvis_protocol::user_input::ByteRange;
-use jarvis_protocol::user_input::TextElement;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::PathBufExt;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
@@ -42,6 +23,25 @@ use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event;
 use core_test_support::wait_for_event_match;
+use jarvis_features::Feature;
+use jarvis_protocol::config_types::CollaborationMode;
+use jarvis_protocol::config_types::ModeKind;
+use jarvis_protocol::config_types::Settings;
+use jarvis_protocol::items::AgentMessageContent;
+use jarvis_protocol::items::TurnItem;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::models::WebSearchAction;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::ItemCompletedEvent;
+use jarvis_protocol::protocol::ItemStartedEvent;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::RolloutItem;
+use jarvis_protocol::protocol::RolloutLine;
+use jarvis_protocol::protocol::ThreadHistoryMode;
+use jarvis_protocol::user_input::ByteRange;
+use jarvis_protocol::user_input::TextElement;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 
 fn disabled_plan_turn(
@@ -178,7 +178,8 @@ async fn assistant_message_item_is_emitted() -> anyhow::Result<()> {
     .await;
 
     assert_eq!(started.id, completed.id);
-    let Some(jarvis_protocol::items::AgentMessageContent::Text { text }) = completed.content.first()
+    let Some(jarvis_protocol::items::AgentMessageContent::Text { text }) =
+        completed.content.first()
     else {
         panic!("expected agent message text content");
     };

@@ -4,6 +4,7 @@ use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
+use http::HeaderMap;
 use jarvis_api::AgentIdentityTelemetry;
 use jarvis_api::ModelsClient;
 use jarvis_api::RequestTelemetry;
@@ -29,7 +30,6 @@ use jarvis_protocol::error::Result as CoreResult;
 use jarvis_protocol::openai_models::ModelInfo;
 use jarvis_response_debug_context::extract_response_debug_context;
 use jarvis_response_debug_context::telemetry_transport_error_message;
-use http::HeaderMap;
 use tokio::time::timeout;
 
 use crate::auth::agent_identity_telemetry;
@@ -86,7 +86,8 @@ impl OpenAiModelsEndpoint {
         let request_url =
             ModelsClient::<ReqwestTransport>::request_url(&api_provider, client_version);
         let auth_telemetry = auth_header_telemetry(api_auth.as_ref());
-        let agent_identity_telemetry = if let Some(JarvisAuth::AgentIdentity(auth)) = auth.as_ref() {
+        let agent_identity_telemetry = if let Some(JarvisAuth::AgentIdentity(auth)) = auth.as_ref()
+        {
             Some(agent_identity_telemetry(auth))
         } else {
             None

@@ -4,10 +4,10 @@ use std::io;
 use std::path::Path;
 use std::path::PathBuf;
 
-use jarvis_utils_absolute_path::AbsolutePathBuf;
-use jarvis_utils_absolute_path::canonicalize_preserving_symlinks;
 use globset::GlobBuilder;
 use globset::GlobMatcher;
+use jarvis_utils_absolute_path::AbsolutePathBuf;
+use jarvis_utils_absolute_path::canonicalize_preserving_symlinks;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde::Serialize;
@@ -2189,12 +2189,10 @@ mod tests {
                 .contains(&explicit_dot_jarvis),
             "explicit .jarvis rule should win over the default protected carveout"
         );
-        assert!(
-            policy.can_write_path_with_cwd(
-                explicit_dot_jarvis.join("config.toml").as_path(),
-                cwd.path()
-            )
-        );
+        assert!(policy.can_write_path_with_cwd(
+            explicit_dot_jarvis.join("config.toml").as_path(),
+            cwd.path()
+        ));
     }
 
     #[test]

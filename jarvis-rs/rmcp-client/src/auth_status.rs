@@ -3,11 +3,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Result;
-use jarvis_exec_server::HttpClient;
-use jarvis_protocol::protocol::McpAuthStatus;
 use futures::FutureExt;
 use http::HeaderMap;
 use http::header::AUTHORIZATION;
+use jarvis_exec_server::HttpClient;
+use jarvis_protocol::protocol::McpAuthStatus;
 use rmcp::transport::AuthorizationManager;
 use rmcp::transport::auth::AuthError;
 use tracing::debug;
@@ -299,6 +299,7 @@ mod tests {
     use axum::http::StatusCode;
     use axum::http::header::WWW_AUTHENTICATE;
     use axum::routing::get;
+    use futures::future::BoxFuture;
     use jarvis_exec_server::ExecServerError;
     use jarvis_exec_server::HttpRedirectPolicy;
     use jarvis_exec_server::HttpRequestParams;
@@ -307,7 +308,6 @@ mod tests {
     use jarvis_exec_server::RouteAwareHttpClient;
     use jarvis_http_client::HttpClientFactory;
     use jarvis_http_client::OutboundProxyPolicy;
-    use futures::future::BoxFuture;
     use pretty_assertions::assert_eq;
     use serial_test::serial;
     use std::collections::HashMap;

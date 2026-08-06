@@ -15,6 +15,9 @@ use axum::http::StatusCode;
 use axum::http::Uri;
 use axum::http::header::AUTHORIZATION;
 use axum::routing::get;
+use core_test_support::assert_regex_match;
+use core_test_support::responses;
+use core_test_support::responses::ResponseMock;
 use jarvis_app_server_protocol::ApprovalsReviewer;
 use jarvis_app_server_protocol::AskForApproval;
 use jarvis_app_server_protocol::ClientInfo;
@@ -42,9 +45,6 @@ use jarvis_app_server_protocol::UserInput as V2UserInput;
 use jarvis_config::types::AuthCredentialsStoreMode;
 use jarvis_mcp::MCP_TOOL_JARVIS_APPS_META_KEY;
 use jarvis_protocol::mcp_approval_meta as approval_meta;
-use core_test_support::assert_regex_match;
-use core_test_support::responses;
-use core_test_support::responses::ResponseMock;
 use pretty_assertions::assert_eq;
 use rmcp::handler::server::ServerHandler;
 use rmcp::model::BooleanSchema;
@@ -288,7 +288,11 @@ async fn openai_form_capability_follows_the_turn_starting_connection() -> Result
     let (responses_server, response_mock, apps_server_url, apps_server_handle) =
         start_elicitation_services(ElicitationScenario::OpenAiForm).await?;
     let jarvis_home = TempDir::new()?;
-    write_config_toml(jarvis_home.path(), &responses_server.uri(), &apps_server_url)?;
+    write_config_toml(
+        jarvis_home.path(),
+        &responses_server.uri(),
+        &apps_server_url,
+    )?;
     write_chatgpt_auth(
         jarvis_home.path(),
         ChatGptAuthFixture::new("chatgpt-token")
@@ -562,7 +566,11 @@ impl ElicitationRoundTripFixture {
         let (responses_server, response_mock, apps_server_url, apps_server_handle) =
             start_elicitation_services(scenario).await?;
         let jarvis_home = TempDir::new()?;
-        write_config_toml(jarvis_home.path(), &responses_server.uri(), &apps_server_url)?;
+        write_config_toml(
+            jarvis_home.path(),
+            &responses_server.uri(),
+            &apps_server_url,
+        )?;
         let strict = if let ElicitationScenario::Strict(strict) = scenario {
             Some(strict)
         } else {

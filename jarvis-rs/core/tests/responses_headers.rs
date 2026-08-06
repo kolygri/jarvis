@@ -1,6 +1,12 @@
 use std::process::Command;
 use std::sync::Arc;
 
+use core_test_support::TestJarvisResponsesRequestKind;
+use core_test_support::load_default_config_for_test;
+use core_test_support::responses;
+use core_test_support::responses_metadata as test_responses_metadata;
+use core_test_support::test_jarvis::test_jarvis;
+use futures::StreamExt;
 use jarvis_core::ModelClient;
 use jarvis_core::Prompt;
 use jarvis_core::ResponseEvent;
@@ -16,12 +22,6 @@ use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::SubAgentSource;
-use core_test_support::TestJarvisResponsesRequestKind;
-use core_test_support::load_default_config_for_test;
-use core_test_support::responses;
-use core_test_support::responses_metadata as test_responses_metadata;
-use core_test_support::test_jarvis::test_jarvis;
-use futures::StreamExt;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 use wiremock::matchers::header;
@@ -456,7 +456,10 @@ async fn responses_stream_includes_turn_metadata_header_for_git_workspace_e2e() 
         responses::ev_completed("resp-1"),
     ]);
 
-    let test = test_jarvis().build(&server).await.expect("build test jarvis");
+    let test = test_jarvis()
+        .build(&server)
+        .await
+        .expect("build test jarvis");
     let cwd = test.cwd_path();
 
     let first_request = responses::mount_sse_once(&server, response_body.clone()).await;

@@ -1,3 +1,4 @@
+use futures::StreamExt;
 use jarvis_core::JarvisThread;
 use jarvis_core::ModelClient;
 use jarvis_core::NewThread;
@@ -34,7 +35,6 @@ use jarvis_protocol::user_input::UserInput;
 use jarvis_rollout_trace::InferenceTraceContext;
 use jarvis_state::StateRuntime;
 use jarvis_terminal_detection::user_agent;
-use futures::StreamExt;
 use std::sync::Arc;
 use std::time::Duration;
 

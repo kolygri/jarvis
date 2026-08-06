@@ -22,13 +22,13 @@ use tokio::io::AsyncWriteExt;
 use tokio::time::timeout;
 
 use super::prepare_exec_request;
-#[cfg(unix)]
-use crate::JARVIS_ARG0_EXEC_HELPER_ARG1;
 use crate::ExecParams;
 #[cfg(any(unix, windows))]
 use crate::ExecServerRuntimePaths;
 #[cfg(any(unix, windows))]
 use crate::FileSystemSandboxContext;
+#[cfg(unix)]
+use crate::JARVIS_ARG0_EXEC_HELPER_ARG1;
 use crate::ProcessId;
 
 #[cfg(unix)]

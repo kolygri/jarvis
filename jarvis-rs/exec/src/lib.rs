@@ -13,6 +13,43 @@ pub(crate) mod exec_events;
 pub use cli::Cli;
 pub use cli::Command;
 pub use cli::ReviewArgs;
+use event_processor_with_human_output::EventProcessorWithHumanOutput;
+pub use event_processor_with_jsonl_output::CollectedThreadEvents;
+pub use event_processor_with_jsonl_output::EventProcessorWithJsonOutput;
+pub use event_processor_with_jsonl_output::JarvisStatus;
+pub use exec_events::AgentMessageItem;
+pub use exec_events::CollabAgentState;
+pub use exec_events::CollabAgentStatus;
+pub use exec_events::CollabTool;
+pub use exec_events::CollabToolCallItem;
+pub use exec_events::CollabToolCallStatus;
+pub use exec_events::CommandExecutionItem;
+pub use exec_events::CommandExecutionStatus;
+pub use exec_events::ErrorItem;
+pub use exec_events::FileChangeItem;
+pub use exec_events::FileUpdateChange;
+pub use exec_events::ItemCompletedEvent;
+pub use exec_events::ItemStartedEvent;
+pub use exec_events::ItemUpdatedEvent;
+pub use exec_events::McpToolCallItem;
+pub use exec_events::McpToolCallItemError;
+pub use exec_events::McpToolCallItemResult;
+pub use exec_events::McpToolCallStatus;
+pub use exec_events::PatchApplyStatus;
+pub use exec_events::PatchChangeKind;
+pub use exec_events::ReasoningItem;
+pub use exec_events::ThreadErrorEvent;
+pub use exec_events::ThreadEvent;
+pub use exec_events::ThreadItem as ExecThreadItem;
+pub use exec_events::ThreadItemDetails;
+pub use exec_events::ThreadStartedEvent;
+pub use exec_events::TodoItem;
+pub use exec_events::TodoListItem;
+pub use exec_events::TurnCompletedEvent;
+pub use exec_events::TurnFailedEvent;
+pub use exec_events::TurnStartedEvent;
+pub use exec_events::Usage;
+pub use exec_events::WebSearchItem;
 use jarvis_app_server_client::DEFAULT_IN_PROCESS_CHANNEL_CAPACITY;
 use jarvis_app_server_client::EnvironmentManager;
 use jarvis_app_server_client::ExecServerRuntimePaths;
@@ -100,43 +137,6 @@ use jarvis_utils_absolute_path::canonicalize_existing_preserving_symlinks;
 use jarvis_utils_cli::SharedCliOptions;
 use jarvis_utils_oss::ensure_oss_provider_ready;
 use jarvis_utils_oss::get_default_model_for_oss_provider;
-use event_processor_with_human_output::EventProcessorWithHumanOutput;
-pub use event_processor_with_jsonl_output::JarvisStatus;
-pub use event_processor_with_jsonl_output::CollectedThreadEvents;
-pub use event_processor_with_jsonl_output::EventProcessorWithJsonOutput;
-pub use exec_events::AgentMessageItem;
-pub use exec_events::CollabAgentState;
-pub use exec_events::CollabAgentStatus;
-pub use exec_events::CollabTool;
-pub use exec_events::CollabToolCallItem;
-pub use exec_events::CollabToolCallStatus;
-pub use exec_events::CommandExecutionItem;
-pub use exec_events::CommandExecutionStatus;
-pub use exec_events::ErrorItem;
-pub use exec_events::FileChangeItem;
-pub use exec_events::FileUpdateChange;
-pub use exec_events::ItemCompletedEvent;
-pub use exec_events::ItemStartedEvent;
-pub use exec_events::ItemUpdatedEvent;
-pub use exec_events::McpToolCallItem;
-pub use exec_events::McpToolCallItemError;
-pub use exec_events::McpToolCallItemResult;
-pub use exec_events::McpToolCallStatus;
-pub use exec_events::PatchApplyStatus;
-pub use exec_events::PatchChangeKind;
-pub use exec_events::ReasoningItem;
-pub use exec_events::ThreadErrorEvent;
-pub use exec_events::ThreadEvent;
-pub use exec_events::ThreadItem as ExecThreadItem;
-pub use exec_events::ThreadItemDetails;
-pub use exec_events::ThreadStartedEvent;
-pub use exec_events::TodoItem;
-pub use exec_events::TodoListItem;
-pub use exec_events::TurnCompletedEvent;
-pub use exec_events::TurnFailedEvent;
-pub use exec_events::TurnStartedEvent;
-pub use exec_events::Usage;
-pub use exec_events::WebSearchItem;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;
@@ -238,7 +238,10 @@ fn exec_stderr_env_filter() -> EnvFilter {
 
 pub async fn run_main(cli: Cli, arg0_paths: Arg0DispatchPaths) -> anyhow::Result<()> {
     if let Err(err) = set_default_originator("jarvis_exec".to_string()) {
-        tracing::warn!(?err, "Failed to set jarvis exec originator override {err:?}");
+        tracing::warn!(
+            ?err,
+            "Failed to set jarvis exec originator override {err:?}"
+        );
     }
 
     let Cli {

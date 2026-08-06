@@ -62,7 +62,8 @@ pub async fn load_auth_manager(
     let mut auth_config = config.auth_config();
     auth_config.chatgpt_base_url = chatgpt_base_url.or(Some(config.chatgpt_base_url.clone()));
     let auth_manager =
-        AuthManager::shared_from_auth_config(auth_config, /*enable_jarvis_api_key_env*/ false).await;
+        AuthManager::shared_from_auth_config(auth_config, /*enable_jarvis_api_key_env*/ false)
+            .await;
     (Some(auth_manager), http_client_factory)
 }
 

@@ -1,11 +1,11 @@
 use std::borrow::Cow;
 use std::collections::HashMap;
 
+use futures::TryStreamExt;
 use jarvis_app_server_protocol::ThreadItem;
 use jarvis_app_server_protocol::UserInput;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::protocol::strip_user_message_prefix;
-use futures::TryStreamExt;
 use pulldown_cmark::Event;
 use pulldown_cmark::Parser;
 use pulldown_cmark::TagEnd;

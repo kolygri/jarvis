@@ -729,6 +729,8 @@ mod tests {
     use axum::Router;
     use axum::routing::get;
     use axum::routing::post;
+    use futures::future::BoxFuture;
+    use http::HeaderMap;
     use jarvis_config::types::AuthKeyringBackendKind;
     use jarvis_config::types::OAuthCredentialsStoreMode;
     use jarvis_exec_server::ExecServerError;
@@ -739,8 +741,6 @@ mod tests {
     use jarvis_exec_server::RouteAwareHttpClient;
     use jarvis_http_client::HttpClientFactory;
     use jarvis_http_client::OutboundProxyPolicy;
-    use futures::future::BoxFuture;
-    use http::HeaderMap;
     use pretty_assertions::assert_eq;
     use serde_json::json;
     use tokio::net::TcpListener;

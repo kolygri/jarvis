@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use futures::StreamExt;
 use jarvis_exec_server::ExecutorFileSystem;
 use jarvis_protocol::protocol::SkillScope;
 use jarvis_skills::ParsedSkillFrontmatter;
@@ -7,7 +8,6 @@ use jarvis_skills::SkillMetadata;
 use jarvis_skills::parse_skill_frontmatter_metadata;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 use tracing::error;
 
 use super::MAX_QUALIFIED_NAME_LEN;

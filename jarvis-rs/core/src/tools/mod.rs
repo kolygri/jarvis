@@ -20,6 +20,7 @@ pub(crate) mod tool_dispatch_trace;
 use std::borrow::Cow;
 
 use crate::session::turn_context::TurnContext;
+pub(crate) use executed_tool_calls::ExecutedToolCallRecorder;
 use jarvis_features::Feature;
 use jarvis_protocol::exec_output::ExecToolCallOutput;
 use jarvis_protocol::openai_models::ToolMode;
@@ -27,7 +28,6 @@ use jarvis_tools::ToolName;
 use jarvis_utils_output_truncation::TruncationPolicy;
 use jarvis_utils_output_truncation::formatted_truncate_text;
 use jarvis_utils_output_truncation::truncate_text;
-pub(crate) use executed_tool_calls::ExecutedToolCallRecorder;
 pub use router::ToolRouter;
 
 // Telemetry preview limits: keep log events smaller than model budgets.

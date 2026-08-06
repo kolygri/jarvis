@@ -4,13 +4,6 @@ use core_test_support::test_jarvis::local_selections;
 use std::fs;
 
 use assert_matches::assert_matches;
-use jarvis_protocol::items::TurnItem;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::plan_tool::StepStatus;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::TempDirExt;
 use core_test_support::assert_regex_match;
 use core_test_support::responses;
@@ -27,6 +20,13 @@ use core_test_support::test_jarvis::TestJarvis;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event;
+use jarvis_protocol::items::TurnItem;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::plan_tool::StepStatus;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
 use serde_json::Value;
 use serde_json::json;
 fn call_output(req: &ResponsesRequest, call_id: &str) -> (String, Option<bool>) {

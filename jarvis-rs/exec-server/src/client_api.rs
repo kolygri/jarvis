@@ -3,9 +3,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
-use jarvis_http_client::HttpClientFactory;
 use futures::future::BoxFuture;
 use futures::future::Shared;
+use jarvis_http_client::HttpClientFactory;
 use tokio::sync::oneshot;
 
 use crate::ExecServerError;

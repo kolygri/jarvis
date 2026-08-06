@@ -10,9 +10,9 @@ use std::time::Duration;
 use std::time::Instant;
 
 use super::live_output::LiveCommandOutput;
+use itertools::Either;
 use jarvis_app_server_protocol::CommandExecutionSource as ExecCommandSource;
 use jarvis_protocol::parse_command::ParsedCommand;
-use itertools::Either;
 
 #[derive(Debug, Default)]
 pub(crate) struct CommandOutput {

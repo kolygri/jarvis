@@ -52,6 +52,8 @@ use crate::wrapping::RtOptions;
 use crate::wrapping::adaptive_wrap_line;
 use crate::wrapping::adaptive_wrap_lines;
 use base64::Engine;
+use image::DynamicImage;
+use image::ImageReader;
 use jarvis_app_server_protocol::AskForApproval;
 use jarvis_app_server_protocol::McpAuthStatus;
 use jarvis_app_server_protocol::McpServerStatus;
@@ -83,8 +85,6 @@ use jarvis_protocol::user_input::TextElement;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 #[cfg(test)]
 use jarvis_utils_cli::format_env_display;
-use image::DynamicImage;
-use image::ImageReader;
 use ratatui::prelude::*;
 use ratatui::style::Color;
 use ratatui::style::Modifier;

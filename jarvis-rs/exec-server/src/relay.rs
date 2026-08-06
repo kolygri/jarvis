@@ -1,11 +1,11 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use jarvis_exec_server_protocol::JSONRPCMessage;
 use futures::Sink;
 use futures::SinkExt;
 use futures::Stream;
 use futures::StreamExt;
+use jarvis_exec_server_protocol::JSONRPCMessage;
 use prost::Message as ProstMessage;
 use tokio::sync::mpsc;
 use tokio::sync::watch;
@@ -927,12 +927,12 @@ mod tests {
     use std::task::Poll;
     use std::time::Duration;
 
-    use jarvis_exec_server_protocol::JSONRPCRequest;
-    use jarvis_exec_server_protocol::RequestId;
     use futures::Sink;
     use futures::Stream;
     use futures::channel::mpsc as futures_mpsc;
     use futures::task::AtomicWaker;
+    use jarvis_exec_server_protocol::JSONRPCRequest;
+    use jarvis_exec_server_protocol::RequestId;
     use pretty_assertions::assert_eq;
     use tokio::net::TcpListener;
     use tokio::time::timeout;

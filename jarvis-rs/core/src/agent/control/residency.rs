@@ -1,7 +1,7 @@
 use super::AgentControl;
 use crate::agent::AgentStatus;
-use crate::jarvis_thread::JarvisThread;
 use crate::config::Config;
+use crate::jarvis_thread::JarvisThread;
 use crate::thread_manager::ThreadManagerState;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::error::JarvisErr;

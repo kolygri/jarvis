@@ -38,6 +38,11 @@ use crate::wrapping::RtOptions;
 use crate::wrapping::adaptive_wrap_lines;
 use chrono::DateTime;
 use chrono::Utc;
+use color_eyre::eyre::Result;
+use crossterm::event::KeyCode;
+use crossterm::event::KeyEvent;
+use crossterm::event::KeyEventKind;
+use crossterm::event::KeyModifiers;
 use jarvis_app_server_protocol::Thread;
 use jarvis_app_server_protocol::ThreadHistoryMode;
 use jarvis_app_server_protocol::ThreadItem;
@@ -47,11 +52,6 @@ use jarvis_app_server_protocol::ThreadSortKey;
 use jarvis_config::types::SessionPickerViewMode;
 use jarvis_protocol::ThreadId;
 use jarvis_utils_path as path_utils;
-use color_eyre::eyre::Result;
-use crossterm::event::KeyCode;
-use crossterm::event::KeyEvent;
-use crossterm::event::KeyEventKind;
-use crossterm::event::KeyModifiers;
 use ratatui::layout::Constraint;
 use ratatui::layout::Layout;
 use ratatui::layout::Rect;
@@ -3875,7 +3875,8 @@ mod tests {
 
     #[test]
     fn footer_cwd_truncates_to_responsive_column() {
-        let cwd = "~/code/jarvis.owner-extremely-long-worktree-name-that-needs-truncating/jarvis-rs";
+        let cwd =
+            "~/code/jarvis.owner-extremely-long-worktree-name-that-needs-truncating/jarvis-rs";
         let branch = "owner/branch";
         let footer = render_footer_lines(
             ThreadSortKey::UpdatedAt,

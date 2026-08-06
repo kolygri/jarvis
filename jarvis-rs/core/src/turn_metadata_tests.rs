@@ -1,12 +1,14 @@
 use super::*;
 
 use crate::responses_metadata::CODE_MODE_TOOL_NAMES_KEY;
-use crate::responses_metadata::JarvisResponsesRequestKind;
 use crate::responses_metadata::CompactionTurnMetadata;
 use crate::responses_metadata::INSTALLATION_ID_KEY;
+use crate::responses_metadata::JarvisResponsesRequestKind;
 use crate::responses_metadata::PARENT_TURN_ID_KEY;
 use crate::responses_metadata::WINDOW_ID_KEY;
 use crate::sandbox_tags::permission_profile_sandbox_tag;
+use core_test_support::PathBufExt;
+use core_test_support::PathExt;
 use jarvis_analytics::CompactionImplementation;
 use jarvis_analytics::CompactionPhase;
 use jarvis_analytics::CompactionReason;
@@ -18,8 +20,6 @@ use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::SubAgentSource;
 use jarvis_protocol::protocol::ThreadSource;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use core_test_support::PathBufExt;
-use core_test_support::PathExt;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use std::collections::HashMap;

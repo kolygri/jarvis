@@ -27,7 +27,8 @@ fn blocking_set_model_top_level() {
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"model = "gpt-5.4"
 model_reasoning_effort = "high"
 "#;
@@ -44,7 +45,8 @@ fn set_service_tier_saves_default_as_default() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert_eq!(contents, "service_tier = \"default\"\n");
 }
 
@@ -58,7 +60,8 @@ fn set_service_tier_saves_priority_as_fast() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert_eq!(contents, "service_tier = \"fast\"\n");
 }
 
@@ -72,7 +75,8 @@ fn set_service_tier_preserves_unknown_service_tier() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert_eq!(contents, "service_tier = \"experimental-tier-id\"\n");
 }
 
@@ -89,7 +93,8 @@ fn builder_with_edits_applies_custom_paths() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert_eq!(contents, "enabled = true\n");
 }
 
@@ -224,7 +229,8 @@ fn session_picker_view_edit_writes_root_tui_setting() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[tui]
 session_picker_view = "dense"
 "#;
@@ -241,7 +247,8 @@ fn keymap_binding_edit_writes_root_action_binding() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[tui.keymap.composer]
 submit = "ctrl-enter"
 "#;
@@ -262,7 +269,8 @@ fn keymap_bindings_edit_writes_single_binding_as_string() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[tui.keymap.composer]
 submit = "ctrl-enter"
 "#;
@@ -407,7 +415,8 @@ fn set_model_availability_nux_count_writes_shown_count() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[tui.model_availability_nux]
 gpt-foo = 4
 "#;
@@ -427,7 +436,8 @@ fn set_skill_config_writes_disabled_entry() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[[skills.config]]
 path = "/tmp/skills/demo/SKILL.md"
 enabled = false
@@ -456,7 +466,8 @@ enabled = false
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert_eq!(contents, "");
 }
 
@@ -473,7 +484,8 @@ fn set_skill_config_writes_name_selector_entry() {
         .apply_blocking()
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[[skills.config]]
 name = "github:yeet"
 enabled = false
@@ -678,7 +690,8 @@ profiles = { fast = { model = "gpt-4o", sandbox_mode = "strict" } }
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"profile = "fast"
 
 profiles = { fast = { model = "gpt-4o", sandbox_mode = "strict" } }
@@ -710,7 +723,8 @@ model_reasoning_effort = "low"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"profile = "team"
 model = "o5-preview"
 model_reasoning_effort = "minimal"
@@ -742,7 +756,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"# Global comment
 
 [notice]
@@ -771,7 +786,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 hide_rate_limit_model_nudge = true
@@ -799,7 +815,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 hide_gpt5_1_migration_prompt = true
@@ -827,7 +844,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 "hide_gpt-5.1-jarvis-max_migration_prompt" = true
@@ -855,7 +873,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 
@@ -884,7 +903,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 
@@ -916,7 +936,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 
@@ -943,7 +964,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 
@@ -975,7 +997,8 @@ existing = "value"
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[notice]
 existing = "value"
 
@@ -1196,7 +1219,8 @@ foo = { command = "cmd" }
 
     apply_blocking(jarvis_home, &[ConfigEdit::ReplaceMcpServers(servers)]).expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[mcp_servers]
 # keep me
 foo = { command = "cmd" }
@@ -1248,7 +1272,8 @@ foo = { command = "cmd" } # keep me
 
     apply_blocking(jarvis_home, &[ConfigEdit::ReplaceMcpServers(servers)]).expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[mcp_servers]
 foo = { command = "cmd" , enabled = false } # keep me
 "#;
@@ -1299,7 +1324,8 @@ foo = { command = "cmd", args = ["--flag"] } # keep me
 
     apply_blocking(jarvis_home, &[ConfigEdit::ReplaceMcpServers(servers)]).expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[mcp_servers]
 foo = { command = "cmd"} # keep me
 "#;
@@ -1351,7 +1377,8 @@ foo = { command = "cmd" }
 
     apply_blocking(jarvis_home, &[ConfigEdit::ReplaceMcpServers(servers)]).expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"[mcp_servers]
 # keep me
 foo = { command = "cmd" , enabled = false }
@@ -1414,7 +1441,8 @@ async fn async_builder_set_model_persists() {
         .await
         .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let expected = r#"model = "gpt-5.4"
 model_reasoning_effort = "high"
 "#;
@@ -1571,6 +1599,7 @@ fn replace_mcp_servers_blocking_clears_table_when_empty() {
     )
     .expect("persist");
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     assert!(!contents.contains("mcp_servers"));
 }

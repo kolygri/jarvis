@@ -48,6 +48,8 @@ use crate::legacy_core::config::ConfigBuilder;
 use crate::legacy_core::config::ConfigOverrides;
 use crate::legacy_core::config::PermissionProfileSnapshot;
 use crate::legacy_core::config::TerminalResizeReflowMaxRows;
+use crossterm::event::KeyModifiers;
+use insta::assert_snapshot;
 use jarvis_app_server_client::AppServerPath;
 use jarvis_app_server_protocol::AdditionalFileSystemPermissions;
 use jarvis_app_server_protocol::AdditionalNetworkPermissions;
@@ -119,8 +121,6 @@ use jarvis_protocol::protocol::UserMessageEvent;
 use jarvis_protocol::request_permissions::RequestPermissionProfile;
 use jarvis_protocol::user_input::TextElement;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use crossterm::event::KeyModifiers;
-use insta::assert_snapshot;
 use pretty_assertions::assert_eq;
 use ratatui::buffer::Buffer;
 use ratatui::prelude::Line;
@@ -6495,8 +6495,11 @@ async fn prompt_edit_forks_before_selected_prompt_and_preserves_source() -> Resu
         /*git_info*/ None,
     )
     .expect("materialized rollout should be created");
-    let source_path =
-        app_test_support::rollout_path(config.jarvis_home.as_path(), filename_ts, &source_thread_id);
+    let source_path = app_test_support::rollout_path(
+        config.jarvis_home.as_path(),
+        filename_ts,
+        &source_thread_id,
+    );
     let session_meta = std::fs::read_to_string(&source_path)?
         .lines()
         .next()

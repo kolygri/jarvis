@@ -7,6 +7,10 @@
 
 #![allow(clippy::unwrap_used)]
 
+use crossterm::event::KeyCode;
+use crossterm::event::KeyEvent;
+use crossterm::event::KeyEventKind;
+use crossterm::event::KeyModifiers;
 use jarvis_app_server_client::AppServerRequestHandle;
 use jarvis_app_server_protocol::AccountLoginCompletedNotification;
 use jarvis_app_server_protocol::AccountUpdatedNotification;
@@ -18,10 +22,6 @@ use jarvis_app_server_protocol::LoginAccountResponse;
 use jarvis_login::AuthConfig;
 use jarvis_login::read_openai_api_key_from_env;
 use jarvis_protocol::auth::AuthMode;
-use crossterm::event::KeyCode;
-use crossterm::event::KeyEvent;
-use crossterm::event::KeyEventKind;
-use crossterm::event::KeyModifiers;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Constraint;
 use ratatui::layout::Layout;

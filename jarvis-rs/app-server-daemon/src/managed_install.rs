@@ -85,7 +85,11 @@ pub(crate) fn executable_identity_from_bytes(bytes: &[u8]) -> ExecutableIdentity
 }
 
 fn managed_jarvis_file_name() -> &'static str {
-    if cfg!(windows) { "jarvis.exe" } else { "jarvis" }
+    if cfg!(windows) {
+        "jarvis.exe"
+    } else {
+        "jarvis"
+    }
 }
 
 #[cfg(unix)]

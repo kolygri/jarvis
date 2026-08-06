@@ -83,9 +83,8 @@ pub fn arg0_dispatch() -> Option<Arg0PathEntryGuard> {
             Ok(runtime) => runtime,
             Err(_) => std::process::exit(1),
         };
-        let exit_code = runtime.block_on(
-            jarvis_shell_escalation::run_shell_escalation_execve_wrapper(file, argv),
-        );
+        let exit_code = runtime
+            .block_on(jarvis_shell_escalation::run_shell_escalation_execve_wrapper(file, argv));
         match exit_code {
             Ok(exit_code) => std::process::exit(exit_code),
             Err(_) => std::process::exit(1),
@@ -528,9 +527,9 @@ mod tests {
     use super::run_main_with_arg0_guard;
     #[cfg(unix)]
     use anyhow::ensure;
-    use jarvis_install_context::JarvisPackageLayout;
     use jarvis_install_context::InstallContext;
     use jarvis_install_context::InstallMethod;
+    use jarvis_install_context::JarvisPackageLayout;
     use jarvis_utils_absolute_path::AbsolutePathBuf;
     use pretty_assertions::assert_eq;
     use std::fs;

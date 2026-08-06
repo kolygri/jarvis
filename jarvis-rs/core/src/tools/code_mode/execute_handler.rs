@@ -35,8 +35,8 @@ impl CodeModeExecuteHandler {
         code: String,
         telemetry: &mut CodeModeToolCallGuard,
     ) -> Result<FunctionToolOutput, FunctionCallError> {
-        let args =
-            jarvis_code_mode::parse_exec_source(&code).map_err(FunctionCallError::RespondToModel)?;
+        let args = jarvis_code_mode::parse_exec_source(&code)
+            .map_err(FunctionCallError::RespondToModel)?;
         let exec = ExecContext { session, turn };
         let enabled_tools =
             jarvis_tools::collect_code_mode_tool_definitions(&self.nested_tool_specs);

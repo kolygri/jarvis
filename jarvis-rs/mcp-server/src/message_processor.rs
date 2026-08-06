@@ -30,11 +30,11 @@ use serde_json::json;
 use tokio::task;
 
 use crate::active_turn_registry::ActiveTurnRegistry;
+use crate::extension_event_sink::extension_event_sink;
 use crate::jarvis_tool_config::JarvisToolCallParam;
 use crate::jarvis_tool_config::JarvisToolCallReplyParam;
 use crate::jarvis_tool_config::create_tool_for_jarvis_tool_call_param;
 use crate::jarvis_tool_config::create_tool_for_jarvis_tool_call_reply_param;
-use crate::extension_event_sink::extension_event_sink;
 use crate::outgoing_message::OutgoingMessageSender;
 
 pub(crate) struct MessageProcessor {
@@ -249,8 +249,8 @@ impl MessageProcessor {
             *suffix = Some(user_agent_suffix);
         }
 
-        let server_info =
-            Implementation::new("jarvis-mcp-server", env!("CARGO_PKG_VERSION")).with_title("Jarvis");
+        let server_info = Implementation::new("jarvis-mcp-server", env!("CARGO_PKG_VERSION"))
+            .with_title("Jarvis");
 
         // Preserve Jarvis's existing non-spec `serverInfo.user_agent` field.
         let mut server_info_value = match serde_json::to_value(&server_info) {

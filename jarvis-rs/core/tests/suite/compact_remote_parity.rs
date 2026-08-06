@@ -3,14 +3,6 @@ use std::path::Path;
 use std::path::PathBuf;
 
 use anyhow::Result;
-use jarvis_features::Feature;
-use jarvis_login::JarvisAuth;
-use jarvis_protocol::config_types::ServiceTier;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::hooks::trust_discovered_hooks;
 use core_test_support::responses;
 use core_test_support::responses::ResponseMock;
@@ -19,6 +11,14 @@ use core_test_support::skip_if_no_network;
 use core_test_support::test_jarvis::TestJarvisHarness;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
+use jarvis_features::Feature;
+use jarvis_login::JarvisAuth;
+use jarvis_protocol::config_types::ServiceTier;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::RolloutItem;
+use jarvis_protocol::protocol::RolloutLine;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -497,7 +497,11 @@ async fn build_auto_harness(mode: Mode) -> Result<TestJarvisHarness> {
     .await
 }
 
-async fn build_harness(mode: Mode, settings: RunSettings, hooks: bool) -> Result<TestJarvisHarness> {
+async fn build_harness(
+    mode: Mode,
+    settings: RunSettings,
+    hooks: bool,
+) -> Result<TestJarvisHarness> {
     build_harness_inner(mode, settings, hooks, /*auto_compact_limit*/ None).await
 }
 
@@ -518,9 +522,9 @@ async fn build_harness_inner(
         builder = builder.with_pre_build_hook(write_manual_compact_hooks);
     }
     TestJarvisHarness::with_builder(builder.with_config(move |config| {
-        config.cwd = jarvis_utils_absolute_path::AbsolutePathBuf::from_absolute_path(PathBuf::from(
-            FIXED_CWD,
-        ))
+        config.cwd = jarvis_utils_absolute_path::AbsolutePathBuf::from_absolute_path(
+            PathBuf::from(FIXED_CWD),
+        )
         .expect("fixed cwd should be absolute");
         config.developer_instructions = Some("PARITY_DEVELOPER_INSTRUCTIONS".to_string());
         if settings.service_tier_fast {
@@ -603,7 +607,10 @@ async fn capture_from_requests(
     })
 }
 
-async fn submit_user_input(jarvis: &jarvis_core::JarvisThread, items: Vec<UserInput>) -> Result<()> {
+async fn submit_user_input(
+    jarvis: &jarvis_core::JarvisThread,
+    items: Vec<UserInput>,
+) -> Result<()> {
     jarvis
         .submit(Op::UserInput {
             items,

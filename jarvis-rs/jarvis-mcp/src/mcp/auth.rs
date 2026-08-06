@@ -2,6 +2,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use anyhow::Result;
+use futures::FutureExt;
+use futures::future::join_all;
 use jarvis_config::McpServerAuth;
 use jarvis_config::McpServerConfig;
 use jarvis_config::McpServerTransportConfig;
@@ -15,8 +17,6 @@ use jarvis_rmcp_client::OAuthProviderError;
 use jarvis_rmcp_client::StreamableHttpRedirectMode;
 use jarvis_rmcp_client::determine_streamable_http_auth_status;
 use jarvis_rmcp_client::discover_streamable_http_oauth;
-use futures::FutureExt;
-use futures::future::join_all;
 use tracing::warn;
 
 use crate::runtime::McpRuntimeContext;

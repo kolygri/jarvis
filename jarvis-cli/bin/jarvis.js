@@ -122,7 +122,7 @@ function isPnpmOwnedJarvisInstall(nodeModulesDir) {
 
   try {
     return (
-      realpathSync(path.join(nodeModulesDir, "@openai", "jarvis")) ===
+      realpathSync(path.join(nodeModulesDir, "@kolygri", "jarvis")) ===
       jarvisPackageRoot
     );
   } catch {

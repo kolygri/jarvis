@@ -6,6 +6,9 @@ use std::sync::OnceLock;
 
 use arc_swap::ArcSwap;
 use async_channel::Sender;
+use futures::FutureExt;
+use futures::future::BoxFuture;
+use futures::future::Shared;
 use jarvis_exec_server::Environment;
 use jarvis_exec_server::EnvironmentConnectionState;
 use jarvis_exec_server::EnvironmentManager;
@@ -17,9 +20,6 @@ use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::TurnEnvironmentSelection;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
-use futures::FutureExt;
-use futures::future::BoxFuture;
-use futures::future::Shared;
 use tokio_util::task::AbortOnDropHandle;
 
 use crate::session::turn_context::EnvironmentConfig;
@@ -529,6 +529,8 @@ mod tests {
     use std::time::Duration;
 
     use crate::config::PermissionProfileSnapshot;
+    use futures::SinkExt;
+    use futures::StreamExt;
     use jarvis_exec_server::Environment;
     use jarvis_exec_server::ExecServerRuntimePaths;
     use jarvis_exec_server::LOCAL_ENVIRONMENT_ID;
@@ -541,8 +543,6 @@ mod tests {
     use jarvis_protocol::protocol::TurnEnvironmentSelection;
     use jarvis_utils_absolute_path::AbsolutePathBuf;
     use jarvis_utils_path_uri::PathUri;
-    use futures::SinkExt;
-    use futures::StreamExt;
     use pretty_assertions::assert_eq;
     use serde_json::Value;
     use tokio::net::TcpListener;

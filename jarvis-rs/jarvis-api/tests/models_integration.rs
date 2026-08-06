@@ -1,3 +1,5 @@
+use http::HeaderMap;
+use http::Method;
 use jarvis_api::AuthProvider;
 use jarvis_api::ModelsClient;
 use jarvis_api::Provider;
@@ -13,8 +15,6 @@ use jarvis_protocol::openai_models::ReasoningEffort;
 use jarvis_protocol::openai_models::ReasoningEffortPreset;
 use jarvis_protocol::openai_models::TruncationPolicyConfig;
 use jarvis_protocol::openai_models::default_input_modalities;
-use http::HeaderMap;
-use http::Method;
 use std::sync::Arc;
 use wiremock::Mock;
 use wiremock::MockServer;

@@ -1,5 +1,5 @@
-use jarvis_exec_server::HttpHeader;
 use http::header::WWW_AUTHENTICATE;
+use jarvis_exec_server::HttpHeader;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct InsufficientScopeChallenge {

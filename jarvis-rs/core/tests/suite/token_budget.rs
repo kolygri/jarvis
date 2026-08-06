@@ -1,4 +1,29 @@
 use anyhow::Result;
+use core_test_support::PathBufExt;
+use core_test_support::assert_regex_match;
+use core_test_support::context_snapshot;
+use core_test_support::context_snapshot::ContextSnapshotOptions;
+use core_test_support::hooks::trust_discovered_hooks;
+use core_test_support::responses::ResponsesRequest;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_completed_with_tokens;
+use core_test_support::responses::ev_function_call;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::ev_shell_command_call;
+use core_test_support::responses::mount_compact_json_once;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::mount_sse_sequence;
+use core_test_support::responses::sse;
+use core_test_support::responses::sse_completed;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::stdio_server_bin;
+use core_test_support::test_jarvis::local;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::wait_for_event;
+use core_test_support::wait_for_event_match;
+use core_test_support::wait_for_mcp_server;
 use jarvis_config::config_toml::ConfigLockfileToml;
 use jarvis_config::types::McpServerConfig;
 use jarvis_config::types::McpServerTransportConfig;
@@ -27,31 +52,6 @@ use jarvis_protocol::protocol::ThreadSettingsOverrides;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_skills_extension::SkillsExtensionConfig;
 use jarvis_skills_extension::install;
-use core_test_support::PathBufExt;
-use core_test_support::assert_regex_match;
-use core_test_support::context_snapshot;
-use core_test_support::context_snapshot::ContextSnapshotOptions;
-use core_test_support::hooks::trust_discovered_hooks;
-use core_test_support::responses::ResponsesRequest;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_completed_with_tokens;
-use core_test_support::responses::ev_function_call;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::ev_shell_command_call;
-use core_test_support::responses::mount_compact_json_once;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::mount_sse_sequence;
-use core_test_support::responses::sse;
-use core_test_support::responses::sse_completed;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::stdio_server_bin;
-use core_test_support::test_jarvis::local;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::wait_for_event;
-use core_test_support::wait_for_event_match;
-use core_test_support::wait_for_mcp_server;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -163,7 +163,9 @@ fn write_token_budget_compact_hooks(home: &Path) {
     std::fs::write(home.join("hooks.json"), hooks.to_string()).expect("write hooks.json");
 }
 
-async fn assert_context_compaction_item_lifecycle(jarvis: &std::sync::Arc<jarvis_core::JarvisThread>) {
+async fn assert_context_compaction_item_lifecycle(
+    jarvis: &std::sync::Arc<jarvis_core::JarvisThread>,
+) {
     let mut saw_compaction_started = false;
     let mut saw_compaction_completed = false;
 

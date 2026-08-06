@@ -189,9 +189,9 @@ fn bytes_to_hex(bytes: &[u8; 32]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jarvis_install_context::JarvisPackageLayout;
     use jarvis_install_context::InstallContext;
     use jarvis_install_context::InstallMethod;
+    use jarvis_install_context::JarvisPackageLayout;
     use pretty_assertions::assert_eq;
     use std::fs;
     use tempfile::NamedTempFile;

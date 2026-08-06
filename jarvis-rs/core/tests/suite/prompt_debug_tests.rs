@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
 use anyhow::Result;
+use core_test_support::responses::strip_metadata;
+use core_test_support::responses::strip_response_item_id;
 use jarvis_core::build_prompt_input;
 use jarvis_core::config::ConfigBuilder;
 use jarvis_core::config::ConfigOverrides;
@@ -9,8 +11,6 @@ use jarvis_home::JarvisHomeUserInstructionsProvider;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::user_input::UserInput;
-use core_test_support::responses::strip_metadata;
-use core_test_support::responses::strip_response_item_id;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 

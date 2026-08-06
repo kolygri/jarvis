@@ -2,6 +2,7 @@ use std::sync::Arc;
 use std::sync::Mutex;
 use std::time::Duration;
 
+use futures::FutureExt;
 use jarvis_config::types::AuthKeyringBackendKind;
 use jarvis_config::types::OAuthCredentialsStoreMode;
 use jarvis_exec_server::Environment;
@@ -10,7 +11,6 @@ use jarvis_rmcp_client::ElicitationAction;
 use jarvis_rmcp_client::ElicitationResponse;
 use jarvis_rmcp_client::McpProtocolMode;
 use jarvis_rmcp_client::RmcpClient;
-use futures::FutureExt;
 use pretty_assertions::assert_eq;
 use rmcp::model::ClientCapabilities;
 use rmcp::model::ElicitRequestParams;

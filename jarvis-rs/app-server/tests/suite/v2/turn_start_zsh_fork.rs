@@ -13,6 +13,9 @@ use app_test_support::create_final_assistant_message_sse_response;
 use app_test_support::create_mock_responses_server_sequence;
 use app_test_support::create_mock_responses_server_sequence_unchecked;
 use app_test_support::create_shell_command_sse_response;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_remote;
 use jarvis_app_server_protocol::CommandAction;
 use jarvis_app_server_protocol::CommandExecutionApprovalDecision;
 use jarvis_app_server_protocol::CommandExecutionRequestApprovalResponse;
@@ -29,9 +32,6 @@ use jarvis_app_server_protocol::TurnStartResponse;
 use jarvis_app_server_protocol::TurnStatus;
 use jarvis_app_server_protocol::UserInput as V2UserInput;
 use jarvis_features::Feature;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_remote;
 use pretty_assertions::assert_eq;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -157,7 +157,13 @@ async fn turn_start_shell_zsh_fork_executes_command_v2() -> Result<()> {
     };
     assert_eq!(id, "call-zsh-fork");
     assert_eq!(status, CommandExecutionStatus::InProgress);
-    assert!(command.starts_with(&command_packaged_zsh_path(&jarvis_home).display().to_string()));
+    assert!(
+        command.starts_with(
+            &command_packaged_zsh_path(&jarvis_home)
+                .display()
+                .to_string()
+        )
+    );
     assert!(command.contains("/bin/sh -c"));
     assert!(command.contains("sleep 0.01"));
     assert!(command.contains(&release_marker.display().to_string()));
@@ -585,11 +591,13 @@ async fn turn_start_shell_zsh_fork_subcommand_decline_marks_parent_declined_v2()
             );
             approved_subcommand_strings.push(approval_command.to_string());
         }
-        let is_parent_approval = approval_command
-            .contains(&command_packaged_zsh_path(&jarvis_home).display().to_string())
-            && (approval_command.contains(&shell_command)
-                || (has_first_file && has_second_file)
-                || approval_command.contains(&parent_shell_hint));
+        let is_parent_approval = approval_command.contains(
+            &command_packaged_zsh_path(&jarvis_home)
+                .display()
+                .to_string(),
+        ) && (approval_command.contains(&shell_command)
+            || (has_first_file && has_second_file)
+            || approval_command.contains(&parent_shell_hint));
         let decision = if is_target_subcommand {
             let decision = target_decisions[target_decision_index].clone();
             target_decision_index += 1;

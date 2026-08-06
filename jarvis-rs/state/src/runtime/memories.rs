@@ -2232,8 +2232,11 @@ mod tests {
             .await
             .expect("upsert current thread");
 
-        let mut disabled =
-            test_thread_metadata(&jarvis_home, disabled_thread_id, jarvis_home.join("disabled"));
+        let mut disabled = test_thread_metadata(
+            &jarvis_home,
+            disabled_thread_id,
+            jarvis_home.join("disabled"),
+        );
         disabled.created_at = eligible_at;
         disabled.updated_at = eligible_at;
         disabled.history_mode = ThreadHistoryMode::Paginated;
@@ -2359,8 +2362,11 @@ mod tests {
             .await
             .expect("enqueue global consolidation");
 
-        let mut disabled =
-            test_thread_metadata(&jarvis_home, disabled_thread_id, jarvis_home.join("disabled"));
+        let mut disabled = test_thread_metadata(
+            &jarvis_home,
+            disabled_thread_id,
+            jarvis_home.join("disabled"),
+        );
         disabled.created_at = now;
         disabled.updated_at = now;
         runtime

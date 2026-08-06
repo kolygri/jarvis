@@ -5,11 +5,11 @@ use std::sync::Mutex;
 use std::sync::RwLock;
 
 use arc_swap::ArcSwapOption;
+use futures::FutureExt;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::OutboundProxyPolicy;
 use jarvis_protocol::capabilities::CapabilityRootLocation;
 use jarvis_protocol::capabilities::SelectedCapabilityRoot;
-use futures::FutureExt;
 
 use crate::CapabilityRootsDiscoverParams;
 use crate::CapabilityRootsDiscoverResponse;

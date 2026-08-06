@@ -1,21 +1,4 @@
 use anyhow::Result;
-use jarvis_core::StartThreadOptions;
-use jarvis_core::ThreadConfigSnapshot;
-use jarvis_core::config::AgentRoleConfig;
-use jarvis_features::Feature;
-use jarvis_models_manager::bundled_models_response;
-use jarvis_protocol::ThreadId;
-use jarvis_protocol::config_types::ReasoningSummary;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::openai_models::ReasoningEffort;
-use jarvis_protocol::protocol::AgentStatus;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::SessionSource;
-use jarvis_protocol::protocol::SubAgentSource;
-use jarvis_protocol::protocol::ThreadHistoryMode;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::hooks::trust_discovered_hooks;
 use core_test_support::responses::ResponsesRequest;
 use core_test_support::responses::assert_parent_turn;
@@ -39,6 +22,23 @@ use core_test_support::test_jarvis::local_selections;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event_match;
+use jarvis_core::StartThreadOptions;
+use jarvis_core::ThreadConfigSnapshot;
+use jarvis_core::config::AgentRoleConfig;
+use jarvis_features::Feature;
+use jarvis_models_manager::bundled_models_response;
+use jarvis_protocol::ThreadId;
+use jarvis_protocol::config_types::ReasoningSummary;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::openai_models::ReasoningEffort;
+use jarvis_protocol::protocol::AgentStatus;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::SessionSource;
+use jarvis_protocol::protocol::SubAgentSource;
+use jarvis_protocol::protocol::ThreadHistoryMode;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -1480,16 +1480,18 @@ async fn multi_agent_v2_spawn_sends_agent_message_to_child(
     } else {
         "koffing"
     };
-    let mut builder = test_jarvis().with_model(parent_model).with_config(|config| {
-        config
-            .features
-            .enable(Feature::Collab)
-            .expect("test config should allow feature update");
-        config
-            .features
-            .enable(Feature::MultiAgentV2)
-            .expect("test config should allow feature update");
-    });
+    let mut builder = test_jarvis()
+        .with_model(parent_model)
+        .with_config(|config| {
+            config
+                .features
+                .enable(Feature::Collab)
+                .expect("test config should allow feature update");
+            config
+                .features
+                .enable(Feature::MultiAgentV2)
+                .expect("test config should allow feature update");
+        });
     let test = builder.build(&server).await?;
     let root_thread_id = test.session_configured.thread_id;
 

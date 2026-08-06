@@ -1,3 +1,5 @@
+use http::HeaderMap;
+use http::HeaderValue;
 use jarvis_api::ReqwestTransport;
 use jarvis_api::SearchClient;
 use jarvis_api::SearchCommands;
@@ -29,8 +31,6 @@ use jarvis_tools::ResponsesApiNamespace;
 use jarvis_tools::ResponsesApiNamespaceTool;
 use jarvis_tools::ToolExposure;
 use jarvis_tools::default_namespace_description;
-use http::HeaderMap;
-use http::HeaderValue;
 use url::Url;
 
 use crate::history::recent_input;

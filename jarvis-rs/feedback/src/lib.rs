@@ -214,7 +214,10 @@ impl JarvisFeedback {
                 Targets::new()
                     .with_default(Level::TRACE)
                     .with_target("jarvis_api::responses_websocket_timing", LevelFilter::OFF)
-                    .with_target("jarvis_core::post_sampling_token_estimate", LevelFilter::OFF),
+                    .with_target(
+                        "jarvis_core::post_sampling_token_estimate",
+                        LevelFilter::OFF,
+                    ),
             )
     }
 

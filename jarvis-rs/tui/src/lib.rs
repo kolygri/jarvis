@@ -24,6 +24,8 @@ pub use app::AppExitInfo;
 pub use app::ExitReason;
 use app_server_session::AppServerSession;
 use app_server_session::ThreadParamsMode;
+use color_eyre::eyre::WrapErr;
+use cwd_prompt::CwdPromptAction;
 use jarvis_app_server_client::AppServerClient;
 use jarvis_app_server_client::DEFAULT_IN_PROCESS_CHANNEL_CAPACITY;
 use jarvis_app_server_client::InProcessAppServerClient;
@@ -65,8 +67,6 @@ use jarvis_utils_absolute_path::canonicalize_existing_preserving_symlinks;
 use jarvis_utils_home_dir::find_jarvis_home;
 use jarvis_utils_oss::ensure_oss_provider_ready;
 use jarvis_utils_oss::get_default_model_for_oss_provider;
-use color_eyre::eyre::WrapErr;
-use cwd_prompt::CwdPromptAction;
 pub use session_archive_commands::DeleteConfirmation;
 pub use session_archive_commands::SessionArchiveAction;
 pub use session_archive_commands::SessionArchiveCommandOptions;
@@ -2475,7 +2475,9 @@ mod tests {
         assert_eq!(
             resolve_remote_addr("unix://")?,
             RemoteAppServerEndpoint::UnixSocket {
-                socket_path: jarvis_app_server_client::app_server_control_socket_path(&jarvis_home)?,
+                socket_path: jarvis_app_server_client::app_server_control_socket_path(
+                    &jarvis_home
+                )?,
             }
         );
         Ok(())

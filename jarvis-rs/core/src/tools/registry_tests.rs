@@ -1,8 +1,8 @@
 use super::*;
 use crate::session::session::Session;
 use crate::session::step_context::StepContext;
-use jarvis_protocol::DEFAULT_FUNCTION_NAMESPACE;
 use futures::future::BoxFuture;
+use jarvis_protocol::DEFAULT_FUNCTION_NAMESPACE;
 use pretty_assertions::assert_eq;
 use std::sync::atomic::AtomicUsize;
 use std::sync::atomic::Ordering;
@@ -417,7 +417,10 @@ async fn readiness_selects_exact_tool_with_registry_owned_exposure() {
 
     assert!(
         registry
-            .tool(&jarvis_tools::ToolName::namespaced("mcp__missing__", "echo"))
+            .tool(&jarvis_tools::ToolName::namespaced(
+                "mcp__missing__",
+                "echo"
+            ))
             .is_none()
     );
     assert_eq!(
@@ -630,7 +633,8 @@ fn post_tool_use_feedback_output_keeps_code_mode_result_typed() {
 async fn dispatch_uses_canonical_tool_names_for_lifecycle_contributors() -> anyhow::Result<()> {
     let (mut session, turn) = crate::session::tests::make_session_and_context().await;
     let records = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.tool_lifecycle_contributor(Arc::new(ToolLifecycleRecorder {
         records: Arc::clone(&records),
     }));

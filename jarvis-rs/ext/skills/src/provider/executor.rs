@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use futures::StreamExt;
 use jarvis_exec_server::EnvironmentManager;
 use jarvis_exec_server::FileSystemSandboxContext;
 use jarvis_protocol::capabilities::CapabilityRootLocation;
@@ -7,7 +8,6 @@ use jarvis_protocol::protocol::Product;
 use jarvis_skills::EnvironmentSkillMetadata;
 use jarvis_utils_path_uri::PathConvention;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 
 use crate::catalog::SkillAuthority;
 use crate::catalog::SkillCatalog;

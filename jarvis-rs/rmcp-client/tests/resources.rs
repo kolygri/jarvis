@@ -3,12 +3,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use futures::FutureExt as _;
 use jarvis_rmcp_client::ElicitationAction;
 use jarvis_rmcp_client::ElicitationResponse;
 use jarvis_rmcp_client::LocalStdioServerLauncher;
 use jarvis_rmcp_client::RmcpClient;
 use jarvis_utils_cargo_bin::CargoBinError;
-use futures::FutureExt as _;
 use rmcp::model::ClientCapabilities;
 use rmcp::model::ElicitationCapability;
 use rmcp::model::FormElicitationCapability;

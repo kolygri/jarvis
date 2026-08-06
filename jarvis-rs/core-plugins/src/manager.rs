@@ -235,7 +235,10 @@ impl RemoteCatalogCacheRefreshRequest {
             && self.auth.as_ref().and_then(JarvisAuth::get_account_id)
                 == other.auth.as_ref().and_then(JarvisAuth::get_account_id)
             && self.auth.as_ref().and_then(JarvisAuth::get_chatgpt_user_id)
-                == other.auth.as_ref().and_then(JarvisAuth::get_chatgpt_user_id)
+                == other
+                    .auth
+                    .as_ref()
+                    .and_then(JarvisAuth::get_chatgpt_user_id)
             && self.auth.as_ref().map(JarvisAuth::is_workspace_account)
                 == other.auth.as_ref().map(JarvisAuth::is_workspace_account)
     }
@@ -1599,10 +1602,10 @@ impl PluginsManager {
             if is_openai_curated_marketplace_name(&resolved.plugin_id.marketplace_name) {
                 let curated_plugin_version = read_curated_plugins_sha(self.jarvis_home.as_path())
                     .ok_or_else(|| {
-                        PluginStoreError::Invalid(
-                            "local curated marketplace sha is not available".to_string(),
-                        )
-                    })?;
+                    PluginStoreError::Invalid(
+                        "local curated marketplace sha is not available".to_string(),
+                    )
+                })?;
                 Some(curated_plugin_cache_version(&curated_plugin_version))
             } else {
                 None

@@ -51,7 +51,10 @@ pub struct TrustedPluginRoots {
 }
 
 impl TrustedPluginRoots {
-    pub fn from_plugin_load_outcome(loaded_plugins: &PluginLoadOutcome, jarvis_home: &Path) -> Self {
+    pub fn from_plugin_load_outcome(
+        loaded_plugins: &PluginLoadOutcome,
+        jarvis_home: &Path,
+    ) -> Self {
         let Ok(store) = PluginStore::try_new(jarvis_home.to_path_buf()) else {
             return Self::default();
         };

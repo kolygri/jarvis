@@ -1163,7 +1163,8 @@ allowed_sandbox_modes = ["read-only"]
 
 #[cfg(target_os = "macos")]
 #[tokio::test]
-async fn managed_preferences_requirements_resolve_paths_against_jarvis_home() -> anyhow::Result<()> {
+async fn managed_preferences_requirements_resolve_paths_against_jarvis_home() -> anyhow::Result<()>
+{
     use base64::Engine;
 
     let tmp = tempdir()?;
@@ -1192,7 +1193,8 @@ model_catalog_json = "models.json"
         &jarvis_config::NoopThreadConfigLoader,
     )
     .await?;
-    let expected_log_dir = AbsolutePathBuf::resolve_path_against_base("~/.jarvis/logs", &jarvis_home);
+    let expected_log_dir =
+        AbsolutePathBuf::resolve_path_against_base("~/.jarvis/logs", &jarvis_home);
     let requirements = layers.requirements_toml();
 
     assert_eq!(
@@ -2632,7 +2634,10 @@ async fn project_layers_prefer_closest_cwd() -> std::io::Result<()> {
         })
         .collect();
     assert_eq!(project_layers.len(), 2);
-    assert_eq!(project_layers[0].as_path(), nested.join(".jarvis").as_path());
+    assert_eq!(
+        project_layers[0].as_path(),
+        nested.join(".jarvis").as_path()
+    );
     assert_eq!(
         project_layers[1].as_path(),
         project_root.join(".jarvis").as_path()
@@ -2911,7 +2916,11 @@ model_instructions_file = "root.txt"
     let nested_cfg = r#"
 model_instructions_file = "child.txt"
 "#;
-    tokio::fs::write(project_root.join(".jarvis").join(CONFIG_TOML_FILE), root_cfg).await?;
+    tokio::fs::write(
+        project_root.join(".jarvis").join(CONFIG_TOML_FILE),
+        root_cfg,
+    )
+    .await?;
     tokio::fs::write(nested.join(".jarvis").join(CONFIG_TOML_FILE), nested_cfg).await?;
     tokio::fs::write(
         project_root.join(".jarvis").join("root.txt"),
@@ -3012,7 +3021,8 @@ async fn inline_instructions_set_base_instructions() -> std::io::Result<()> {
 }
 
 #[tokio::test]
-async fn project_layer_is_added_when_dot_jarvis_exists_without_config_toml() -> std::io::Result<()> {
+async fn project_layer_is_added_when_dot_jarvis_exists_without_config_toml() -> std::io::Result<()>
+{
     let tmp = tempdir()?;
     let project_root = tmp.path().join("project");
     let nested = project_root.join("child");
@@ -3775,7 +3785,10 @@ async fn project_root_markers_supports_alternate_markers() -> std::io::Result<()
         })
         .collect();
     assert_eq!(project_layers.len(), 2);
-    assert_eq!(project_layers[0].as_path(), nested.join(".jarvis").as_path());
+    assert_eq!(
+        project_layers[0].as_path(),
+        nested.join(".jarvis").as_path()
+    );
     assert_eq!(
         project_layers[1].as_path(),
         project_root.join(".jarvis").as_path()

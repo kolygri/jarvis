@@ -18,10 +18,10 @@ use uuid::Uuid;
 
 use crate::AgentThreadId;
 use crate::CodeCellTraceContext;
-use crate::JarvisTurnId;
 use crate::CompactionId;
 use crate::CompactionTraceContext;
 use crate::InferenceTraceContext;
+use crate::JarvisTurnId;
 use crate::McpCallTraceContext;
 use crate::RawPayloadKind;
 use crate::RawPayloadRef;
@@ -234,7 +234,11 @@ impl ThreadTraceContext {
     /// These events are runtime observations on an already-dispatched tool. The
     /// dispatch trace records the caller-facing boundary; these payloads explain
     /// what Jarvis did while executing that boundary.
-    pub fn record_tool_call_event(&self, jarvis_turn_id: impl Into<JarvisTurnId>, event: &EventMsg) {
+    pub fn record_tool_call_event(
+        &self,
+        jarvis_turn_id: impl Into<JarvisTurnId>,
+        event: &EventMsg,
+    ) {
         let ThreadTraceContextState::Enabled(context) = &self.state else {
             return;
         };

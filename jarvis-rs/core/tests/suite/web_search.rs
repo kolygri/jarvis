@@ -1,5 +1,9 @@
 #![allow(clippy::unwrap_used)]
 
+use core_test_support::responses;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::test_jarvis;
 use jarvis_config::test_support::CloudConfigBundleFixture;
 use jarvis_features::Feature;
 use jarvis_login::JarvisAuth;
@@ -10,10 +14,6 @@ use jarvis_model_provider_info::ModelProviderInfo;
 use jarvis_protocol::config_types::WebSearchMode;
 use jarvis_protocol::models::PermissionProfile;
 use jarvis_protocol::openai_models::WebSearchToolType;
-use core_test_support::responses;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::test_jarvis;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;

@@ -60,7 +60,10 @@ pub fn default_filter() -> Targets {
         .with_target("jarvis_otel.trace_safe", LevelFilter::OFF)
         .with_target("rmcp", LevelFilter::INFO)
         .with_target("jarvis_api::responses_websocket_timing", LevelFilter::OFF)
-        .with_target("jarvis_core::post_sampling_token_estimate", LevelFilter::OFF)
+        .with_target(
+            "jarvis_core::post_sampling_token_estimate",
+            LevelFilter::OFF,
+        )
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

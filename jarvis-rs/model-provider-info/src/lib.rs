@@ -5,16 +5,16 @@
 //!   2. User-defined entries inside `~/.jarvis/config.toml` under the `model_providers`
 //!      key. These override or extend the defaults at runtime.
 
+use http::HeaderMap;
+use http::header::HeaderName;
+use http::header::HeaderValue;
 use jarvis_api::Provider as ApiProvider;
 use jarvis_api::RetryConfig as ApiRetryConfig;
 use jarvis_protocol::auth::AuthMode;
 use jarvis_protocol::config_types::ModelProviderAuthInfo;
-use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::EnvVarError;
+use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::Result as JarvisResult;
-use http::HeaderMap;
-use http::header::HeaderName;
-use http::header::HeaderValue;
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde::Serialize;

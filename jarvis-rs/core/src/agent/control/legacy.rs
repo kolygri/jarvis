@@ -49,7 +49,8 @@ impl AgentControl {
                 }
             }
             Err(err)
-                if known_agent && matches!(err.details(), JarvisErrorDetails::ThreadNotFound(_)) =>
+                if known_agent
+                    && matches!(err.details(), JarvisErrorDetails::ThreadNotFound(_)) =>
             {
                 if let Some(agent_graph_store) = state.agent_graph_store()
                     && let Err(err) = agent_graph_store
@@ -74,7 +75,8 @@ impl AgentControl {
                 if known_agent
                     && matches!(
                         err.details(),
-                        JarvisErrorDetails::ThreadNotFound(_) | JarvisErrorDetails::InternalAgentDied
+                        JarvisErrorDetails::ThreadNotFound(_)
+                            | JarvisErrorDetails::InternalAgentDied
                     ) =>
             {
                 Ok(String::new())
@@ -93,7 +95,8 @@ impl AgentControl {
                 Err(err)
                     if matches!(
                         err.details(),
-                        JarvisErrorDetails::ThreadNotFound(_) | JarvisErrorDetails::InternalAgentDied
+                        JarvisErrorDetails::ThreadNotFound(_)
+                            | JarvisErrorDetails::InternalAgentDied
                     ) => {}
                 Err(err) => return Err(err),
             }

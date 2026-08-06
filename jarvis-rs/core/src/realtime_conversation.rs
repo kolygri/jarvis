@@ -13,6 +13,9 @@ use async_channel::Sender;
 use async_channel::TrySendError;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
+use http::HeaderMap;
+use http::HeaderValue;
+use http::header::AUTHORIZATION;
 use jarvis_api::ApiError;
 use jarvis_api::Provider as ApiProvider;
 use jarvis_api::RealtimeAudioFrame;
@@ -37,8 +40,6 @@ use jarvis_protocol::auth::AuthMode;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::Result as JarvisResult;
 use jarvis_protocol::models::MessagePhase;
-use jarvis_protocol::protocol::JarvisErrorInfo;
-use jarvis_protocol::protocol::JarvisResponseHandoffMode;
 use jarvis_protocol::protocol::ConversationAudioParams;
 use jarvis_protocol::protocol::ConversationSpeechParams;
 use jarvis_protocol::protocol::ConversationStartParams;
@@ -48,6 +49,8 @@ use jarvis_protocol::protocol::ConversationTextRole;
 use jarvis_protocol::protocol::ErrorEvent;
 use jarvis_protocol::protocol::Event;
 use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::JarvisErrorInfo;
+use jarvis_protocol::protocol::JarvisResponseHandoffMode;
 use jarvis_protocol::protocol::RealtimeConversationClosedEvent;
 use jarvis_protocol::protocol::RealtimeConversationRealtimeEvent;
 use jarvis_protocol::protocol::RealtimeConversationSdpEvent;
@@ -60,9 +63,6 @@ use jarvis_protocol::protocol::RealtimeVoicesList;
 use jarvis_utils_output_truncation::approx_bytes_for_tokens;
 use jarvis_utils_string::approx_token_count;
 use jarvis_utils_string::take_bytes_at_char_boundary;
-use http::HeaderMap;
-use http::HeaderValue;
-use http::header::AUTHORIZATION;
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
@@ -1618,7 +1618,10 @@ fn wrap_realtime_delegation_input(
     RealtimeDelegation::new(input, transcript_delta, source).render()
 }
 
-fn realtime_api_key(auth: Option<&JarvisAuth>, provider: &ModelProviderInfo) -> JarvisResult<String> {
+fn realtime_api_key(
+    auth: Option<&JarvisAuth>,
+    provider: &ModelProviderInfo,
+) -> JarvisResult<String> {
     if let Some(api_key) = provider.api_key()? {
         return Ok(api_key);
     }

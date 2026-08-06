@@ -30,6 +30,8 @@ use std::time::Duration;
 
 use anyhow::Result;
 use anyhow::anyhow;
+use futures::FutureExt;
+use futures::future::BoxFuture;
 use jarvis_config::types::McpServerEnvVar;
 use jarvis_exec_server::ExecBackend;
 use jarvis_exec_server::ExecEnvPolicy;
@@ -46,8 +48,6 @@ use jarvis_utils_pty::process_group::kill_process_group_with_member_fallback as 
 use jarvis_utils_pty::process_group::terminate_process_group;
 #[cfg(target_os = "macos")]
 use jarvis_utils_pty::process_group::terminate_process_group_with_member_fallback as terminate_process_group;
-use futures::FutureExt;
-use futures::future::BoxFuture;
 use rmcp::service::RoleClient;
 use rmcp::service::RxJsonRpcMessage;
 use rmcp::service::TxJsonRpcMessage;

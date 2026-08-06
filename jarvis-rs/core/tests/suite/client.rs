@@ -1,3 +1,28 @@
+use core_test_support::TestJarvisResponsesRequestKind;
+use core_test_support::apps_test_server::AppsTestServer;
+use core_test_support::load_default_config_for_test;
+use core_test_support::responses::ResponsesRequest;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_completed_with_tokens;
+use core_test_support::responses::ev_function_call;
+use core_test_support::responses::ev_message_item_added;
+use core_test_support::responses::ev_output_text_delta;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::mount_sse_once_match;
+use core_test_support::responses::mount_sse_sequence;
+use core_test_support::responses::sse;
+use core_test_support::responses::sse_failed;
+use core_test_support::responses::strip_metadata_from_json;
+use core_test_support::responses::strip_response_item_ids_from_json;
+use core_test_support::responses_metadata as test_responses_metadata;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::TestJarvis;
+use core_test_support::test_jarvis::local_selections;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::wait_for_event;
+use futures::StreamExt;
 use jarvis_config::types::AuthCredentialsStoreMode;
 use jarvis_core::ModelClient;
 use jarvis_core::NewThread;
@@ -53,31 +78,6 @@ use jarvis_protocol::protocol::SessionMeta;
 use jarvis_protocol::protocol::SessionMetaLine;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::user_input::UserInput;
-use core_test_support::TestJarvisResponsesRequestKind;
-use core_test_support::apps_test_server::AppsTestServer;
-use core_test_support::load_default_config_for_test;
-use core_test_support::responses::ResponsesRequest;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_completed_with_tokens;
-use core_test_support::responses::ev_function_call;
-use core_test_support::responses::ev_message_item_added;
-use core_test_support::responses::ev_output_text_delta;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::mount_sse_once_match;
-use core_test_support::responses::mount_sse_sequence;
-use core_test_support::responses::sse;
-use core_test_support::responses::sse_failed;
-use core_test_support::responses::strip_metadata_from_json;
-use core_test_support::responses::strip_response_item_ids_from_json;
-use core_test_support::responses_metadata as test_responses_metadata;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::TestJarvis;
-use core_test_support::test_jarvis::local_selections;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::wait_for_event;
-use futures::StreamExt;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use std::io::Write;
@@ -1498,9 +1498,9 @@ async fn send_request_with_provider(provider: ModelProviderInfo) {
         SessionSource::Exec,
     );
     let client = ModelClient::new(
-        Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-            "unused-api-key",
-        ))),
+        Some(AuthManager::from_auth_for_testing(
+            JarvisAuth::from_api_key("unused-api-key"),
+        )),
         AgentIdentityAuthPolicy::JwtOnly,
         thread_id,
         provider,
@@ -2343,7 +2343,8 @@ async fn user_turn_collaboration_mode_overrides_model_and_effort() -> anyhow::Re
         sse(vec![ev_response_created("resp1"), ev_completed("resp1")]),
     )
     .await;
-    let TestJarvis { jarvis, config, .. } = test_jarvis().with_model("gpt-5.4").build(&server).await?;
+    let TestJarvis { jarvis, config, .. } =
+        test_jarvis().with_model("gpt-5.4").build(&server).await?;
 
     let collaboration_mode = CollaborationMode {
         mode: ModeKind::Default,

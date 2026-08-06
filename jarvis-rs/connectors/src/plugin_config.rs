@@ -1,6 +1,6 @@
+use indexmap::IndexMap;
 use jarvis_plugin::AppConnectorId;
 use jarvis_plugin::AppDeclaration;
-use indexmap::IndexMap;
 use serde::Deserialize;
 use serde_json::Value;
 

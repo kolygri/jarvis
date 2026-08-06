@@ -32,7 +32,10 @@ use std::sync::atomic::Ordering;
 use tempfile::tempdir;
 
 fn write_auth_json(jarvis_home: &Path, value: serde_json::Value) -> std::io::Result<()> {
-    std::fs::write(jarvis_home.join("auth.json"), serde_json::to_string(&value)?)?;
+    std::fs::write(
+        jarvis_home.join("auth.json"),
+        serde_json::to_string(&value)?,
+    )?;
     Ok(())
 }
 
@@ -234,7 +237,10 @@ impl StaticBundleClient {
 }
 
 impl BundleClient for StaticBundleClient {
-    async fn get_bundle(&self, _auth: &JarvisAuth) -> Result<CloudConfigBundle, BundleRequestError> {
+    async fn get_bundle(
+        &self,
+        _auth: &JarvisAuth,
+    ) -> Result<CloudConfigBundle, BundleRequestError> {
         self.request_count.fetch_add(1, Ordering::SeqCst);
         Ok(self.bundle.clone())
     }
@@ -243,7 +249,10 @@ impl BundleClient for StaticBundleClient {
 struct PendingBundleClient;
 
 impl BundleClient for PendingBundleClient {
-    async fn get_bundle(&self, _auth: &JarvisAuth) -> Result<CloudConfigBundle, BundleRequestError> {
+    async fn get_bundle(
+        &self,
+        _auth: &JarvisAuth,
+    ) -> Result<CloudConfigBundle, BundleRequestError> {
         pending::<()>().await;
         Ok(CloudConfigBundle::default())
     }
@@ -264,7 +273,10 @@ impl SequenceBundleClient {
 }
 
 impl BundleClient for SequenceBundleClient {
-    async fn get_bundle(&self, _auth: &JarvisAuth) -> Result<CloudConfigBundle, BundleRequestError> {
+    async fn get_bundle(
+        &self,
+        _auth: &JarvisAuth,
+    ) -> Result<CloudConfigBundle, BundleRequestError> {
         self.request_count.fetch_add(1, Ordering::SeqCst);
         let mut responses = self.responses.lock().await;
         responses
@@ -335,7 +347,10 @@ impl ExternalAuth for TestExternalChatgptAuth {
 }
 
 impl BundleClient for UnauthorizedBundleClient {
-    async fn get_bundle(&self, _auth: &JarvisAuth) -> Result<CloudConfigBundle, BundleRequestError> {
+    async fn get_bundle(
+        &self,
+        _auth: &JarvisAuth,
+    ) -> Result<CloudConfigBundle, BundleRequestError> {
         self.request_count.fetch_add(1, Ordering::SeqCst);
         Err(BundleRequestError::Unauthorized {
             status_code: Some(401),

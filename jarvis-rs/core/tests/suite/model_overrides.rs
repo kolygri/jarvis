@@ -1,9 +1,9 @@
-use jarvis_protocol::openai_models::ReasoningEffort;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
 use core_test_support::responses::start_mock_server;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
+use jarvis_protocol::openai_models::ReasoningEffort;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
 use pretty_assertions::assert_eq;
 
 const CONFIG_TOML: &str = "config.toml";

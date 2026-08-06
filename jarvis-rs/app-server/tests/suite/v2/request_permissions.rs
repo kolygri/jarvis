@@ -4,6 +4,7 @@ use app_test_support::TestAppServer;
 use app_test_support::create_final_assistant_message_sse_response;
 use app_test_support::create_mock_responses_server_sequence;
 use app_test_support::create_request_permissions_sse_response;
+use core_test_support::skip_if_wine_exec;
 use jarvis_app_server_protocol::ClientRequest;
 use jarvis_app_server_protocol::JSONRPCMessage;
 use jarvis_app_server_protocol::PermissionGrantScope;
@@ -16,7 +17,6 @@ use jarvis_app_server_protocol::TurnStartParams;
 use jarvis_app_server_protocol::TurnStartResponse;
 use jarvis_app_server_protocol::UserInput as V2UserInput;
 use jarvis_features::Feature;
-use core_test_support::skip_if_wine_exec;
 use tokio::time::timeout;
 
 const DEFAULT_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
@@ -115,12 +115,14 @@ async fn request_permissions_round_trip() -> Result<()> {
         serde_json::to_value(PermissionsRequestApprovalResponse {
             permissions: jarvis_app_server_protocol::GrantedPermissionProfile {
                 network: None,
-                file_system: Some(jarvis_app_server_protocol::AdditionalFileSystemPermissions {
-                    read: None,
-                    write: Some(vec![requested_writes[0].clone()]),
-                    glob_scan_max_depth: None,
-                    entries: None,
-                }),
+                file_system: Some(
+                    jarvis_app_server_protocol::AdditionalFileSystemPermissions {
+                        read: None,
+                        write: Some(vec![requested_writes[0].clone()]),
+                        glob_scan_max_depth: None,
+                        entries: None,
+                    },
+                ),
             },
             scope: PermissionGrantScope::Turn,
             strict_auto_review: None,

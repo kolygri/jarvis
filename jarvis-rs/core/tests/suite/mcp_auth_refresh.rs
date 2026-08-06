@@ -1,27 +1,27 @@
 #![allow(clippy::unwrap_used)]
 
 use anyhow::Result;
+use core_test_support::apps_test_server::AppsTestServer;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
 use jarvis_config::McpServerTransportConfig;
 use jarvis_core::config::ConfigBuilder;
 use jarvis_core::config::Constrained;
 use jarvis_exec_server_test_support::environment_manager_without_environments;
 use jarvis_login::AuthManager;
-use jarvis_login::JarvisAuth;
 use jarvis_login::ExternalAuth;
 use jarvis_login::ExternalAuthFuture;
 use jarvis_login::ExternalAuthRefreshContext;
+use jarvis_login::JarvisAuth;
+use jarvis_mcp::EffectiveMcpServer;
 use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
 use jarvis_mcp::JarvisAppsToolsCache;
-use jarvis_mcp::EffectiveMcpServer;
 use jarvis_mcp::McpRuntime;
 use jarvis_mcp::McpRuntimeContext;
 use jarvis_mcp::McpRuntimeInput;
 use jarvis_mcp::McpToolCatalogCache;
 use jarvis_protocol::mcp::ClientMcpExtensions;
 use jarvis_protocol::protocol::AskForApproval;
-use core_test_support::apps_test_server::AppsTestServer;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;

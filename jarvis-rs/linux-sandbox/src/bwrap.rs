@@ -24,6 +24,9 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::Command;
 
+use globset::GlobBuilder;
+use globset::GlobSet;
+use globset::GlobSetBuilder;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::Result;
 use jarvis_protocol::permissions::is_protected_metadata_name;
@@ -33,9 +36,6 @@ use jarvis_protocol::protocol::FileSystemSandboxPolicy;
 use jarvis_protocol::protocol::FileSystemSpecialPath;
 use jarvis_protocol::protocol::WritableRoot;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use globset::GlobBuilder;
-use globset::GlobSet;
-use globset::GlobSetBuilder;
 
 /// Linux "platform defaults" that keep common system binaries and dynamic
 /// libraries readable when a split filesystem policy requests `:minimal`.

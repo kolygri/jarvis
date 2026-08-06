@@ -84,7 +84,9 @@ where
 
 pub(crate) fn collab_spawn_error(err: JarvisErr) -> FunctionCallError {
     match err.details() {
-        JarvisErrorDetails::UnsupportedOperation(message) if message == "thread manager dropped" => {
+        JarvisErrorDetails::UnsupportedOperation(message)
+            if message == "thread manager dropped" =>
+        {
             FunctionCallError::RespondToModel("collab manager unavailable".to_string())
         }
         JarvisErrorDetails::UnsupportedOperation(message) => {

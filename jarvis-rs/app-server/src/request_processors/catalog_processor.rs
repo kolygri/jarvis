@@ -1,6 +1,6 @@
 use super::*;
-use jarvis_core::config::permission_profile_catalog;
 use futures::StreamExt;
+use jarvis_core::config::permission_profile_catalog;
 
 #[derive(Clone)]
 pub(crate) struct CatalogRequestProcessor {

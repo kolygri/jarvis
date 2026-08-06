@@ -1,3 +1,5 @@
+use http::HeaderMap;
+use http::HeaderValue;
 use jarvis_api::ImageEditRequest;
 use jarvis_api::ImageGenerationRequest;
 use jarvis_api::ImageResponse;
@@ -6,8 +8,6 @@ use jarvis_api::ReqwestTransport;
 use jarvis_login::default_client::add_originator_header;
 use jarvis_login::default_client::create_client;
 use jarvis_model_provider::SharedModelProvider;
-use http::HeaderMap;
-use http::HeaderValue;
 
 const X_JARVIS_IMAGE_TURN_ID_HEADER: &str = "x-codex-image-turn-id";
 

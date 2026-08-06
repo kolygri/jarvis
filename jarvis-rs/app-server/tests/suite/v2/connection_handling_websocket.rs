@@ -6,6 +6,10 @@ use app_test_support::create_mock_responses_server_sequence_unchecked;
 use app_test_support::to_response;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use futures::SinkExt;
+use futures::StreamExt;
+use hmac::Hmac;
+use hmac::Mac;
 use jarvis_app_server_protocol::ClientInfo;
 use jarvis_app_server_protocol::ConfigWarningNotification;
 use jarvis_app_server_protocol::InitializeParams;
@@ -21,10 +25,6 @@ use jarvis_app_server_protocol::ThreadStartParams;
 use jarvis_app_server_protocol::ThreadStartResponse;
 use jarvis_core::config::set_project_trust_level;
 use jarvis_protocol::config_types::TrustLevel;
-use futures::SinkExt;
-use futures::StreamExt;
-use hmac::Hmac;
-use hmac::Mac;
 use reqwest::StatusCode;
 use serde_json::json;
 use sha2::Sha256;
@@ -317,7 +317,8 @@ async fn websocket_transport_verifies_signed_short_lived_bearer_tokens() -> Resu
     ];
 
     let (mut process, bind_addr) =
-        spawn_websocket_server_with_args(jarvis_home.path(), "ws://127.0.0.1:0", &auth_args).await?;
+        spawn_websocket_server_with_args(jarvis_home.path(), "ws://127.0.0.1:0", &auth_args)
+            .await?;
     let expired_token = signed_bearer_token(
         shared_secret.as_bytes(),
         json!({

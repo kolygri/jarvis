@@ -1,7 +1,7 @@
+use http::StatusCode;
 use jarvis_api::ApiError;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::JarvisErrorDetails;
-use http::StatusCode;
 
 pub(super) const BEDROCK_EXPIRED_SIGNATURE_MESSAGE: &str = concat!(
     "Amazon Bedrock rejected the request because its AWS signature has expired. ",

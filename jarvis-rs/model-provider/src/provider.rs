@@ -644,9 +644,9 @@ mod tests {
     fn configured_provider_uses_luna_for_approval_review_with_api_key_auth() {
         let provider = create_model_provider(
             ModelProviderInfo::create_openai_provider(/*base_url*/ None),
-            Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-                "openai-api-key",
-            ))),
+            Some(AuthManager::from_auth_for_testing(
+                JarvisAuth::from_api_key("openai-api-key"),
+            )),
         );
 
         assert_eq!(provider.approval_review_preferred_model(), "gpt-5.6-luna");
@@ -704,9 +704,9 @@ mod tests {
                 profile: Some("jarvis-bedrock".to_string()),
                 region: None,
             })),
-            Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-                "openai-api-key",
-            ))),
+            Some(AuthManager::from_auth_for_testing(
+                JarvisAuth::from_api_key("openai-api-key"),
+            )),
         );
 
         assert!(provider.auth_manager().is_none());
@@ -743,9 +743,9 @@ mod tests {
     fn openai_provider_returns_api_key_account_state() {
         let provider = create_model_provider(
             ModelProviderInfo::create_openai_provider(/*base_url*/ None),
-            Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-                "openai-api-key",
-            ))),
+            Some(AuthManager::from_auth_for_testing(
+                JarvisAuth::from_api_key("openai-api-key"),
+            )),
         );
 
         assert_eq!(

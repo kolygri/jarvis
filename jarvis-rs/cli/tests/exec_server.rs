@@ -19,6 +19,8 @@ use std::time::Instant;
 
 use anyhow::Context;
 use anyhow::Result;
+use futures::SinkExt;
+use futures::StreamExt;
 use jarvis_exec_server::ExecParams;
 use jarvis_exec_server::ExecServerClient;
 use jarvis_exec_server::NoiseChannelIdentity;
@@ -28,8 +30,6 @@ use jarvis_exec_server::NoiseRendezvousConnectBundle;
 use jarvis_exec_server::ProcessId;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::OutboundProxyPolicy;
-use futures::SinkExt;
-use futures::StreamExt;
 use predicates::prelude::PredicateBooleanExt;
 use predicates::str::contains;
 use tempfile::TempDir;

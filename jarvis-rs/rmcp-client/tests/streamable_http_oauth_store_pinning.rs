@@ -7,6 +7,7 @@ use std::sync::PoisonError;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
+use futures::future::BoxFuture;
 use jarvis_config::types::AuthKeyringBackendKind;
 use jarvis_config::types::OAuthCredentialsStoreMode;
 use jarvis_exec_server::Environment;
@@ -19,7 +20,6 @@ use jarvis_rmcp_client::RmcpClient;
 use jarvis_rmcp_client::StoredOAuthTokens;
 use jarvis_rmcp_client::WrappedOAuthTokenResponse;
 use jarvis_rmcp_client::save_oauth_tokens;
-use futures::future::BoxFuture;
 use keyring::credential::Credential;
 use keyring::credential::CredentialApi;
 use keyring::credential::CredentialBuilderApi;

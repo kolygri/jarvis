@@ -152,7 +152,8 @@ fn jarvis_apps_tools_cache_preserves_formerly_disallowed_connectors() {
     ];
 
     write_cached_jarvis_apps_tools(&cache_context, &tools).expect("write cache");
-    let cached = read_cached_jarvis_apps_tools(&cache_context).expect("cache entry exists for user");
+    let cached =
+        read_cached_jarvis_apps_tools(&cache_context).expect("cache entry exists for user");
 
     assert_eq!(
         cached

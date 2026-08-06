@@ -11,9 +11,9 @@ use jarvis_http_client::OutboundProxyPolicy;
 use jarvis_login::AuthCredentialsStoreMode;
 use jarvis_login::AuthKeyringBackendKind;
 use jarvis_login::AuthManager;
-use jarvis_login::JarvisAuth;
 use jarvis_login::ExternalAuth;
 use jarvis_login::ExternalAuthRefreshContext;
+use jarvis_login::JarvisAuth;
 use jarvis_login::TokenData;
 use jarvis_protocol::auth::AuthMode;
 use jarvis_protocol::openai_models::ModelsResponse;
@@ -532,9 +532,9 @@ async fn injected_cache_ttl_refresh_preserves_cached_payload() {
     let manager = OpenAiModelsManager::new_with_cache(
         cache.clone(),
         TestModelsEndpoint::new(Vec::new()),
-        Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-            "test-api-key",
-        ))),
+        Some(AuthManager::from_auth_for_testing(
+            JarvisAuth::from_api_key("test-api-key"),
+        )),
     );
 
     manager
@@ -998,9 +998,9 @@ async fn refresh_available_models_keeps_merging_for_api_auth() {
     let manager = openai_manager_for_tests_with_auth(
         jarvis_home.path().to_path_buf(),
         endpoint.clone(),
-        Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-            "test-api-key",
-        ))),
+        Some(AuthManager::from_auth_for_testing(
+            JarvisAuth::from_api_key("test-api-key"),
+        )),
     );
     let mut expected = load_remote_models_from_file().expect("bundled models should parse");
     expected.extend(remote_models);

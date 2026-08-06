@@ -1,5 +1,6 @@
 #![cfg(target_os = "macos")]
 
+use core_test_support::PathExt;
 use jarvis_core::exec::ExecCapturePolicy;
 use jarvis_core::exec::ExecParams;
 use jarvis_core::exec::process_exec_tool_call;
@@ -11,7 +12,6 @@ use jarvis_protocol::exec_output::ExecToolCallOutput;
 use jarvis_protocol::models::PermissionProfile;
 use jarvis_sandboxing::SandboxType;
 use jarvis_sandboxing::get_platform_sandbox;
-use core_test_support::PathExt;
 use std::collections::HashMap;
 use tempfile::TempDir;
 

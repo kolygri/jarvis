@@ -1,6 +1,6 @@
 use crate::events::AppServerRpcTransport;
-use crate::events::JarvisRuntimeMetadata;
 use crate::events::GuardianReviewEventParams;
+use crate::events::JarvisRuntimeMetadata;
 use jarvis_app_server_protocol::ClientRequest;
 use jarvis_app_server_protocol::ClientResponsePayload;
 use jarvis_app_server_protocol::InitializeParams;

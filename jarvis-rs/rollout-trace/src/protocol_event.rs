@@ -27,8 +27,8 @@ use serde::Serialize;
 use std::time::Duration;
 
 use crate::AgentThreadId;
-use crate::JarvisTurnId;
 use crate::ExecutionStatus;
+use crate::JarvisTurnId;
 use crate::RawTraceEventPayload;
 
 pub(crate) struct JarvisTurnTraceEvent {

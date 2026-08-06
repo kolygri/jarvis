@@ -11,12 +11,12 @@ use anyhow::Result;
 #[cfg(not(unix))]
 use anyhow::bail;
 #[cfg(unix)]
+use futures::FutureExt;
+#[cfg(unix)]
 use jarvis_http_client::ClientRouteClass;
 use jarvis_http_client::HttpClientFactory;
 #[cfg(unix)]
 use jarvis_http_client::RouteAwareClientPool;
-#[cfg(unix)]
-use futures::FutureExt;
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
 #[cfg(unix)]

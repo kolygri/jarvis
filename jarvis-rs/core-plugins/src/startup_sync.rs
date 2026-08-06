@@ -8,11 +8,11 @@ use std::time::Duration;
 
 use self::http_client::StartupSyncHttpClient;
 use self::http_client::StartupSyncRequestBuilder;
+use http::Method;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_login::default_client::default_headers;
 use jarvis_otel::CURATED_PLUGINS_STARTUP_SYNC_FINAL_METRIC;
 use jarvis_otel::CURATED_PLUGINS_STARTUP_SYNC_METRIC;
-use http::Method;
 use serde::Deserialize;
 use tempfile::TempDir;
 use tracing::warn;
@@ -143,7 +143,8 @@ fn sync_openai_plugins_repo_with_transport_overrides(
                 error = %err,
                 "git sync failed for curated plugin sync; falling back to GitHub HTTP"
             );
-            match sync_openai_plugins_repo_via_http(jarvis_home, api_base_url, http_client_factory) {
+            match sync_openai_plugins_repo_via_http(jarvis_home, api_base_url, http_client_factory)
+            {
                 Ok(remote_sha) => {
                     emit_curated_plugins_startup_sync_metric("http", "success");
                     emit_curated_plugins_startup_sync_final_metric("http", "success");

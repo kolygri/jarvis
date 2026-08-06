@@ -28,6 +28,8 @@ use std::time::Instant;
 
 use anyhow::Context;
 use clap::Parser;
+use http::HeaderMap;
+use http::HeaderValue;
 use jarvis_api::ApiError;
 use jarvis_api::ResponsesWebsocketClient;
 use jarvis_api::is_azure_responses_provider;
@@ -39,9 +41,9 @@ use jarvis_core::config::ConfigBuilder;
 use jarvis_core::config::ConfigOverrides;
 use jarvis_core::config::find_jarvis_home;
 use jarvis_features::FEATURES;
-use jarvis_install_context::JarvisPackageLayout;
 use jarvis_install_context::InstallContext;
 use jarvis_install_context::InstallMethod;
+use jarvis_install_context::JarvisPackageLayout;
 use jarvis_install_context::StandalonePlatform;
 use jarvis_login::AuthDotJson;
 use jarvis_login::AuthManager;
@@ -61,8 +63,6 @@ use jarvis_terminal_detection::TerminalName;
 use jarvis_terminal_detection::terminal_info;
 use jarvis_tui::Cli as TuiCli;
 use jarvis_utils_cli::CliConfigOverrides;
-use http::HeaderMap;
-use http::HeaderValue;
 use serde::Serialize;
 use supports_color::Stream;
 
@@ -1247,8 +1247,8 @@ fn auth_check(config: &Config) -> DoctorCheck {
             let mut check =
                 DoctorCheck::new("auth.credentials", "auth", status, summary).details(details);
             if status == CheckStatus::Fail {
-                check =
-                    check.remediation("Run jarvis login again or provide a supported auth env var.");
+                check = check
+                    .remediation("Run jarvis login again or provide a supported auth env var.");
             }
             check
         }

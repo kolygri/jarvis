@@ -669,7 +669,10 @@ mod tests {
             repo_search_order_from_output(
                 r#"{"nameWithOwner":"fcoury/jarvis","parent":{"nameWithOwner":"kolygri/jarvis"}}"#
             ),
-            Some(vec!["kolygri/jarvis".to_string(), "fcoury/jarvis".to_string()])
+            Some(vec![
+                "kolygri/jarvis".to_string(),
+                "fcoury/jarvis".to_string()
+            ])
         );
     }
 

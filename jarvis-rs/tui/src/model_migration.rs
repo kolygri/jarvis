@@ -532,7 +532,10 @@ mod tests {
             frame.render_widget_ref(&screen, frame.area());
         }
         terminal.flush().expect("flush");
-        assert_snapshot!("model_migration_prompt_gpt5_jarvis_mini", terminal.backend());
+        assert_snapshot!(
+            "model_migration_prompt_gpt5_jarvis_mini",
+            terminal.backend()
+        );
     }
 
     #[test]

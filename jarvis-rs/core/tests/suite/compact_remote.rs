@@ -4,6 +4,23 @@ use std::fs;
 use anyhow::Result;
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
+use core_test_support::PathBufExt;
+use core_test_support::apps_test_server::configure_search_capable_model;
+use core_test_support::context_snapshot;
+use core_test_support::context_snapshot::ContextSnapshotOptions;
+use core_test_support::context_snapshot::ContextSnapshotRenderMode;
+use core_test_support::responses;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_websocket_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::TestJarvisBuilder;
+use core_test_support::test_jarvis::TestJarvisHarness;
+use core_test_support::test_jarvis::test_jarvis as base_test_jarvis;
+use core_test_support::test_path_buf;
+use core_test_support::wait_for_event;
+use core_test_support::wait_for_event_match;
+use core_test_support::wait_for_event_with_timeout;
 use jarvis_core::StartThreadOptions;
 use jarvis_core::compact::SUMMARY_PREFIX;
 use jarvis_features::Feature;
@@ -43,23 +60,6 @@ use jarvis_protocol::protocol::RealtimeOutputModality;
 use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::user_input::UserInput;
-use core_test_support::PathBufExt;
-use core_test_support::apps_test_server::configure_search_capable_model;
-use core_test_support::context_snapshot;
-use core_test_support::context_snapshot::ContextSnapshotOptions;
-use core_test_support::context_snapshot::ContextSnapshotRenderMode;
-use core_test_support::responses;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_websocket_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::TestJarvisBuilder;
-use core_test_support::test_jarvis::TestJarvisHarness;
-use core_test_support::test_jarvis::test_jarvis as base_test_jarvis;
-use core_test_support::test_path_buf;
-use core_test_support::wait_for_event;
-use core_test_support::wait_for_event_match;
-use core_test_support::wait_for_event_with_timeout;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -435,11 +435,11 @@ async fn amazon_bedrock_uses_remote_compaction_endpoint() -> Result<()> {
 async fn amazon_bedrock_automatic_compaction_uses_v1_endpoint_when_v2_is_enabled() -> Result<()> {
     skip_if_no_network!(Ok(()));
 
-    let harness = TestJarvisHarness::with_auto_env_builder(amazon_bedrock_test_jarvis().with_config(
-        |config| {
+    let harness = TestJarvisHarness::with_auto_env_builder(
+        amazon_bedrock_test_jarvis().with_config(|config| {
             config.model_auto_compact_token_limit = Some(200);
-        },
-    ))
+        }),
+    )
     .await?;
     let response_mock = responses::mount_sse_sequence(
         harness.server(),
@@ -3049,10 +3049,16 @@ async fn remote_compact_and_resume_refresh_stale_developer_instructions() -> Res
             thread_settings: Default::default(),
         })
         .await?;
-    wait_for_event(&initial.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&initial.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
 
     initial.jarvis.submit(Op::Compact).await?;
-    wait_for_event(&initial.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&initial.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
 
     initial
         .jarvis
@@ -3067,7 +3073,10 @@ async fn remote_compact_and_resume_refresh_stale_developer_instructions() -> Res
             thread_settings: Default::default(),
         })
         .await?;
-    wait_for_event(&initial.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&initial.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
 
     initial.jarvis.submit(Op::Shutdown).await?;
     wait_for_event(&initial.jarvis, |ev| {
@@ -3092,7 +3101,10 @@ async fn remote_compact_and_resume_refresh_stale_developer_instructions() -> Res
             thread_settings: Default::default(),
         })
         .await?;
-    wait_for_event(&resumed.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&resumed.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
 
     assert_eq!(compact_mock.requests().len(), 1);
     let requests = responses_mock.requests();

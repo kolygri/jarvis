@@ -1818,8 +1818,8 @@ mod tests {
     use jarvis_protocol::config_types::MultiAgentMode;
     use jarvis_protocol::models::BUILT_IN_PERMISSION_PROFILE_READ_ONLY;
     use jarvis_protocol::parse_command::ParsedCommand;
-    use jarvis_protocol::protocol::JarvisResponseHandoffMode;
     use jarvis_protocol::protocol::ConversationTextRole;
+    use jarvis_protocol::protocol::JarvisResponseHandoffMode;
     use jarvis_protocol::protocol::RealtimeConversationVersion;
     use jarvis_protocol::protocol::RealtimeOutputModality;
     use jarvis_protocol::protocol::RealtimeVoice;

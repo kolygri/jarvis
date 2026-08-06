@@ -8,6 +8,8 @@ use app_test_support::to_response;
 use app_test_support::write_chatgpt_auth;
 use chrono::Duration as ChronoDuration;
 use chrono::Utc;
+use flate2::Compression;
+use flate2::write::GzEncoder;
 use jarvis_app_server_protocol::HookMetadata;
 use jarvis_app_server_protocol::HookTrustStatus;
 use jarvis_app_server_protocol::HooksListParams;
@@ -34,8 +36,6 @@ use jarvis_login::AuthKeyringBackendKind;
 use jarvis_login::login_with_api_key;
 use jarvis_protocol::config_types::TrustLevel;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
-use flate2::Compression;
-use flate2::write::GzEncoder;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 use tokio::time::sleep;
@@ -3547,11 +3547,9 @@ plugin_sharing = false
             .collect::<Vec<_>>(),
         vec![("private-linear@created-by-me-remote", true, true)]
     );
-    wait_for_path_exists(
-        &jarvis_home.path().join(
-            "plugins/cache/created-by-me-remote/private-linear/1.2.3/.jarvis-plugin/plugin.json",
-        ),
-    )
+    wait_for_path_exists(&jarvis_home.path().join(
+        "plugins/cache/created-by-me-remote/private-linear/1.2.3/.jarvis-plugin/plugin.json",
+    ))
     .await?;
     wait_for_remote_installed_scope_request(&server, "USER").await?;
     Ok(())
@@ -4594,7 +4592,10 @@ remote_plugin = true
 async fn plugin_list_fetches_featured_plugin_ids_without_chatgpt_auth() -> Result<()> {
     let jarvis_home = TempDir::new()?;
     let server = MockServer::start().await;
-    write_plugin_sync_config(jarvis_home.path(), &format!("{}/backend-api/", server.uri()))?;
+    write_plugin_sync_config(
+        jarvis_home.path(),
+        &format!("{}/backend-api/", server.uri()),
+    )?;
     write_openai_curated_marketplace(jarvis_home.path(), &["linear", "gmail"])?;
 
     Mock::given(method("GET"))
@@ -4632,7 +4633,10 @@ async fn plugin_list_fetches_featured_plugin_ids_without_chatgpt_auth() -> Resul
 async fn plugin_list_uses_warmed_featured_plugin_ids_cache_on_first_request() -> Result<()> {
     let jarvis_home = TempDir::new()?;
     let server = MockServer::start().await;
-    write_plugin_sync_config(jarvis_home.path(), &format!("{}/backend-api/", server.uri()))?;
+    write_plugin_sync_config(
+        jarvis_home.path(),
+        &format!("{}/backend-api/", server.uri()),
+    )?;
     write_openai_curated_marketplace(jarvis_home.path(), &["linear", "gmail"])?;
 
     Mock::given(method("GET"))

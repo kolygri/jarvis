@@ -2045,7 +2045,10 @@ impl AuthManager {
         .await
     }
 
-    async fn new_from_auth_config(auth_config: AuthConfig, enable_jarvis_api_key_env: bool) -> Self {
+    async fn new_from_auth_config(
+        auth_config: AuthConfig,
+        enable_jarvis_api_key_env: bool,
+    ) -> Self {
         let managed_auth = auth_config
             .load_auth(enable_jarvis_api_key_env)
             .await
@@ -2259,7 +2262,8 @@ impl AuthManager {
         let Some(auth) = self.auth().await else {
             return Ok(None);
         };
-        if policy == AgentIdentityAuthPolicy::ChatGptAuth && matches!(auth, JarvisAuth::Chatgpt(_)) {
+        if policy == AgentIdentityAuthPolicy::ChatGptAuth && matches!(auth, JarvisAuth::Chatgpt(_))
+        {
             let _bootstrap_permit = self
                 .agent_identity_lock
                 .acquire()

@@ -10,7 +10,8 @@ pub const WEBSOCKET_REQUEST_COUNT_METRIC: &str = "jarvis.websocket.request";
 pub const WEBSOCKET_REQUEST_DURATION_METRIC: &str = "jarvis.websocket.request.duration_ms";
 pub const WEBSOCKET_EVENT_COUNT_METRIC: &str = "jarvis.websocket.event";
 pub const WEBSOCKET_EVENT_DURATION_METRIC: &str = "jarvis.websocket.event.duration_ms";
-pub const RESPONSES_API_OVERHEAD_DURATION_METRIC: &str = "jarvis.responses_api_overhead.duration_ms";
+pub const RESPONSES_API_OVERHEAD_DURATION_METRIC: &str =
+    "jarvis.responses_api_overhead.duration_ms";
 pub const RESPONSES_API_INFERENCE_TIME_DURATION_METRIC: &str =
     "jarvis.responses_api_inference_time.duration_ms";
 pub const RESPONSES_API_ENGINE_IAPI_TTFT_DURATION_METRIC: &str =

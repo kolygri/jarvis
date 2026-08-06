@@ -1,6 +1,7 @@
 use anyhow::Context;
 use anyhow::Result;
 use base64::Engine;
+use core_test_support::skip_if_no_network;
 use jarvis_config::types::AuthCredentialsStoreMode;
 use jarvis_login::AuthDotJson;
 use jarvis_login::AuthKeyringBackendKind;
@@ -14,7 +15,6 @@ use jarvis_login::save_auth;
 use jarvis_login::token_data::IdTokenInfo;
 use jarvis_login::token_data::TokenData;
 use jarvis_protocol::auth::AuthMode;
-use core_test_support::skip_if_no_network;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;

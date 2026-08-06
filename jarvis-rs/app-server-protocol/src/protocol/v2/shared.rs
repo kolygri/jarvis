@@ -4,8 +4,8 @@ use jarvis_experimental_api_macros::ExperimentalApi;
 use jarvis_protocol::config_types::ApprovalsReviewer as CoreApprovalsReviewer;
 use jarvis_protocol::config_types::SandboxMode as CoreSandboxMode;
 use jarvis_protocol::protocol::AskForApproval as CoreAskForApproval;
-use jarvis_protocol::protocol::JarvisErrorInfo as CoreJarvisErrorInfo;
 use jarvis_protocol::protocol::GranularApprovalConfig as CoreGranularApprovalConfig;
+use jarvis_protocol::protocol::JarvisErrorInfo as CoreJarvisErrorInfo;
 use jarvis_protocol::protocol::NonSteerableTurnKind as CoreNonSteerableTurnKind;
 #[cfg(test)]
 use schemars::r#gen::SchemaGenerator;

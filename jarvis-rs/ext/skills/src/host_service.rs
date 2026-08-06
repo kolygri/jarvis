@@ -82,7 +82,11 @@ pub struct HostSkillsService {
 
 impl HostSkillsService {
     pub fn new(jarvis_home: AbsolutePathBuf, bundled_skills_enabled: bool) -> Self {
-        Self::new_with_restriction_product(jarvis_home, bundled_skills_enabled, Some(Product::Jarvis))
+        Self::new_with_restriction_product(
+            jarvis_home,
+            bundled_skills_enabled,
+            Some(Product::Jarvis),
+        )
     }
 
     pub fn new_with_restriction_product(

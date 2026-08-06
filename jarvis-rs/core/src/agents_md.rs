@@ -18,6 +18,7 @@
 use crate::config::Config;
 use crate::context::UserInstructions as ContextUserInstructions;
 use crate::environment_selection::TurnEnvironmentSnapshot;
+use futures::StreamExt;
 use jarvis_config::ConfigLayerSource;
 use jarvis_config::default_project_root_markers;
 use jarvis_config::merge_toml_values;
@@ -28,7 +29,6 @@ use jarvis_file_system::FindUpErrorPolicy;
 use jarvis_file_system::find_nearest_ancestor_with_markers;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 use std::io;
 use toml::Value as TomlValue;
 use tracing::error;

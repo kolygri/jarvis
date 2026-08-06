@@ -3,6 +3,10 @@ use std::sync::Arc;
 
 use anyhow::Context;
 use anyhow::Result;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::wait_for_event;
 use jarvis_core::config::Config;
 use jarvis_extension_api::ExtensionRegistry;
 use jarvis_extension_api::ExtensionRegistryBuilder;
@@ -18,10 +22,6 @@ use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_web_search_extension::install as install_web_search_extension;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::wait_for_event;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 

@@ -1,6 +1,6 @@
 use jarvis_analytics::AnalyticsEventsClient;
-use jarvis_analytics::JarvisGoalEvent;
 use jarvis_analytics::GoalEventKind;
+use jarvis_analytics::JarvisGoalEvent;
 
 #[derive(Clone)]
 pub(crate) struct GoalAnalytics {

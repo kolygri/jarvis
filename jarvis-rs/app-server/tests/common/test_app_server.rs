@@ -15,6 +15,9 @@ use tokio::process::ChildStdout;
 
 use anyhow::Context;
 use anyhow::ensure;
+use core_test_support::is_remote_test_environment;
+use core_test_support::test_jarvis::TestEnv;
+use core_test_support::test_jarvis::test_env;
 use jarvis_app_server_protocol::AppsInstalledParams;
 use jarvis_app_server_protocol::AppsListParams;
 use jarvis_app_server_protocol::AppsReadParams;
@@ -126,9 +129,6 @@ use jarvis_exec_server::JARVIS_EXEC_SERVER_NOISE_ENVIRONMENT_ID_ENV_VAR;
 use jarvis_exec_server::JARVIS_EXEC_SERVER_NOISE_REGISTRY_URL_ENV_VAR;
 use jarvis_exec_server::JARVIS_EXEC_SERVER_URL_ENV_VAR;
 use jarvis_login::default_client::JARVIS_INTERNAL_ORIGINATOR_OVERRIDE_ENV_VAR;
-use core_test_support::is_remote_test_environment;
-use core_test_support::test_jarvis::TestEnv;
-use core_test_support::test_jarvis::test_env;
 use serde::de::DeserializeOwned;
 use tempfile::TempDir;
 use tokio::process::Command;
@@ -1953,9 +1953,8 @@ impl TestAppServerBuilder {
                             !is_remote_test_environment(),
                             "TestAppServer exec-server delay only supports the local test environment"
                         );
-                        let exec_server_program =
-                            jarvis_utils_cargo_bin::cargo_bin("exec-server")
-                                .context("should find binary for delayed exec-server fixture")?;
+                        let exec_server_program = jarvis_utils_cargo_bin::cargo_bin("exec-server")
+                            .context("should find binary for delayed exec-server fixture")?;
                         // Local auto environments normally use stdio. Start a
                         // host-local WebSocket fixture so the delay interposer has a
                         // socket stream to wrap.
@@ -1990,7 +1989,10 @@ impl TestAppServerBuilder {
                         JARVIS_EXEC_SERVER_NOISE_ENVIRONMENT_ID_ENV_VAR.to_string(),
                         None,
                     ),
-                    (JARVIS_EXEC_SERVER_NOISE_AUTH_TOKEN_ENV_VAR.to_string(), None),
+                    (
+                        JARVIS_EXEC_SERVER_NOISE_AUTH_TOKEN_ENV_VAR.to_string(),
+                        None,
+                    ),
                     (
                         JARVIS_EXEC_SERVER_NOISE_CHATGPT_ACCOUNT_ID_ENV_VAR.to_string(),
                         None,

@@ -2,15 +2,6 @@
 #![allow(clippy::unwrap_used)]
 
 use anyhow::Result;
-use jarvis_core::TurnInput;
-use jarvis_exec_server::CreateDirectoryOptions;
-use jarvis_exec_server::ExecutorFileSystem;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
-use jarvis_utils_absolute_path::AbsolutePathBuf;
-use jarvis_utils_path_uri::PathUri;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
 use core_test_support::responses::ev_response_created;
@@ -22,6 +13,15 @@ use core_test_support::skip_if_target_windows;
 use core_test_support::test_jarvis::local_selections;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::test_jarvis::turn_permission_fields;
+use jarvis_core::TurnInput;
+use jarvis_exec_server::CreateDirectoryOptions;
+use jarvis_exec_server::ExecutorFileSystem;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
+use jarvis_utils_absolute_path::AbsolutePathBuf;
+use jarvis_utils_path_uri::PathUri;
 use std::sync::Arc;
 
 async fn write_repo_skill(

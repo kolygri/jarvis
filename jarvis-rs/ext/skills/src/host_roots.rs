@@ -2,6 +2,8 @@ use std::collections::HashSet;
 use std::io;
 use std::sync::Arc;
 
+use dirs::home_dir;
+use futures::StreamExt;
 use jarvis_config::ConfigLayerSource;
 use jarvis_config::ConfigLayerStack;
 use jarvis_config::default_project_root_markers;
@@ -16,8 +18,6 @@ use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
 use jarvis_utils_plugins::PluginSkillRoot;
 use jarvis_utils_plugins::SkillDiscoveryMode;
-use dirs::home_dir;
-use futures::StreamExt;
 use toml::Value as TomlValue;
 
 use crate::loader::HostSkillRoot;

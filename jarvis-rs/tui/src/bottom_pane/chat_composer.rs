@@ -175,11 +175,11 @@ use crate::key_hint::ShortcutHint;
 use crate::key_hint::has_ctrl_or_alt;
 use crate::line_truncation::truncate_line_with_ellipsis_if_overflow;
 use crate::ui_consts::FOOTER_INDENT_COLS;
-use jarvis_message_history::HistoryBatchCursor;
 use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
 use crossterm::event::KeyEventKind;
 use crossterm::event::KeyModifiers;
+use jarvis_message_history::HistoryBatchCursor;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Constraint;
 use ratatui::layout::Layout;
@@ -7520,8 +7520,9 @@ mod tests {
             /*enhanced_keys_supported*/ false,
             |composer| {
                 let features = jarvis_features::Features::with_defaults();
-                composer
-                    .set_mentions_v2_enabled(features.enabled(jarvis_features::Feature::MentionsV2));
+                composer.set_mentions_v2_enabled(
+                    features.enabled(jarvis_features::Feature::MentionsV2),
+                );
                 composer.set_text_content("@sa".to_string(), Vec::new(), Vec::new());
                 composer.set_plugin_mentions(Some(vec![PluginCapabilitySummary {
                     config_name: "sample@test".to_string(),

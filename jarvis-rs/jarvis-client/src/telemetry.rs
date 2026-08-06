@@ -1,5 +1,5 @@
-use jarvis_http_client::TransportError;
 use http::StatusCode;
+use jarvis_http_client::TransportError;
 use std::time::Duration;
 
 /// API specific telemetry.

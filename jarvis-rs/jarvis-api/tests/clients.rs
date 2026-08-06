@@ -5,6 +5,9 @@ use std::time::Duration;
 
 use anyhow::Result;
 use bytes::Bytes;
+use http::HeaderMap;
+use http::HeaderValue;
+use http::StatusCode;
 use jarvis_api::ApiError;
 use jarvis_api::AuthError;
 use jarvis_api::AuthProvider;
@@ -24,9 +27,6 @@ use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::SubAgentSource;
-use http::HeaderMap;
-use http::HeaderValue;
-use http::StatusCode;
 use pretty_assertions::assert_eq;
 use serde_json::value::RawValue;
 

@@ -21,6 +21,7 @@ use crate::tools::handlers::multi_agents_v2::SendMessageHandler as SendMessageHa
 use crate::tools::handlers::multi_agents_v2::SpawnAgentHandler as SpawnAgentHandlerV2;
 use crate::tools::handlers::multi_agents_v2::WaitAgentHandler as WaitAgentHandlerV2;
 use crate::turn_diff_tracker::TurnDiffTracker;
+use core_test_support::TempDirExt;
 use jarvis_extension_api::empty_extension_registry;
 use jarvis_features::Feature;
 use jarvis_login::AuthManager;
@@ -61,7 +62,6 @@ use jarvis_protocol::protocol::TurnAbortedEvent;
 use jarvis_protocol::protocol::TurnCompleteEvent;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_state::DirectionalThreadSpawnEdgeStatus;
-use core_test_support::TempDirExt;
 use pretty_assertions::assert_eq;
 use serde::Deserialize;
 use serde_json::json;

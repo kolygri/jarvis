@@ -16,12 +16,12 @@ mod test_support;
 mod tools;
 
 use crate::context::ContextualUserFragment;
+use indexmap::IndexMap;
 use jarvis_extension_api::PreviousWorldStateSection;
 use jarvis_extension_api::RenderedWorldStateFragment;
 use jarvis_extension_api::WorldStateSectionContribution;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
-use indexmap::IndexMap;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Map;

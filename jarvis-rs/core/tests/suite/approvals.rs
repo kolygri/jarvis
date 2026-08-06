@@ -2,6 +2,28 @@
 
 use anyhow::Context;
 use anyhow::Result;
+use core_test_support::managed_network_requirements_loader;
+use core_test_support::responses::ev_apply_patch_custom_tool_call;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_function_call;
+use core_test_support::responses::ev_function_call_with_namespace;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::mount_sse_once_match;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::test_jarvis::TestJarvis;
+use core_test_support::test_jarvis::local_selections;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::test_jarvis::turn_permission_fields;
+use core_test_support::wait_for_event;
+use core_test_support::wait_for_event_with_timeout;
+use core_test_support::zsh_fork::build_zsh_fork_test;
+use core_test_support::zsh_fork::restrictive_workspace_write_profile;
+use core_test_support::zsh_fork::zsh_fork_runtime;
+use core_test_support::zsh_fork::zsh_fork_test_builder;
 use jarvis_config::types::ApprovalsReviewer;
 use jarvis_core::JarvisThread;
 use jarvis_core::config::Constrained;
@@ -29,28 +51,6 @@ use jarvis_protocol::protocol::Op;
 use jarvis_protocol::protocol::ReviewDecision;
 use jarvis_protocol::protocol::SandboxPolicy;
 use jarvis_protocol::user_input::UserInput;
-use core_test_support::managed_network_requirements_loader;
-use core_test_support::responses::ev_apply_patch_custom_tool_call;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_function_call;
-use core_test_support::responses::ev_function_call_with_namespace;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::mount_sse_once_match;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::test_jarvis::TestJarvis;
-use core_test_support::test_jarvis::local_selections;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::test_jarvis::turn_permission_fields;
-use core_test_support::wait_for_event;
-use core_test_support::wait_for_event_with_timeout;
-use core_test_support::zsh_fork::build_zsh_fork_test;
-use core_test_support::zsh_fork::restrictive_workspace_write_profile;
-use core_test_support::zsh_fork::zsh_fork_runtime;
-use core_test_support::zsh_fork::zsh_fork_test_builder;
 use pretty_assertions::assert_eq;
 use regex_lite::Regex;
 use serde_json::Value;
@@ -3218,8 +3218,7 @@ async fn invalid_requested_prefix_rule_falls_back_for_compound_command() -> Resu
     let test = builder.build(&server).await?;
 
     let call_id = "invalid-prefix-rule";
-    let command =
-        "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
+    let command = "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
     let event = shell_event_with_prefix_rule(
         call_id,
         command,
@@ -3271,8 +3270,7 @@ async fn approving_fallback_rule_for_compound_command_works() -> Result<()> {
     let test = builder.build(&server).await?;
 
     let call_id = "invalid-prefix-rule";
-    let command =
-        "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
+    let command = "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
     let event = shell_event_with_prefix_rule(
         call_id,
         command,
@@ -3318,8 +3316,7 @@ async fn approving_fallback_rule_for_compound_command_works() -> Result<()> {
     wait_for_completion(&test).await;
 
     let call_id = "invalid-prefix-rule-again";
-    let command =
-        "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
+    let command = "touch /tmp/jarvis-fallback-rule-test.txt && echo hello > /tmp/jarvis-fallback-rule-test.txt";
     let event = shell_event_with_prefix_rule(
         call_id,
         command,

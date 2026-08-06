@@ -3,6 +3,7 @@ mod common;
 use std::time::Duration;
 
 use anyhow::Context;
+use common::exec_server::exec_server;
 use jarvis_exec_server::EnvironmentManager;
 use jarvis_exec_server::REMOTE_ENVIRONMENT_ID;
 use jarvis_exec_server::SelectedCapabilityRootsStatus;
@@ -12,7 +13,6 @@ use jarvis_http_client::cache_system_proxy_route_for_test;
 use jarvis_protocol::capabilities::CapabilityRootLocation;
 use jarvis_protocol::capabilities::SelectedCapabilityRoot;
 use jarvis_utils_path_uri::PathUri;
-use common::exec_server::exec_server;
 use pretty_assertions::assert_eq;
 use tokio::io::AsyncReadExt;
 use tokio::io::AsyncWriteExt;

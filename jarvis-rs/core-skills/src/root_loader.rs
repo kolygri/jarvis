@@ -6,8 +6,8 @@ use std::hash::Hasher;
 use std::sync::Arc;
 use std::sync::Mutex;
 
-use jarvis_utils_plugins::PluginSkillRoot;
 use futures::StreamExt;
+use jarvis_utils_plugins::PluginSkillRoot;
 use tokio::sync::Semaphore;
 
 use crate::SkillLoadOutcome;

@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 use std::io;
 
+use futures::StreamExt;
 use jarvis_exec_server_protocol::CapabilityRootDiscoverRequest;
 use jarvis_exec_server_protocol::CapabilityRootDiscovery;
 use jarvis_exec_server_protocol::CapabilityRootsDiscoverParams;
@@ -14,7 +15,6 @@ use jarvis_file_system::FileSystemSandboxContext;
 use jarvis_file_system::WalkEntryKind;
 use jarvis_file_system::WalkOptions;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 use serde::Deserialize;
 use serde_json::Value;
 

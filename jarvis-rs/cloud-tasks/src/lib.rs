@@ -75,8 +75,9 @@ async fn init_backend(user_agent_suffix: &str) -> anyhow::Result<BackendContext>
         http_client_factory.clone(),
         ClientRouteClass::Api,
     );
-    let mut http = jarvis_cloud_tasks_client::HttpClient::new(base_url.clone(), http_client_factory)
-        .with_user_agent(ua);
+    let mut http =
+        jarvis_cloud_tasks_client::HttpClient::new(base_url.clone(), http_client_factory)
+            .with_user_agent(ua);
     let style = if base_url.contains("/backend-api") {
         "wham"
     } else {

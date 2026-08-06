@@ -2,8 +2,6 @@ use std::time::Duration;
 
 use anyhow::Result;
 use anyhow::anyhow;
-use jarvis_features::Feature;
-use jarvis_login::JarvisAuth;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
 use core_test_support::responses::ev_function_call_with_namespace;
@@ -12,6 +10,8 @@ use core_test_support::responses::mount_sse_once_match;
 use core_test_support::responses::sse;
 use core_test_support::responses::start_mock_server;
 use core_test_support::test_jarvis::test_jarvis;
+use jarvis_features::Feature;
+use jarvis_login::JarvisAuth;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;

@@ -1,3 +1,4 @@
+use eventsource_stream::Event as StreamEvent;
 use jarvis_otel::MetricsClient;
 use jarvis_otel::MetricsConfig;
 use jarvis_otel::Result;
@@ -7,7 +8,6 @@ use jarvis_otel::SessionTelemetry;
 use jarvis_otel::TelemetryAuthMode;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::protocol::SessionSource;
-use eventsource_stream::Event as StreamEvent;
 use opentelemetry_sdk::metrics::InMemoryMetricExporter;
 use pretty_assertions::assert_eq;
 use std::time::Duration;

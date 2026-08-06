@@ -1,5 +1,5 @@
-use jarvis_utils_absolute_path::AbsolutePathBuf;
 use dirs::home_dir;
+use jarvis_utils_absolute_path::AbsolutePathBuf;
 use std::path::PathBuf;
 
 /// Returns the path to the Jarvis configuration directory, which can be
@@ -65,8 +65,8 @@ fn find_jarvis_home_from_env(jarvis_home_env: Option<&str>) -> std::io::Result<A
 #[cfg(test)]
 mod tests {
     use super::find_jarvis_home_from_env;
-    use jarvis_utils_absolute_path::AbsolutePathBuf;
     use dirs::home_dir;
+    use jarvis_utils_absolute_path::AbsolutePathBuf;
     use pretty_assertions::assert_eq;
     use std::fs;
     use std::io::ErrorKind;

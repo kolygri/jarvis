@@ -10,10 +10,10 @@ use std::time::Duration;
 
 use arc_swap::ArcSwap;
 use arc_swap::ArcSwapOption;
-use jarvis_exec_server_protocol::JSONRPCNotification;
-use jarvis_network_proxy::NetworkPolicyDecider;
 use futures::FutureExt;
 use futures::future::BoxFuture;
+use jarvis_exec_server_protocol::JSONRPCNotification;
+use jarvis_network_proxy::NetworkPolicyDecider;
 use serde_json::Value;
 use tokio::sync::Mutex;
 use tokio::sync::OnceCell;
@@ -1603,14 +1603,14 @@ async fn handle_server_notification(
 
 #[cfg(test)]
 mod tests {
+    use futures::SinkExt;
+    use futures::StreamExt;
     use jarvis_exec_server_protocol::JSONRPCMessage;
     use jarvis_exec_server_protocol::JSONRPCNotification;
     use jarvis_exec_server_protocol::JSONRPCResponse;
     use jarvis_http_client::HttpClientFactory;
     use jarvis_http_client::OutboundProxyPolicy;
     use jarvis_utils_path_uri::PathUri;
-    use futures::SinkExt;
-    use futures::StreamExt;
     use opentelemetry::trace::TracerProvider as _;
     use opentelemetry_sdk::trace::SdkTracerProvider;
     use pretty_assertions::assert_eq;

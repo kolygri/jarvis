@@ -1,4 +1,5 @@
 use super::*;
+use core_test_support::PathExt;
 use jarvis_protocol::models::PermissionProfile;
 use jarvis_protocol::permissions::NetworkSandboxPolicy;
 use jarvis_protocol::protocol::FileSystemAccessMode;
@@ -8,7 +9,6 @@ use jarvis_protocol::protocol::FileSystemSpecialPath;
 use jarvis_protocol::protocol::GranularApprovalConfig;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::PathExt;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 

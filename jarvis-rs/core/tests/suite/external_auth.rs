@@ -1,5 +1,3 @@
-use jarvis_login::AuthHeaders;
-use jarvis_login::JarvisAuth;
 use core_test_support::responses::ev_completed;
 use core_test_support::responses::ev_response_created;
 use core_test_support::responses::mount_sse_once;
@@ -10,6 +8,8 @@ use core_test_support::test_jarvis::test_jarvis;
 use http::HeaderMap;
 use http::HeaderValue;
 use http::header::AUTHORIZATION;
+use jarvis_login::AuthHeaders;
+use jarvis_login::JarvisAuth;
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn header_auth_is_attached_to_responses_requests() -> anyhow::Result<()> {

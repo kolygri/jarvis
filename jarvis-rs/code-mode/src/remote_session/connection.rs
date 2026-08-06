@@ -9,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use futures::StreamExt;
 use jarvis_code_mode_protocol::CellId;
 use jarvis_code_mode_protocol::CodeModeSessionCellExecutionLimits;
 use jarvis_code_mode_protocol::CodeModeSessionDelegate;
@@ -34,7 +35,6 @@ use jarvis_code_mode_protocol::host::SupportedProtocolVersions;
 use jarvis_code_mode_protocol::host::TransportLane;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_websocket_client::WebSocketConnector;
-use futures::StreamExt;
 use tokio::io::AsyncBufReadExt;
 use tokio::io::BufReader;
 use tokio::process::Child;

@@ -1,9 +1,9 @@
-use jarvis_api::ApiError;
-use jarvis_api::TransportError;
-use jarvis_protocol::error::JarvisErrorDetails;
 use http::HeaderMap;
 use http::HeaderValue;
 use http::StatusCode;
+use jarvis_api::ApiError;
+use jarvis_api::TransportError;
+use jarvis_protocol::error::JarvisErrorDetails;
 use pretty_assertions::assert_eq;
 
 use super::error::BEDROCK_EXPIRED_SIGNATURE_MESSAGE;

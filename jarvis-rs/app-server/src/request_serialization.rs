@@ -5,8 +5,8 @@ use std::path::PathBuf;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use jarvis_app_server_protocol::ClientRequestSerializationScope;
 use futures::future::join_all;
+use jarvis_app_server_protocol::ClientRequestSerializationScope;
 use tokio::sync::Mutex;
 use tracing::Instrument;
 

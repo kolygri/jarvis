@@ -3,6 +3,10 @@ use crate::accepted_lines::accepted_line_fingerprint_event_requests;
 use crate::accepted_lines::accepted_line_fingerprints_from_unified_diff;
 use crate::accepted_lines::accepted_line_repo_hash_for_cwd;
 use crate::events::AppServerRpcTransport;
+use crate::events::FinalApprovalOutcome;
+use crate::events::GuardianReviewEventParams;
+use crate::events::GuardianReviewEventPayload;
+use crate::events::GuardianReviewEventRequest;
 use crate::events::JarvisAppMentionedEventRequest;
 use crate::events::JarvisAppServerClientMetadata;
 use crate::events::JarvisAppUsedEventRequest;
@@ -40,10 +44,6 @@ use crate::events::JarvisTurnSteerEventParams;
 use crate::events::JarvisTurnSteerEventRequest;
 use crate::events::JarvisWebSearchEventParams;
 use crate::events::JarvisWebSearchEventRequest;
-use crate::events::FinalApprovalOutcome;
-use crate::events::GuardianReviewEventParams;
-use crate::events::GuardianReviewEventPayload;
-use crate::events::GuardianReviewEventRequest;
 use crate::events::ReviewResolution;
 use crate::events::ReviewStatus;
 use crate::events::ReviewSubjectKind;
@@ -73,14 +73,14 @@ use crate::facts::AppMentionedInput;
 use crate::facts::AppUsedInput;
 use crate::facts::CodeModeToolCallFact;
 use crate::facts::CodeModeToolCallStatus;
-use crate::facts::JarvisCompactionEvent;
-use crate::facts::JarvisGoalEvent;
 use crate::facts::CustomAnalyticsFact;
 use crate::facts::ExternalAgentConfigImportCompletedInput;
 use crate::facts::ExternalAgentConfigImportFailureInput;
 use crate::facts::HookRunInput;
 use crate::facts::ImagePreparationFact;
 use crate::facts::ImagePreparationMetadata;
+use crate::facts::JarvisCompactionEvent;
+use crate::facts::JarvisGoalEvent;
 use crate::facts::PluginInstallFailedInput;
 use crate::facts::PluginInstallRequestedInput;
 use crate::facts::PluginState;
@@ -104,7 +104,6 @@ use crate::serialize_enum_as_string;
 use crate::usize_to_u64;
 use jarvis_app_server_protocol::ClientRequest;
 use jarvis_app_server_protocol::ClientResponse;
-use jarvis_app_server_protocol::JarvisErrorInfo;
 use jarvis_app_server_protocol::CollabAgentStatus;
 use jarvis_app_server_protocol::CollabAgentTool;
 use jarvis_app_server_protocol::CollabAgentToolCallStatus;
@@ -118,6 +117,7 @@ use jarvis_app_server_protocol::FileChangeApprovalDecision;
 use jarvis_app_server_protocol::GuardianApprovalReviewAction;
 use jarvis_app_server_protocol::GuardianApprovalReviewStatus;
 use jarvis_app_server_protocol::InitializeParams;
+use jarvis_app_server_protocol::JarvisErrorInfo;
 use jarvis_app_server_protocol::McpToolCallStatus;
 use jarvis_app_server_protocol::NetworkPolicyRuleAction;
 use jarvis_app_server_protocol::PatchApplyStatus;
@@ -1130,10 +1130,12 @@ impl AnalyticsReducer {
 
     fn ingest_plugin_used(&mut self, input: PluginUsedInput, out: &mut Vec<TrackEventRequest>) {
         let PluginUsedInput { tracking, plugin } = input;
-        out.push(TrackEventRequest::PluginUsed(JarvisPluginUsedEventRequest {
-            event_type: "jarvis_plugin_used",
-            event_params: jarvis_plugin_used_metadata(&tracking, plugin),
-        }));
+        out.push(TrackEventRequest::PluginUsed(
+            JarvisPluginUsedEventRequest {
+                event_type: "jarvis_plugin_used",
+                event_params: jarvis_plugin_used_metadata(&tracking, plugin),
+            },
+        ));
     }
 
     fn ingest_plugin_install_requested(
@@ -1766,7 +1768,11 @@ impl AnalyticsReducer {
         ));
     }
 
-    fn ingest_compaction(&mut self, input: JarvisCompactionEvent, out: &mut Vec<TrackEventRequest>) {
+    fn ingest_compaction(
+        &mut self,
+        input: JarvisCompactionEvent,
+        out: &mut Vec<TrackEventRequest>,
+    ) {
         let Some((connection_state, thread_state, thread_metadata)) =
             self.thread_context_or_warn(AnalyticsDropSite::compaction(&input))
         else {
@@ -2289,17 +2295,19 @@ fn tool_item_event(input: ToolItemEventInput<'_>) -> Option<TrackEventRequest> {
                     review_summary,
                 },
             );
-            Some(TrackEventRequest::FileChange(JarvisFileChangeEventRequest {
-                event_type: "jarvis_file_change_event",
-                event_params: JarvisFileChangeEventParams {
-                    base,
-                    file_change_count: usize_to_u64(changes.len()),
-                    file_add_count: counts.add,
-                    file_update_count: counts.update,
-                    file_delete_count: counts.delete,
-                    file_move_count: counts.move_,
+            Some(TrackEventRequest::FileChange(
+                JarvisFileChangeEventRequest {
+                    event_type: "jarvis_file_change_event",
+                    event_params: JarvisFileChangeEventParams {
+                        base,
+                        file_change_count: usize_to_u64(changes.len()),
+                        file_add_count: counts.add,
+                        file_update_count: counts.update,
+                        file_delete_count: counts.delete,
+                        file_move_count: counts.move_,
+                    },
                 },
-            }))
+            ))
         }
         ThreadItem::McpToolCall {
             id,
@@ -2927,7 +2935,9 @@ struct FileChangeCounts {
     move_: u64,
 }
 
-fn file_change_counts(changes: &[jarvis_app_server_protocol::FileUpdateChange]) -> FileChangeCounts {
+fn file_change_counts(
+    changes: &[jarvis_app_server_protocol::FileUpdateChange],
+) -> FileChangeCounts {
     let mut counts = FileChangeCounts::default();
     for change in changes {
         match &change.kind {

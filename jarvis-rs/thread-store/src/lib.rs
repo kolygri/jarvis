@@ -14,12 +14,12 @@ mod thread_metadata_sync;
 mod thread_sections;
 mod types;
 
-pub use jarvis_state::MAX_QUEUE_ITEMS;
-pub use jarvis_state::QueuedUserSubmissionRecord;
 pub use error::ThreadStoreError;
 pub use error::ThreadStoreResult;
 pub use in_memory::InMemoryThreadStore;
 pub use in_memory::InMemoryThreadStoreCalls;
+pub use jarvis_state::MAX_QUEUE_ITEMS;
+pub use jarvis_state::QueuedUserSubmissionRecord;
 pub use live_thread::LiveThread;
 pub use live_thread::LiveThreadInitGuard;
 pub use local::LocalThreadStore;

@@ -1,14 +1,4 @@
 use anyhow::Result;
-#[cfg(target_os = "macos")]
-use jarvis_core::shell::get_shell_by_model_provided_path;
-use jarvis_features::Feature;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::ExecCommandBeginEvent;
-use jarvis_protocol::protocol::ExecCommandEndEvent;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
 use core_test_support::responses::ev_function_call;
@@ -21,6 +11,16 @@ use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event;
 use core_test_support::wait_for_event_match;
+#[cfg(target_os = "macos")]
+use jarvis_core::shell::get_shell_by_model_provided_path;
+use jarvis_features::Feature;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::ExecCommandBeginEvent;
+use jarvis_protocol::protocol::ExecCommandEndEvent;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use std::collections::HashMap;

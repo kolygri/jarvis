@@ -1,12 +1,12 @@
 use super::*;
 use crate::sandboxing::SandboxPermissions;
+use core_test_support::PathBufExt;
+use core_test_support::test_path_buf;
+use futures::poll;
 use jarvis_network_proxy::BlockedRequestArgs;
 use jarvis_protocol::models::PermissionProfile;
 use jarvis_protocol::permissions::NetworkSandboxPolicy;
 use jarvis_protocol::protocol::AskForApproval;
-use core_test_support::PathBufExt;
-use core_test_support::test_path_buf;
-use futures::poll;
 use pretty_assertions::assert_eq;
 use std::time::Duration;
 use tokio::time::timeout;

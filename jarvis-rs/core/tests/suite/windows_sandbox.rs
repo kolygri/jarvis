@@ -1,4 +1,5 @@
 use anyhow::Context;
+use core_test_support::PathExt;
 use jarvis_core::exec::ExecCapturePolicy;
 use jarvis_core::exec::ExecParams;
 use jarvis_core::exec::process_exec_tool_call;
@@ -13,7 +14,6 @@ use jarvis_protocol::permissions::FileSystemSandboxEntry;
 use jarvis_protocol::permissions::FileSystemSandboxPolicy;
 use jarvis_protocol::permissions::FileSystemSpecialPath;
 use jarvis_protocol::permissions::NetworkSandboxPolicy;
-use core_test_support::PathExt;
 use pretty_assertions::assert_eq;
 use serial_test::serial;
 use std::collections::HashMap;
@@ -257,7 +257,8 @@ async fn windows_elevated_does_not_create_missing_workspace_metadata() -> anyhow
 #[tokio::test]
 #[serial(jarvis_home)]
 async fn windows_elevated_enforces_deny_read_and_protects_setup_marker() -> anyhow::Result<()> {
-    let jarvis_home = jarvis_home_for_windows_sandbox_test("windows-elevated-deny-read-jarvis-home")?;
+    let jarvis_home =
+        jarvis_home_for_windows_sandbox_test("windows-elevated-deny-read-jarvis-home")?;
     let _jarvis_home_guard = EnvVarGuard::set("JARVIS_HOME", jarvis_home.path().as_os_str());
     stage_windows_sandbox_helpers()?;
     let workspace = TempDir::new()?;
@@ -265,7 +266,10 @@ async fn windows_elevated_enforces_deny_read_and_protects_setup_marker() -> anyh
     let glob_secret = cwd.join("secret.env");
     let exact_secret = cwd.join("exact-secret.txt");
     let public = cwd.join("public.txt");
-    let setup_marker = jarvis_home.path().join(".sandbox").join("setup_marker.json");
+    let setup_marker = jarvis_home
+        .path()
+        .join(".sandbox")
+        .join("setup_marker.json");
     std::fs::write(&glob_secret, "glob secret\n")?;
     std::fs::write(&exact_secret, "exact secret\n")?;
     std::fs::write(&public, "public ok\n")?;

@@ -415,7 +415,8 @@ fn auto_review_rollout_filename(thread_id: ThreadId) -> String {
 
 #[cfg(target_os = "windows")]
 fn windows_sandbox_log_attachment(jarvis_home: &Path) -> Option<FeedbackAttachmentPath> {
-    let sandbox_log_path = jarvis_windows_sandbox::current_log_file_path_for_jarvis_home(jarvis_home);
+    let sandbox_log_path =
+        jarvis_windows_sandbox::current_log_file_path_for_jarvis_home(jarvis_home);
     sandbox_log_path
         .is_file()
         .then_some(FeedbackAttachmentPath {
@@ -643,7 +644,8 @@ mod tests {
                     timezone: None,
                     approval_policy: jarvis_protocol::protocol::AskForApproval::Never,
                     approvals_reviewer: None,
-                    sandbox_policy: jarvis_protocol::protocol::SandboxPolicy::new_read_only_policy(),
+                    sandbox_policy: jarvis_protocol::protocol::SandboxPolicy::new_read_only_policy(
+                    ),
                     permission_profile: None,
                     network: None,
                     file_system_sandbox_policy: None,

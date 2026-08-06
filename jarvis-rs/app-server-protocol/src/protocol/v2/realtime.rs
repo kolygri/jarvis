@@ -1,7 +1,7 @@
 use crate::JsonSchema;
 use crate::TS;
-use jarvis_protocol::protocol::JarvisResponseHandoffMode;
 use jarvis_protocol::protocol::ConversationTextRole;
+use jarvis_protocol::protocol::JarvisResponseHandoffMode;
 use jarvis_protocol::protocol::RealtimeAudioFrame as CoreRealtimeAudioFrame;
 use jarvis_protocol::protocol::RealtimeConversationVersion;
 use jarvis_protocol::protocol::RealtimeOutputModality;

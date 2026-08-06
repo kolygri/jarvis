@@ -1,6 +1,7 @@
 mod common;
 
 use anyhow::Result;
+use futures::TryStreamExt;
 use jarvis_exec_server::Environment;
 use jarvis_exec_server::ExecServerClient;
 use jarvis_exec_server::ExecServerError;
@@ -21,7 +22,6 @@ use jarvis_protocol::permissions::FileSystemSandboxPolicy;
 use jarvis_protocol::permissions::NetworkSandboxPolicy;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_path_uri::PathUri;
-use futures::TryStreamExt;
 use pretty_assertions::assert_eq;
 use std::sync::Arc;
 #[cfg(any(unix, windows))]

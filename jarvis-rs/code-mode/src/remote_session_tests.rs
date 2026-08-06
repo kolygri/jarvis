@@ -3,6 +3,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use futures::SinkExt;
+use futures::StreamExt;
 use jarvis_code_mode_protocol::CodeModeSessionCellExecutionLimits;
 use jarvis_code_mode_protocol::CodeModeSessionProvider;
 use jarvis_code_mode_protocol::ExecuteRequest;
@@ -25,8 +27,6 @@ use jarvis_code_mode_protocol::host::WireResult;
 use jarvis_code_mode_protocol::host::WireRuntimeResponse;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::OutboundProxyPolicy;
-use futures::SinkExt;
-use futures::StreamExt;
 use pretty_assertions::assert_eq;
 use tokio::io::AsyncReadExt;
 use tokio::io::AsyncWriteExt;

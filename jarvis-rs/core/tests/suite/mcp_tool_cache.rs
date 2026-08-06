@@ -2,6 +2,14 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
+use core_test_support::responses;
+use core_test_support::responses::ResponseMock;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_wine_exec;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::wait_for_event;
+use core_test_support::wait_for_mcp_server;
 use jarvis_config::Constrained;
 use jarvis_config::types::McpServerConfig;
 use jarvis_core::NewThread;
@@ -15,14 +23,6 @@ use jarvis_protocol::protocol::McpInvocation;
 use jarvis_protocol::protocol::Op;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::responses;
-use core_test_support::responses::ResponseMock;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_wine_exec;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::wait_for_event;
-use core_test_support::wait_for_mcp_server;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -298,7 +298,10 @@ async fn regular_mcp_definition_cache_preserves_live_session_state() -> anyhow::
         ]),
     )
     .await;
-    fixture.jarvis.submit(user_turn("use the echo tool")).await?;
+    fixture
+        .jarvis
+        .submit(user_turn("use the echo tool"))
+        .await?;
     let first_pid = wait_for_new_pid(fs.as_ref(), &pid_file, /*previous_pid*/ None).await?;
     fs.write_file(&barrier_file, b"ready".to_vec(), /*sandbox*/ None)
         .await?;

@@ -4,6 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
+use futures::FutureExt;
 use jarvis_config::AppToolApproval;
 use jarvis_config::Constrained;
 use jarvis_config::types::ApprovalsReviewer;
@@ -12,7 +13,6 @@ use jarvis_protocol::models::PermissionProfile;
 use jarvis_protocol::protocol::AskForApproval;
 use jarvis_rmcp_client::InProcessTransportFactory;
 use jarvis_rmcp_client::RmcpClient;
-use futures::FutureExt;
 use pretty_assertions::assert_eq;
 use rmcp::model::JsonObject;
 use rmcp::model::Tool;

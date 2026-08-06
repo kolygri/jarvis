@@ -4,6 +4,8 @@ use std::time::Duration;
 
 use anyhow::Context;
 use anyhow::Result;
+use futures::SinkExt;
+use futures::StreamExt;
 use jarvis_code_mode::CellId;
 use jarvis_code_mode::CodeModeNestedToolCall;
 use jarvis_code_mode::CodeModeSessionCellExecutionLimits;
@@ -45,8 +47,6 @@ use jarvis_code_mode_protocol::host::WireToolKind;
 use jarvis_code_mode_protocol::host::WireToolName;
 use jarvis_code_mode_protocol::host::WireWaitRequest;
 use jarvis_protocol::ToolName;
-use futures::SinkExt;
-use futures::StreamExt;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use tokio::io::AsyncBufReadExt;

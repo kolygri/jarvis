@@ -1,7 +1,7 @@
 use super::*;
+use insta::assert_snapshot;
 use jarvis_app_server_protocol::AccountTokenUsageDailyBucket;
 use jarvis_app_server_protocol::AccountTokenUsageSummary;
-use insta::assert_snapshot;
 use pretty_assertions::assert_eq;
 
 #[test]

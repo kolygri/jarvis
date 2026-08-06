@@ -1,4 +1,5 @@
 use super::*;
+use dunce::canonicalize as canonicalize_path;
 use jarvis_exec_server::CopyOptions;
 use jarvis_exec_server::CreateDirectoryOptions;
 use jarvis_exec_server::ExecutorFileSystem;
@@ -17,7 +18,6 @@ use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_absolute_path::test_support::PathBufExt;
 use jarvis_utils_absolute_path::test_support::PathExt;
 use jarvis_utils_path_uri::PathUri;
-use dunce::canonicalize as canonicalize_path;
 use pretty_assertions::assert_eq;
 use std::fs;
 use std::path::Path;

@@ -1577,9 +1577,9 @@ impl From<jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem>
 {
     fn from(item: jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem) -> Self {
         match item {
-            jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputText { text } => {
-                Self::InputText { text }
-            }
+            jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputText {
+                text,
+            } => Self::InputText { text },
             jarvis_protocol::dynamic_tools::DynamicToolCallOutputContentItem::InputImage {
                 image_url,
             } => Self::InputImage { image_url },

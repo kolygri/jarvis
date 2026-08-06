@@ -3,16 +3,6 @@
 use std::time::Duration;
 
 use anyhow::Result;
-use jarvis_core::config::Config;
-use jarvis_features::Feature;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::ReviewDecision;
-use jarvis_protocol::request_permissions::PermissionGrantScope;
-use jarvis_protocol::request_permissions::RequestPermissionsResponse;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::responses;
 use core_test_support::responses::ResponseMock;
 use core_test_support::responses::ev_assistant_message;
@@ -28,6 +18,16 @@ use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event;
 use core_test_support::wait_for_event_match;
 use core_test_support::wait_for_event_with_timeout;
+use jarvis_core::config::Config;
+use jarvis_features::Feature;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::ReviewDecision;
+use jarvis_protocol::request_permissions::PermissionGrantScope;
+use jarvis_protocol::request_permissions::RequestPermissionsResponse;
+use jarvis_protocol::user_input::UserInput;
 use wiremock::MockServer;
 
 const YIELD_TIME_MS: u64 = 1_000;

@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use http::HeaderMap;
 use jarvis_api::AuthError;
 use jarvis_api::AuthProvider;
 use jarvis_api::SharedAuthProvider;
@@ -13,7 +14,6 @@ use jarvis_login::auth::BedrockApiKeyAuth;
 use jarvis_model_provider_info::ModelProviderAwsAuthInfo;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::Result;
-use http::HeaderMap;
 
 use crate::BearerAuthProvider;
 
@@ -167,8 +167,8 @@ impl AuthProvider for BedrockMantleSigV4AuthProvider {
 
 #[cfg(test)]
 mod tests {
-    use jarvis_api::AuthProvider;
     use http::HeaderValue;
+    use jarvis_api::AuthProvider;
     use pretty_assertions::assert_eq;
 
     use super::*;

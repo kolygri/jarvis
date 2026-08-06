@@ -2,9 +2,9 @@
 
 use anyhow::Context as _;
 use anyhow::ensure;
+use ctor::ctor;
 use jarvis_arg0::Arg0PathEntryGuard;
 use jarvis_utils_cargo_bin::CargoBinError;
-use ctor::ctor;
 use std::sync::OnceLock;
 use tempfile::TempDir;
 
@@ -30,9 +30,9 @@ pub mod hooks;
 pub mod process;
 pub mod responses;
 pub mod streaming_sse;
+mod test_environment;
 pub mod test_jarvis;
 pub mod test_jarvis_exec;
-mod test_environment;
 pub mod tracing;
 pub mod zsh_fork;
 
@@ -312,7 +312,9 @@ pub async fn submit_thread_settings(
     use tokio::time::Duration;
     use tokio::time::timeout;
 
-    let submission_id = jarvis.submit(Op::ThreadSettings { thread_settings }).await?;
+    let submission_id = jarvis
+        .submit(Op::ThreadSettings { thread_settings })
+        .await?;
     loop {
         let ev = timeout(Duration::from_secs(10), jarvis.next_event())
             .await
@@ -367,7 +369,8 @@ pub fn sandbox_network_env_var() -> &'static str {
 }
 
 pub fn format_with_current_shell(command: &str) -> Vec<String> {
-    jarvis_core::shell::default_user_shell().derive_exec_args(command, /*use_login_shell*/ true)
+    jarvis_core::shell::default_user_shell()
+        .derive_exec_args(command, /*use_login_shell*/ true)
 }
 
 pub fn format_with_current_shell_display(command: &str) -> String {

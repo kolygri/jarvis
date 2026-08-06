@@ -11,6 +11,7 @@ use app_test_support::rollout_path;
 use app_test_support::test_absolute_path;
 use chrono::DateTime;
 use chrono::Utc;
+use core_test_support::responses;
 use jarvis_app_server_protocol::ClientRequest;
 use jarvis_app_server_protocol::GitInfo as ApiGitInfo;
 use jarvis_app_server_protocol::JSONRPCError;
@@ -47,7 +48,6 @@ use jarvis_rollout::append_rollout_item_to_path;
 use jarvis_rollout::read_session_meta_line;
 use jarvis_state::DirectionalThreadSpawnEdgeStatus;
 use jarvis_utils_absolute_path::test_support::PathExt;
-use core_test_support::responses;
 use pretty_assertions::assert_eq;
 use std::cmp::Reverse;
 use std::fs;
@@ -525,7 +525,12 @@ async fn thread_list_respects_cwd_filters() -> Result<()> {
     fs::create_dir_all(&first_target_cwd)?;
     fs::create_dir_all(&second_target_cwd)?;
     set_rollout_cwd(
-        rollout_path(jarvis_home.path(), "2025-01-02T10-00-00", &first_filtered_id).as_path(),
+        rollout_path(
+            jarvis_home.path(),
+            "2025-01-02T10-00-00",
+            &first_filtered_id,
+        )
+        .as_path(),
         &first_target_cwd,
     )?;
     set_rollout_cwd(

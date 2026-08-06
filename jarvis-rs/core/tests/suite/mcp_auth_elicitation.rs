@@ -1,14 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
 use anyhow::Result;
-use jarvis_core::config::Constrained;
-use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
-use jarvis_protocol::approvals::ElicitationRequest;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::ElicitationAction;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::PathExt;
 use core_test_support::apps_test_server::AppsTestServer;
 use core_test_support::apps_test_server::SEARCH_CALENDAR_CREATE_TOOL;
@@ -23,6 +15,14 @@ use core_test_support::responses::sse;
 use core_test_support::responses::start_mock_server;
 use core_test_support::skip_if_no_network;
 use core_test_support::wait_for_event;
+use jarvis_core::config::Constrained;
+use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
+use jarvis_protocol::approvals::ElicitationRequest;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::ElicitationAction;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;

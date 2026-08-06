@@ -6,24 +6,6 @@ use std::time::Duration;
 use std::time::Instant;
 
 use anyhow::Result;
-use jarvis_core::config::Config;
-use jarvis_core_plugins::store::PluginStore;
-use jarvis_extension_api::ExtensionRegistry;
-use jarvis_extension_api::ExtensionRegistryBuilder;
-use jarvis_features::Feature;
-use jarvis_login::JarvisAuth;
-use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
-use jarvis_model_provider_info::AMAZON_BEDROCK_PROVIDER_ID;
-use jarvis_model_provider_info::OPENAI_PROVIDER_ID;
-use jarvis_plugin::PluginId;
-use jarvis_protocol::auth::AuthMode;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::user_input::UserInput;
-use jarvis_skills_extension::SkillsExtensionConfig;
-use jarvis_skills_extension::install;
 use core_test_support::apps_test_server::AppsTestServer;
 use core_test_support::apps_test_server::SEARCH_CALENDAR_CREATE_TOOL;
 use core_test_support::responses::ResponseMock;
@@ -49,6 +31,24 @@ use core_test_support::test_jarvis::turn_permission_fields;
 use core_test_support::wait_for_event;
 use core_test_support::wait_for_event_match;
 use core_test_support::wait_for_mcp_server;
+use jarvis_core::config::Config;
+use jarvis_core_plugins::store::PluginStore;
+use jarvis_extension_api::ExtensionRegistry;
+use jarvis_extension_api::ExtensionRegistryBuilder;
+use jarvis_features::Feature;
+use jarvis_login::JarvisAuth;
+use jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME;
+use jarvis_model_provider_info::AMAZON_BEDROCK_PROVIDER_ID;
+use jarvis_model_provider_info::OPENAI_PROVIDER_ID;
+use jarvis_plugin::PluginId;
+use jarvis_protocol::auth::AuthMode;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::user_input::UserInput;
+use jarvis_skills_extension::SkillsExtensionConfig;
+use jarvis_skills_extension::install;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 use test_case::test_case;
@@ -93,7 +93,8 @@ fn write_sample_plugin_manifest_and_config_at_root(
     plugin_root: std::path::PathBuf,
     plugin_config_name: &str,
 ) -> std::path::PathBuf {
-    std::fs::create_dir_all(plugin_root.join(".jarvis-plugin")).expect("create plugin manifest dir");
+    std::fs::create_dir_all(plugin_root.join(".jarvis-plugin"))
+        .expect("create plugin manifest dir");
     std::fs::write(
         plugin_root.join(".jarvis-plugin/plugin.json"),
         format!(
@@ -968,7 +969,10 @@ enabled = true
             TargetAuth::NoJarvisAuth => {
                 test_jarvis.thread_manager.auth_manager().logout().await?;
                 assert_eq!(
-                    test_jarvis.thread_manager.auth_manager().get_api_auth_mode(),
+                    test_jarvis
+                        .thread_manager
+                        .auth_manager()
+                        .get_api_auth_mode(),
                     None
                 );
                 plugins_manager.set_auth_mode(/*auth_mode*/ None);

@@ -1,12 +1,12 @@
 use std::io;
 
+use futures::StreamExt;
 use jarvis_exec_server::ExecutorFileSystem;
 use jarvis_protocol::protocol::Product;
 pub use jarvis_skills::EnvironmentSkillMetadata;
 use jarvis_skills::ParsedSkillFrontmatter;
 use jarvis_skills::parse_skill_frontmatter_metadata;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 
 use crate::model::SkillDependencies;
 use crate::model::SkillPolicy;

@@ -1,11 +1,4 @@
 use anyhow::Result;
-use jarvis_features::Feature;
-use jarvis_protocol::config_types::ServiceTier;
-use jarvis_protocol::openai_models::ToolMode;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::ThreadSettingsOverrides;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::responses::WebSocketConnectionConfig;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
@@ -16,6 +9,13 @@ use core_test_support::responses::start_websocket_server_with_headers;
 use core_test_support::skip_if_no_network;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
+use jarvis_features::Feature;
+use jarvis_protocol::config_types::ServiceTier;
+use jarvis_protocol::openai_models::ToolMode;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::ThreadSettingsOverrides;
+use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use std::time::Duration;
@@ -303,12 +303,14 @@ async fn websocket_v2_test_jarvis_shell_chain() -> Result<()> {
     ]])
     .await;
 
-    let mut builder = test_jarvis().with_windows_cmd_shell().with_config(|config| {
-        config
-            .features
-            .enable(Feature::ResponsesWebsocketsV2)
-            .expect("test config should allow feature update");
-    });
+    let mut builder = test_jarvis()
+        .with_windows_cmd_shell()
+        .with_config(|config| {
+            config
+                .features
+                .enable(Feature::ResponsesWebsocketsV2)
+                .expect("test config should allow feature update");
+        });
 
     let test = builder.build_with_websocket_server(&server).await?;
     test.submit_turn_with_policy("run the echo command", test.config.legacy_sandbox_policy())

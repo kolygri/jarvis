@@ -11,6 +11,8 @@ use super::send_track_events_request;
 use super::track_event_request_batches;
 #[cfg(debug_assertions)]
 use crate::events::AppServerRpcTransport;
+#[cfg(debug_assertions)]
+use crate::events::FinalApprovalOutcome;
 use crate::events::JarvisAcceptedLineFingerprintsEventParams;
 use crate::events::JarvisAcceptedLineFingerprintsEventRequest;
 #[cfg(debug_assertions)]
@@ -29,8 +31,6 @@ use crate::events::JarvisPluginUsedMetadata;
 use crate::events::JarvisRuntimeMetadata;
 #[cfg(debug_assertions)]
 use crate::events::JarvisToolItemEventBase;
-#[cfg(debug_assertions)]
-use crate::events::FinalApprovalOutcome;
 use crate::events::SkillInvocationEventParams;
 use crate::events::SkillInvocationEventRequest;
 #[cfg(debug_assertions)]

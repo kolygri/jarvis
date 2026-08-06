@@ -1,10 +1,10 @@
+use core_test_support::fs_wait;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
 use jarvis_git_utils::collect_git_info;
 use jarvis_login::JARVIS_ACCESS_TOKEN_ENV_VAR;
 use jarvis_login::JARVIS_API_KEY_ENV_VAR;
 use jarvis_protocol::protocol::GitInfo;
-use core_test_support::fs_wait;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
 use pretty_assertions::assert_eq;
 use std::io;
 #[cfg(unix)]

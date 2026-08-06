@@ -341,7 +341,10 @@ fn run_mutation_sequence(
     }
 }
 
-fn install_remote_plugin(client: &mut JarvisClient, plugin: &RemotePluginExpectation) -> Result<()> {
+fn install_remote_plugin(
+    client: &mut JarvisClient,
+    plugin: &RemotePluginExpectation,
+) -> Result<()> {
     let request_id = client.request_id();
     let _: PluginInstallResponse = client.send_request(
         ClientRequest::PluginInstall {

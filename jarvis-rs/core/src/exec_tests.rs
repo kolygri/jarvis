@@ -1,10 +1,10 @@
 use super::*;
+use core_test_support::PathBufExt;
+use core_test_support::PathExt;
 use jarvis_protocol::config_types::WindowsSandboxLevel;
 use jarvis_protocol::models::PermissionProfile;
 use jarvis_protocol::permissions::FileSystemSandboxPolicy;
 use jarvis_sandboxing::SandboxType;
-use core_test_support::PathBufExt;
-use core_test_support::PathExt;
 use pretty_assertions::assert_eq;
 use std::collections::HashMap;
 use std::time::Duration;
@@ -844,9 +844,9 @@ fn windows_workspace_defaults_do_not_hide_explicit_metadata_carveouts() {
             .entries
             .push(jarvis_protocol::permissions::FileSystemSandboxEntry {
                 path: jarvis_protocol::permissions::FileSystemPath::Special {
-                    value: jarvis_protocol::permissions::FileSystemSpecialPath::project_roots(Some(
-                        (*name).into(),
-                    )),
+                    value: jarvis_protocol::permissions::FileSystemSpecialPath::project_roots(
+                        Some((*name).into()),
+                    ),
                 },
                 access: jarvis_protocol::permissions::FileSystemAccessMode::Read,
                 missing_path_behavior: None,

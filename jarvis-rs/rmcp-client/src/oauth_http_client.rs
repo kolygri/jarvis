@@ -3,12 +3,12 @@ use std::sync::atomic::AtomicU64;
 use std::sync::atomic::Ordering;
 use std::time::Duration;
 
+use http::HeaderMap;
+use http::header::AUTHORIZATION;
 use jarvis_exec_server::HttpClient;
 use jarvis_exec_server::HttpHeader;
 use jarvis_exec_server::HttpRedirectPolicy;
 use jarvis_exec_server::HttpRequestParams;
-use http::HeaderMap;
-use http::header::AUTHORIZATION;
 use oauth2::HttpRequest;
 use oauth2::HttpResponse;
 use rmcp::transport::auth::OAuthHttpClient;

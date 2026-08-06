@@ -4,6 +4,9 @@
 //! Use [`crate::default_client`] or [`jarvis_login::default_client`] from other crates in this
 //! workspace.
 
+use http::HeaderMap;
+use http::HeaderValue;
+use http::header::USER_AGENT;
 use jarvis_http_client::BuildRouteAwareHttpClientError;
 use jarvis_http_client::ClientRouteClass;
 use jarvis_http_client::HttpClient;
@@ -12,9 +15,6 @@ use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::OutboundProxyPolicy;
 pub use jarvis_http_client::RequestBuilder as JarvisRequestBuilder;
 use jarvis_terminal_detection::user_agent;
-use http::HeaderMap;
-use http::HeaderValue;
-use http::header::USER_AGENT;
 use std::sync::LazyLock;
 use std::sync::Mutex;
 use std::sync::RwLock;

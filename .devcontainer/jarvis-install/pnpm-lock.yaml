@@ -1,3 +1,14 @@
+# NOTE: @kolygri/jarvis has not been published to the npm registry yet (this
+# fork's first release is still pending). The resolution/integrity hashes
+# below are carried over as placeholders from the last real lockfile (which
+# pinned upstream's published @openai/codex@0.121.0) purely to keep this file
+# structurally valid and name-consistent with package.json. Once the owner
+# publishes the first @kolygri/jarvis release to npm, regenerate this file for
+# real via:
+#   cd .devcontainer/jarvis-install && pnpm install --prod
+# Until then, `docker build -f Dockerfile.secure` (the "secure" devcontainer
+# variant) will fail to resolve @kolygri/jarvis -- this is expected and is not
+# part of this repo's CI (no workflow builds Dockerfile.secure).
 lockfileVersion: '9.0'
 
 settings:
@@ -8,48 +19,48 @@ importers:
 
   .:
     dependencies:
-      '@openai/codex':
+      '@kolygri/jarvis':
         specifier: 0.121.0
         version: 0.121.0
 
 packages:
 
-  '@openai/codex@0.121.0':
+  '@kolygri/jarvis@0.121.0':
     resolution: {integrity: sha512-kCJ2NeATd4QBQRmqV04ymdN1ZU3MSwnJQDm/KzjpuzGvCuUVEn7no/T2mRyxQ2x77AACqriNOyPPoM/yufyvNg==}
     engines: {node: '>=16'}
     hasBin: true
 
-  '@openai/codex@0.121.0-darwin-arm64':
+  '@kolygri/jarvis-darwin-arm64@0.121.0':
     resolution: {integrity: sha512-ZyBqIB6Fb4I0hGb/h65Vu7ePYjHSmGiqqfm+/1djEuxDPkqjfi4wkxYxNYNY+6najyNGN4UijOSTTf19eDCrqw==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [darwin]
 
-  '@openai/codex@0.121.0-darwin-x64':
+  '@kolygri/jarvis-darwin-x64@0.121.0':
     resolution: {integrity: sha512-1/OAtdkAZ5yPI3xqaEFlHuPziS1yCqL2gOZdswE7HTmmwpIxi6Z3FCo60JWDPluIp89z4tftdjq73/OCN0YVcw==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [darwin]
 
-  '@openai/codex@0.121.0-linux-arm64':
+  '@kolygri/jarvis-linux-arm64@0.121.0':
     resolution: {integrity: sha512-2UgMmdo237o7SCMsfb529cOSEM2HFUgN6OBkv5SBLwfNY1NO2Ex6JnUjlppEXlX6/4cXfZ5qjDghVz5j/+B9zw==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [linux]
 
-  '@openai/codex@0.121.0-linux-x64':
+  '@kolygri/jarvis-linux-x64@0.121.0':
     resolution: {integrity: sha512-vlpNJXIqss800J+32Vy7TUZzv31n61b45OLxmsVQGFkTNLJcjFrj9jDUC7I62eC4F16gLioilefNfv4CdJQOEw==}
     engines: {node: '>=16'}
     cpu: [x64]
     os: [linux]
 
-  '@openai/codex@0.121.0-win32-arm64':
+  '@kolygri/jarvis-win32-arm64@0.121.0':
     resolution: {integrity: sha512-m88q4f3XI5npn1t6OG0nWGHWWAjO5FgjRwxh4hdujbLO6t9CiCNfhfPZIOSsoATbrCNwLC+6S77m3cjbNToPNg==}
     engines: {node: '>=16'}
     cpu: [arm64]
     os: [win32]
 
-  '@openai/codex@0.121.0-win32-x64':
+  '@kolygri/jarvis-win32-x64@0.121.0':
     resolution: {integrity: sha512-Fp0ecVOyM+VcBi/y4HVvRzhifO9YqRiHzhV3rhtAppC7flh22WPguLC4kmvXYAR0p3RPzbo35M2CedWnkOT+cw==}
     engines: {node: '>=16'}
     cpu: [x64]
@@ -57,29 +68,29 @@ packages:
 
 snapshots:
 
-  '@openai/codex@0.121.0':
+  '@kolygri/jarvis@0.121.0':
     optionalDependencies:
-      '@openai/codex-darwin-arm64': '@openai/codex@0.121.0-darwin-arm64'
-      '@openai/codex-darwin-x64': '@openai/codex@0.121.0-darwin-x64'
-      '@openai/codex-linux-arm64': '@openai/codex@0.121.0-linux-arm64'
-      '@openai/codex-linux-x64': '@openai/codex@0.121.0-linux-x64'
-      '@openai/codex-win32-arm64': '@openai/codex@0.121.0-win32-arm64'
-      '@openai/codex-win32-x64': '@openai/codex@0.121.0-win32-x64'
+      '@kolygri/jarvis-darwin-arm64': '@kolygri/jarvis-darwin-arm64@0.121.0'
+      '@kolygri/jarvis-darwin-x64': '@kolygri/jarvis-darwin-x64@0.121.0'
+      '@kolygri/jarvis-linux-arm64': '@kolygri/jarvis-linux-arm64@0.121.0'
+      '@kolygri/jarvis-linux-x64': '@kolygri/jarvis-linux-x64@0.121.0'
+      '@kolygri/jarvis-win32-arm64': '@kolygri/jarvis-win32-arm64@0.121.0'
+      '@kolygri/jarvis-win32-x64': '@kolygri/jarvis-win32-x64@0.121.0'
 
-  '@openai/codex@0.121.0-darwin-arm64':
+  '@kolygri/jarvis-darwin-arm64@0.121.0':
     optional: true
 
-  '@openai/codex@0.121.0-darwin-x64':
+  '@kolygri/jarvis-darwin-x64@0.121.0':
     optional: true
 
-  '@openai/codex@0.121.0-linux-arm64':
+  '@kolygri/jarvis-linux-arm64@0.121.0':
     optional: true
 
-  '@openai/codex@0.121.0-linux-x64':
+  '@kolygri/jarvis-linux-x64@0.121.0':
     optional: true
 
-  '@openai/codex@0.121.0-win32-arm64':
+  '@kolygri/jarvis-win32-arm64@0.121.0':
     optional: true
 
-  '@openai/codex@0.121.0-win32-x64':
+  '@kolygri/jarvis-win32-x64@0.121.0':
     optional: true

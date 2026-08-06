@@ -2,6 +2,14 @@
 #![allow(clippy::unwrap_used)]
 
 use anyhow::Result;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_models_once;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::namespace_child_tool;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_mock_server;
+use core_test_support::test_jarvis::test_jarvis;
 use jarvis_core::config::AgentRoleConfig;
 use jarvis_features::Feature;
 use jarvis_login::JarvisAuth;
@@ -17,14 +25,6 @@ use jarvis_protocol::openai_models::ReasoningEffort;
 use jarvis_protocol::openai_models::ReasoningEffortPreset;
 use jarvis_protocol::openai_models::TruncationPolicyConfig;
 use jarvis_protocol::openai_models::default_input_modalities;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_models_once;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::namespace_child_tool;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_mock_server;
-use core_test_support::test_jarvis::test_jarvis;
 use serde_json::Value;
 use std::time::Duration;
 use std::time::Instant;

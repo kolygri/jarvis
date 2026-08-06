@@ -1,14 +1,14 @@
 use std::sync::Arc;
 use std::sync::Mutex;
 
+use futures::FutureExt;
+use futures::future::BoxFuture;
 use jarvis_exec_server::ExecServerError;
 use jarvis_exec_server::HttpClient;
 use jarvis_exec_server::HttpRedirectPolicy;
 use jarvis_exec_server::HttpRequestParams;
 use jarvis_exec_server::HttpRequestResponse;
 use jarvis_exec_server::HttpResponseBodyStream;
-use futures::FutureExt;
-use futures::future::BoxFuture;
 use pretty_assertions::assert_eq;
 
 use super::OPENAI_DEVELOPER_DOCS_MCP_JARVIS_URL;

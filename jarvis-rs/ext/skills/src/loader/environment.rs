@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::io;
 
+use futures::StreamExt;
 use jarvis_exec_server::CapabilityRootDiscovery;
 use jarvis_exec_server::ExecutorFileSystem;
 use jarvis_protocol::protocol::Product;
@@ -10,7 +11,6 @@ use jarvis_skills::SkillDependencies;
 use jarvis_skills::SkillPolicy;
 use jarvis_skills::parse_skill_frontmatter_metadata;
 use jarvis_utils_path_uri::PathUri;
-use futures::StreamExt;
 
 use super::MAX_QUALIFIED_NAME_LEN;
 use super::discovery::DirectorySymlinkPolicy;

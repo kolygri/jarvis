@@ -13,6 +13,10 @@ use app_test_support::create_shell_command_sse_response;
 use app_test_support::format_with_current_shell_display;
 use app_test_support::write_mock_responses_config_toml_with_chatgpt_base_url;
 use app_test_support::write_models_cache;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_remote;
+use core_test_support::skip_if_wine_exec;
 use jarvis_app_server::INPUT_TOO_LARGE_ERROR_CODE;
 use jarvis_app_server::INVALID_PARAMS_ERROR_CODE;
 use jarvis_app_server_protocol::AdditionalContextEntry;
@@ -77,10 +81,6 @@ use jarvis_protocol::openai_models::ReasoningEffort;
 use jarvis_protocol::protocol::MULTI_AGENT_MODE_OPEN_TAG;
 use jarvis_protocol::user_input::MAX_USER_INPUT_TEXT_CHARS;
 use jarvis_utils_absolute_path::test_support::PathExt;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_remote;
-use core_test_support::skip_if_wine_exec;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
 use serde_json::json;
@@ -887,7 +887,8 @@ async fn turn_start_tracks_thread_originator_in_analytics() -> Result<()> {
     )
     .await??;
 
-    let event = wait_for_analytics_event(&server, DEFAULT_READ_TIMEOUT, "jarvis_turn_event").await?;
+    let event =
+        wait_for_analytics_event(&server, DEFAULT_READ_TIMEOUT, "jarvis_turn_event").await?;
     assert_eq!(event["event_params"]["thread_id"], thread.id);
     assert_eq!(event["event_params"]["session_id"], thread.session_id);
     assert_eq!(event["event_params"]["turn_id"], turn.id);
@@ -1098,7 +1099,8 @@ async fn turn_profile_tracks_blocking_tool_and_follow_up_sampling() -> Result<()
     )
     .await??;
 
-    let event = wait_for_analytics_event(&server, DEFAULT_READ_TIMEOUT, "jarvis_turn_event").await?;
+    let event =
+        wait_for_analytics_event(&server, DEFAULT_READ_TIMEOUT, "jarvis_turn_event").await?;
     let params = &event["event_params"];
     assert_eq!(
         json!({

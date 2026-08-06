@@ -40,7 +40,6 @@ use pretty_assertions::assert_eq;
 use serde_json::json;
 
 use jarvis_exec::AgentMessageItem;
-use jarvis_exec::JarvisStatus;
 use jarvis_exec::CollabAgentState;
 use jarvis_exec::CollabAgentStatus;
 use jarvis_exec::CollabTool;
@@ -57,6 +56,7 @@ use jarvis_exec::FileUpdateChange as ExecFileUpdateChange;
 use jarvis_exec::ItemCompletedEvent;
 use jarvis_exec::ItemStartedEvent;
 use jarvis_exec::ItemUpdatedEvent;
+use jarvis_exec::JarvisStatus;
 use jarvis_exec::McpToolCallItem;
 use jarvis_exec::McpToolCallItemError;
 use jarvis_exec::McpToolCallItemResult;

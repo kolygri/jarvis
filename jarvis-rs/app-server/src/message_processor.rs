@@ -885,7 +885,8 @@ impl MessageProcessor {
             request_id: jarvis_request.id().clone(),
         };
 
-        let result: Result<Option<ClientResponsePayload>, JSONRPCErrorError> = match jarvis_request {
+        let result: Result<Option<ClientResponsePayload>, JSONRPCErrorError> = match jarvis_request
+        {
             ClientRequest::Initialize { .. } => {
                 panic!("Initialize should be handled before initialized request dispatch");
             }

@@ -2,6 +2,8 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 
+use http::HeaderMap;
+use http::HeaderValue;
 use jarvis_agent_identity::AgentIdentityKey;
 use jarvis_agent_identity::authorization_header_for_agent_task;
 use jarvis_api::AgentIdentityTelemetry;
@@ -16,8 +18,6 @@ use jarvis_login::auth::AgentIdentityAuthPolicy;
 use jarvis_model_provider_info::ModelProviderInfo;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::protocol::SessionSource;
-use http::HeaderMap;
-use http::HeaderValue;
 
 use crate::bearer_auth_provider::BearerAuthProvider;
 
@@ -314,6 +314,7 @@ pub fn auth_provider_from_auth_manager(
 
 #[cfg(test)]
 mod tests {
+    use http::header::AUTHORIZATION;
     use jarvis_agent_identity::generate_agent_key_material;
     use jarvis_login::AuthCredentialsStoreMode;
     use jarvis_login::AuthKeyringBackendKind;
@@ -324,7 +325,6 @@ mod tests {
     use jarvis_model_provider_info::create_oss_provider_with_base_url;
     use jarvis_protocol::account::PlanType;
     use jarvis_protocol::error::JarvisErrorDetails;
-    use http::header::AUTHORIZATION;
     use pretty_assertions::assert_eq;
     use serde_json::json;
     use std::path::Path;

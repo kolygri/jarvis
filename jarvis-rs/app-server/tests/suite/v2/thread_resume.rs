@@ -16,6 +16,12 @@ use app_test_support::test_absolute_path;
 use app_test_support::to_response;
 use app_test_support::write_chatgpt_auth;
 use chrono::Utc;
+use core_test_support::responses;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_remote;
+use core_test_support::skip_if_wine_exec;
+use core_test_support::streaming_sse::StreamingSseChunk;
+use core_test_support::streaming_sse::start_streaming_sse_server;
 use jarvis_app_server_protocol::ApprovalsReviewer;
 use jarvis_app_server_protocol::AskForApproval;
 use jarvis_app_server_protocol::ClientInfo;
@@ -103,12 +109,6 @@ use jarvis_state::StateRuntime;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
 use jarvis_utils_absolute_path::test_support::PathExt;
 use jarvis_utils_path_uri::LegacyAppPathString;
-use core_test_support::responses;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_remote;
-use core_test_support::skip_if_wine_exec;
-use core_test_support::streaming_sse::StreamingSseChunk;
-use core_test_support::streaming_sse::start_streaming_sse_server;
 use pretty_assertions::assert_eq;
 use serde_json::json;
 use std::fs::FileTimes;
@@ -3201,7 +3201,10 @@ async fn thread_resume_defers_updated_at_until_turn_start() -> Result<()> {
         .await?;
     let ThreadResumeResponse { cwd, .. } =
         timeout(DEFAULT_READ_TIMEOUT, mcp.read_response(resume_id)).await??;
-    assert_eq!(cwd, AbsolutePathBuf::from_absolute_path(jarvis_home.path())?);
+    assert_eq!(
+        cwd,
+        AbsolutePathBuf::from_absolute_path(jarvis_home.path())?
+    );
 
     let turn_id = mcp
         .send_turn_start_request(TurnStartParams {

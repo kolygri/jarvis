@@ -12,6 +12,13 @@ use crate::state::ActiveTurn;
 use crate::test_support::models_manager_with_provider;
 use crate::tools::hook_names::HookToolName;
 use crate::turn_metadata::McpTurnMetadataContext;
+use core_test_support::hooks::trusted_config_layer_stack;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_mock_server;
 use jarvis_config::CONFIG_TOML_FILE;
 use jarvis_config::config_toml::ConfigToml;
 use jarvis_config::types::AppConfig;
@@ -31,13 +38,6 @@ use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::GranularApprovalConfig;
 use jarvis_protocol::protocol::McpInvocation;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::hooks::trusted_config_layer_stack;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_mock_server;
 use pretty_assertions::assert_eq;
 use serde::Deserialize;
 use std::collections::HashMap;
@@ -100,7 +100,8 @@ fn mcp_turn_metadata_context(turn_context: &TurnContext) -> McpTurnMetadataConte
 
 fn write_sample_plugin_mcp(jarvis_home: &std::path::Path) {
     let plugin_root = jarvis_home.join("plugins/cache/test/sample/local");
-    std::fs::create_dir_all(plugin_root.join(".jarvis-plugin")).expect("create plugin manifest dir");
+    std::fs::create_dir_all(plugin_root.join(".jarvis-plugin"))
+        .expect("create plugin manifest dir");
     std::fs::write(
         plugin_root.join(".jarvis-plugin/plugin.json"),
         r#"{
@@ -2250,7 +2251,8 @@ enabled = true
 
     maybe_persist_mcp_tool_approval(&session, &turn_context, key.clone()).await;
 
-    let contents = std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
+    let contents =
+        std::fs::read_to_string(jarvis_home.join(CONFIG_TOML_FILE)).expect("read config");
     let parsed: ConfigToml = toml::from_str(&contents).expect("parse config");
     let tool = parsed
         .plugins

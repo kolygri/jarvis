@@ -3,6 +3,22 @@
 
 use anyhow::Context;
 use anyhow::Result;
+use core_test_support::apps_test_server::AppsTestServer;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_function_call;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::mount_sse_sequence;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::skip_if_wine_exec;
+use core_test_support::test_jarvis::TestJarvis;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::test_jarvis::turn_permission_fields;
+use core_test_support::wait_for_event;
+use core_test_support::wait_for_event_match;
 use jarvis_config::types::ToolSuggestDisabledTool;
 use jarvis_config::types::ToolSuggestDiscoverable;
 use jarvis_config::types::ToolSuggestDiscoverableType;
@@ -23,22 +39,6 @@ use jarvis_protocol::protocol::Op;
 use jarvis_protocol::protocol::ThreadSettingsOverrides;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::apps_test_server::AppsTestServer;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_function_call;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::mount_sse_sequence;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::skip_if_wine_exec;
-use core_test_support::test_jarvis::TestJarvis;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::test_jarvis::turn_permission_fields;
-use core_test_support::wait_for_event;
-use core_test_support::wait_for_event_match;
 use serde_json::Value;
 use serde_json::json;
 use std::sync::Arc;
@@ -871,7 +871,9 @@ async fn run_remote_plugin_install_refresh_case(refreshed_tools: RefreshedAppsTo
         "the refreshed installed-plugin cache should filter the cached recommendation"
     );
     drop(requests);
-    test.jarvis.refresh_runtime_config(test.config.clone()).await;
+    test.jarvis
+        .refresh_runtime_config(test.config.clone())
+        .await;
     test.submit_turn("check whether Calendar is still installed")
         .await?;
     let requests = mock.requests();

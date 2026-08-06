@@ -44,7 +44,10 @@ where
         }
         TestBinaryDispatchMode::Skip => None,
         TestBinaryDispatchMode::InstallAliases => {
-            let jarvis_home = match tempfile::Builder::new().prefix(jarvis_home_prefix).tempdir() {
+            let jarvis_home = match tempfile::Builder::new()
+                .prefix(jarvis_home_prefix)
+                .tempdir()
+            {
                 Ok(jarvis_home) => jarvis_home,
                 Err(error) => panic!("failed to create test JARVIS_HOME: {error}"),
             };

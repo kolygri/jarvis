@@ -2,14 +2,14 @@ use std::time::Duration;
 
 use crate::AuthProvider;
 use bytes::Bytes;
-use jarvis_http_client::HttpResponse;
-use jarvis_http_client::RouteAwareClientPool;
-use jarvis_http_client::RouteAwareRequestBuilder;
-use jarvis_http_client::RouteAwareRequestError;
 use futures::Stream;
 use http::Method;
 use http::StatusCode;
 use http::header::CONTENT_LENGTH;
+use jarvis_http_client::HttpResponse;
+use jarvis_http_client::RouteAwareClientPool;
+use jarvis_http_client::RouteAwareRequestBuilder;
+use jarvis_http_client::RouteAwareRequestError;
 use serde::Deserialize;
 use tokio::time::Instant;
 use uuid::Uuid;
@@ -321,10 +321,10 @@ fn upload_response_header(response: &HttpResponse, header: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use http::header::HeaderValue;
     use jarvis_http_client::ClientRouteClass;
     use jarvis_http_client::HttpClientFactory;
     use jarvis_http_client::OutboundProxyPolicy;
-    use http::header::HeaderValue;
     use pretty_assertions::assert_eq;
     use std::sync::Arc;
     use std::sync::atomic::AtomicUsize;

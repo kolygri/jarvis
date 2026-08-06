@@ -4,12 +4,12 @@ use std::time::Duration;
 
 use anyhow::Context;
 use anyhow::Result;
+use http::HeaderMap;
 use jarvis_config::types::AuthKeyringBackendKind;
 use jarvis_config::types::OAuthCredentialsStoreMode;
 use jarvis_exec_server::RouteAwareHttpClient;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::OutboundProxyPolicy;
-use http::HeaderMap;
 use keyring::Error as KeyringError;
 use oauth2::AccessToken;
 use oauth2::TokenResponse;

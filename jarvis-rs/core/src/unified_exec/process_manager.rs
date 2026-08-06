@@ -12,12 +12,12 @@ use tokio::time::Instant;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 
-use crate::jarvis_thread::BackgroundTerminalInfo;
 use crate::exec_env::JARVIS_PERMISSION_PROFILE_ENV_VAR;
 use crate::exec_env::JARVIS_THREAD_ID_ENV_VAR;
 use crate::exec_env::create_env;
 use crate::exec_env::inject_permission_profile_env;
 use crate::exec_policy::ExecApprovalRequest;
+use crate::jarvis_thread::BackgroundTerminalInfo;
 use crate::sandboxing::ExecOptions;
 use crate::sandboxing::ExecRequest;
 use crate::sandboxing::ExecServerEnvConfig;

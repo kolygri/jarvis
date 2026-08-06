@@ -222,7 +222,11 @@ async fn ordinary_clone_rejects_tracked_embedded_bare_repository() {
     .expect_err("patch root discovery should reject the tracked embedded repository");
     assert!(apply_error.to_string().contains("not a git repository"));
     assert!(jarvis_git_utils::collect_git_info(&nested).await.is_none());
-    assert!(jarvis_git_utils::git_diff_to_remote(&nested).await.is_none());
+    assert!(
+        jarvis_git_utils::git_diff_to_remote(&nested)
+            .await
+            .is_none()
+    );
     assert!(
         !marker.exists(),
         "Rust-owned Git inspection must not execute the tracked helper"

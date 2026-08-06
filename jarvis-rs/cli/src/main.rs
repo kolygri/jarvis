@@ -890,8 +890,13 @@ async fn run_debug_app_server_command(cmd: DebugAppServerCommand) -> anyhow::Res
     match cmd.subcommand {
         DebugAppServerSubcommand::SendMessageV2(cmd) => {
             let jarvis_bin = std::env::current_exe()?;
-            jarvis_app_server_test_client::send_message_v2(&jarvis_bin, &[], cmd.user_message, &None)
-                .await
+            jarvis_app_server_test_client::send_message_v2(
+                &jarvis_bin,
+                &[],
+                cmd.user_message,
+                &None,
+            )
+            .await
         }
     }
 }
@@ -1824,11 +1829,12 @@ async fn load_exec_server_remote_auth_provider(
         read_jarvis_access_token_from_env().ok_or_else(|| {
             anyhow::anyhow!("JARVIS_ACCESS_TOKEN is required when --use-agent-identity-auth is set")
         })?;
-        let auth = AuthManager::shared_from_config(config, /*enable_jarvis_api_key_env*/ false)
-            .await
-            .auth()
-            .await
-            .ok_or_else(|| anyhow::anyhow!("Agent Identity authentication is unavailable"))?;
+        let auth =
+            AuthManager::shared_from_config(config, /*enable_jarvis_api_key_env*/ false)
+                .await
+                .auth()
+                .await
+                .ok_or_else(|| anyhow::anyhow!("Agent Identity authentication is unavailable"))?;
         if !matches!(auth, JarvisAuth::AgentIdentity(_)) {
             anyhow::bail!(
                 "JARVIS_ACCESS_TOKEN did not provide permitted Agent Identity authentication"
@@ -3171,8 +3177,8 @@ mod tests {
 
     #[test]
     fn debug_models_parses_bundled_flag() {
-        let cli =
-            MultitoolCli::try_parse_from(["jarvis", "debug", "models", "--bundled"]).expect("parse");
+        let cli = MultitoolCli::try_parse_from(["jarvis", "debug", "models", "--bundled"])
+            .expect("parse");
 
         let Some(Subcommand::Debug(DebugCommand {
             subcommand: DebugSubcommand::Models(cmd),
@@ -3745,8 +3751,9 @@ mod tests {
 
     #[test]
     fn fork_last_accepts_prompt_positional() {
-        let interactive =
-            finalize_fork_from_args(["jarvis", "fork", "--last", "/compact focus on auth"].as_ref());
+        let interactive = finalize_fork_from_args(
+            ["jarvis", "fork", "--last", "/compact focus on auth"].as_ref(),
+        );
 
         assert!(!interactive.fork_picker);
         assert!(interactive.fork_last);
@@ -3928,7 +3935,8 @@ mod tests {
 
     #[test]
     fn remote_control_pair_parses() {
-        let cli = MultitoolCli::try_parse_from(["jarvis", "remote-control", "pair"]).expect("parse");
+        let cli =
+            MultitoolCli::try_parse_from(["jarvis", "remote-control", "pair"]).expect("parse");
         let Some(Subcommand::RemoteControl(remote_control)) = &cli.subcommand else {
             panic!("expected remote-control subcommand");
         };
@@ -4091,9 +4099,13 @@ mod tests {
             "ws://",
             "wss://example.test/code-mode#fragment",
         ] {
-            let error =
-                MultitoolCli::try_parse_from(["jarvis", "app-server", "--code-mode-host", endpoint])
-                    .expect_err("invalid code-mode host endpoint should fail argument parsing");
+            let error = MultitoolCli::try_parse_from([
+                "jarvis",
+                "app-server",
+                "--code-mode-host",
+                endpoint,
+            ])
+            .expect_err("invalid code-mode host endpoint should fail argument parsing");
 
             assert_eq!(error.kind(), clap::error::ErrorKind::ValueValidation);
         }
@@ -4156,7 +4168,13 @@ mod tests {
     #[test]
     fn app_server_listen_unix_socket_path_parses() {
         let app_server = app_server_from_args(
-            ["jarvis", "app-server", "--listen", "unix:///tmp/jarvis.sock"].as_ref(),
+            [
+                "jarvis",
+                "app-server",
+                "--listen",
+                "unix:///tmp/jarvis.sock",
+            ]
+            .as_ref(),
         );
         assert_eq!(
             app_server.listen,
@@ -4170,7 +4188,10 @@ mod tests {
     #[test]
     fn app_server_listen_off_parses() {
         let app_server = app_server_from_args(["jarvis", "app-server", "--listen", "off"].as_ref());
-        assert_eq!(app_server.listen, jarvis_app_server::AppServerTransport::Off);
+        assert_eq!(
+            app_server.listen,
+            jarvis_app_server::AppServerTransport::Off
+        );
     }
 
     #[test]
@@ -4257,8 +4278,9 @@ mod tests {
 
     #[test]
     fn app_server_proxy_sock_path_parses() {
-        let app_server =
-            app_server_from_args(["jarvis", "app-server", "proxy", "--sock", "jarvis.sock"].as_ref());
+        let app_server = app_server_from_args(
+            ["jarvis", "app-server", "proxy", "--sock", "jarvis.sock"].as_ref(),
+        );
         let Some(AppServerSubcommand::Proxy(proxy)) = app_server.subcommand else {
             panic!("expected proxy subcommand");
         };

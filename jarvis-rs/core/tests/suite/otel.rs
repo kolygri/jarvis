@@ -1,17 +1,3 @@
-use jarvis_core::config::Constrained;
-use jarvis_features::Feature;
-use jarvis_otel::SessionTelemetry;
-use jarvis_otel::TelemetryAuthMode;
-use jarvis_protocol::ThreadId;
-use jarvis_protocol::config_types::ServiceTier;
-use jarvis_protocol::models::PermissionProfile;
-use jarvis_protocol::openai_models::ReasoningEffort;
-use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::ReviewDecision;
-use jarvis_protocol::protocol::SessionSource;
-use jarvis_protocol::user_input::UserInput;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
 use core_test_support::responses::ev_custom_tool_call;
@@ -31,6 +17,20 @@ use core_test_support::responses::start_mock_server;
 use core_test_support::test_jarvis::TestJarvis;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
+use jarvis_core::config::Constrained;
+use jarvis_features::Feature;
+use jarvis_otel::SessionTelemetry;
+use jarvis_otel::TelemetryAuthMode;
+use jarvis_protocol::ThreadId;
+use jarvis_protocol::config_types::ServiceTier;
+use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::openai_models::ReasoningEffort;
+use jarvis_protocol::protocol::AskForApproval;
+use jarvis_protocol::protocol::EventMsg;
+use jarvis_protocol::protocol::Op;
+use jarvis_protocol::protocol::ReviewDecision;
+use jarvis_protocol::protocol::SessionSource;
+use jarvis_protocol::user_input::UserInput;
 use std::sync::Mutex;
 use std::time::Duration;
 use tracing::Level;
@@ -1159,7 +1159,8 @@ fn tool_decision_assertion<'a>(
         let line = lines
             .iter()
             .find(|line| {
-                line.contains("jarvis.tool_decision") && line.contains(&format!("call_id={call_id}"))
+                line.contains("jarvis.tool_decision")
+                    && line.contains(&format!("call_id={call_id}"))
             })
             .ok_or_else(|| format!("missing jarvis.tool_decision event for {call_id}"))?;
 

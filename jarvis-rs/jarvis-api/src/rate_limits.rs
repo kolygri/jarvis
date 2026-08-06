@@ -1,9 +1,9 @@
+use http::HeaderMap;
 use jarvis_protocol::account::PlanType;
 use jarvis_protocol::protocol::CreditsSnapshot;
 use jarvis_protocol::protocol::RateLimitReachedType;
 use jarvis_protocol::protocol::RateLimitSnapshot;
 use jarvis_protocol::protocol::RateLimitWindow;
-use http::HeaderMap;
 use serde::Deserialize;
 use std::collections::BTreeSet;
 use std::fmt::Display;

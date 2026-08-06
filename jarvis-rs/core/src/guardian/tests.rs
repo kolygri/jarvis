@@ -16,6 +16,25 @@ use crate::session::session::Session;
 use crate::session::turn_context::TurnContext;
 use crate::session::turn_context::TurnEnvironment;
 use crate::test_support;
+use core_test_support::PathBufExt;
+use core_test_support::TempDirExt;
+use core_test_support::context_snapshot;
+use core_test_support::context_snapshot::ContextSnapshotOptions;
+use core_test_support::responses::ev_assistant_message;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_response_sequence;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::mount_sse_sequence;
+use core_test_support::responses::sse;
+use core_test_support::responses::sse_failed;
+use core_test_support::responses::start_mock_server;
+use core_test_support::skip_if_no_network;
+use core_test_support::streaming_sse::StreamingSseChunk;
+use core_test_support::streaming_sse::start_streaming_sse_server;
+use core_test_support::test_path_buf;
+use insta::Settings;
+use insta::assert_snapshot;
 use jarvis_analytics::GuardianApprovalRequestSource;
 use jarvis_config::ConfigLayerStack;
 use jarvis_config::FeatureRequirementsToml;
@@ -59,25 +78,6 @@ use jarvis_protocol::protocol::ReviewDecision;
 use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::TurnCompleteEvent;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::PathBufExt;
-use core_test_support::TempDirExt;
-use core_test_support::context_snapshot;
-use core_test_support::context_snapshot::ContextSnapshotOptions;
-use core_test_support::responses::ev_assistant_message;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_response_sequence;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::mount_sse_sequence;
-use core_test_support::responses::sse;
-use core_test_support::responses::sse_failed;
-use core_test_support::responses::start_mock_server;
-use core_test_support::skip_if_no_network;
-use core_test_support::streaming_sse::StreamingSseChunk;
-use core_test_support::streaming_sse::start_streaming_sse_server;
-use core_test_support::test_path_buf;
-use insta::Settings;
-use insta::assert_snapshot;
 use pretty_assertions::assert_eq;
 use std::collections::BTreeMap;
 use std::collections::HashMap;
@@ -564,9 +564,9 @@ async fn build_guardian_prompt_includes_parent_turn_denied_reads() -> anyhow::Re
             },
             FileSystemSandboxEntry {
                 path: FileSystemPath::Special {
-                    value: jarvis_protocol::permissions::FileSystemSpecialPath::project_roots(Some(
-                        "private".to_string(),
-                    )),
+                    value: jarvis_protocol::permissions::FileSystemSpecialPath::project_roots(
+                        Some("private".to_string()),
+                    ),
                 },
                 access: FileSystemAccessMode::Deny,
                 missing_path_behavior: None,

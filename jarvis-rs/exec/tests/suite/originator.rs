@@ -1,9 +1,9 @@
 #![cfg(not(target_os = "windows"))]
 #![allow(clippy::unwrap_used)]
 
-use jarvis_login::default_client::JARVIS_INTERNAL_ORIGINATOR_OVERRIDE_ENV_VAR;
 use core_test_support::responses;
 use core_test_support::test_jarvis_exec::test_jarvis_exec;
+use jarvis_login::default_client::JARVIS_INTERNAL_ORIGINATOR_OVERRIDE_ENV_VAR;
 use wiremock::matchers::header;
 
 /// Verify that when the server reports an error, `jarvis-exec` exits with a
@@ -44,7 +44,10 @@ async fn supports_originator_override() -> anyhow::Result<()> {
         .await;
 
     test.cmd_with_server(&server)
-        .env("JARVIS_INTERNAL_ORIGINATOR_OVERRIDE", "jarvis_exec_override")
+        .env(
+            "JARVIS_INTERNAL_ORIGINATOR_OVERRIDE",
+            "jarvis_exec_override",
+        )
         .arg("--skip-git-repo-check")
         .arg("tell me something")
         .assert()

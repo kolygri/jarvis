@@ -210,8 +210,8 @@ mod error_tests;
 mod tests {
     use std::num::NonZeroU64;
 
-    use jarvis_protocol::config_types::ModelProviderAuthInfo;
     use http::HeaderValue;
+    use jarvis_protocol::config_types::ModelProviderAuthInfo;
     use pretty_assertions::assert_eq;
 
     use super::*;
@@ -338,9 +338,9 @@ mod tests {
     async fn openai_auth_is_not_exposed_to_bedrock() {
         let provider = AmazonBedrockModelProvider::new(
             ModelProviderInfo::create_amazon_bedrock_provider(/*aws*/ None),
-            Some(AuthManager::from_auth_for_testing(JarvisAuth::from_api_key(
-                "openai-api-key",
-            ))),
+            Some(AuthManager::from_auth_for_testing(
+                JarvisAuth::from_api_key("openai-api-key"),
+            )),
         );
 
         assert!(provider.auth_manager().is_none());

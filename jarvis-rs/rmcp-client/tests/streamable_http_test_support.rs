@@ -17,6 +17,7 @@ use std::time::Duration;
 use std::time::Instant;
 
 use anyhow::Context as _;
+use futures::FutureExt as _;
 use jarvis_config::types::AuthKeyringBackendKind;
 use jarvis_config::types::OAuthCredentialsStoreMode;
 use jarvis_exec_server::Environment;
@@ -29,7 +30,6 @@ use jarvis_rmcp_client::ElicitationAction;
 use jarvis_rmcp_client::ElicitationResponse;
 use jarvis_rmcp_client::RmcpClient;
 use jarvis_utils_cargo_bin::CargoBinError;
-use futures::FutureExt as _;
 use pretty_assertions::assert_eq;
 use rmcp::model::CallToolResult;
 use rmcp::model::ClientCapabilities;

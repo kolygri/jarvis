@@ -1069,7 +1069,9 @@ impl TurnRequestProcessor {
                     .unwrap_or(false),
                 jarvis_responses_as_items: params.jarvis_responses_as_items.unwrap_or(false),
                 jarvis_response_item_prefix: params.jarvis_response_item_prefix,
-                jarvis_response_handoff_mode: params.jarvis_response_handoff_mode.unwrap_or_default(),
+                jarvis_response_handoff_mode: params
+                    .jarvis_response_handoff_mode
+                    .unwrap_or_default(),
                 jarvis_response_handoff_channel_prefixes: params
                     .jarvis_response_handoff_channel_prefixes,
                 model: params.model,

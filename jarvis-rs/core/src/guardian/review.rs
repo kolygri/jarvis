@@ -8,13 +8,13 @@ use jarvis_analytics::GuardianReviewedAction;
 use jarvis_core_plugins::PluginCommandAttribution;
 use jarvis_protocol::config_types::ApprovalsReviewer;
 use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::GuardianAssessmentDecisionSource;
 use jarvis_protocol::protocol::GuardianAssessmentEvent;
 use jarvis_protocol::protocol::GuardianAssessmentStatus;
 use jarvis_protocol::protocol::GuardianRiskLevel;
 use jarvis_protocol::protocol::GuardianUserAuthorization;
+use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::ReviewDecision;
 use jarvis_protocol::protocol::SubAgentSource;
 use jarvis_protocol::protocol::TurnAbortReason;
@@ -761,10 +761,9 @@ pub(super) async fn guardian_review_session_config(
     let guardian_review_model_override = model_override.map(str::to_string);
     let (guardian_model, guardian_reasoning_effort) = if let Some(preset) = review_model {
         let reasoning_effort = preferred_reasoning_effort(
-            preset
-                .supported_reasoning_efforts
-                .iter()
-                .any(|effort| effort.effort == jarvis_protocol::openai_models::ReasoningEffort::Low),
+            preset.supported_reasoning_efforts.iter().any(|effort| {
+                effort.effort == jarvis_protocol::openai_models::ReasoningEffort::Low
+            }),
             Some(preset.default_reasoning_effort.clone()),
         );
         (review_model_id.to_string(), reasoning_effort)
@@ -773,7 +772,9 @@ pub(super) async fn guardian_review_session_config(
             turn.model_info
                 .supported_reasoning_levels
                 .iter()
-                .any(|preset| preset.effort == jarvis_protocol::openai_models::ReasoningEffort::Low),
+                .any(|preset| {
+                    preset.effort == jarvis_protocol::openai_models::ReasoningEffort::Low
+                }),
             turn.reasoning_effort
                 .clone()
                 .or_else(|| turn.model_info.default_reasoning_level.clone()),

@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 use std::collections::HashMap;
 
+use http::HeaderMap as ApiHeaderMap;
+use http::HeaderValue;
 use jarvis_analytics::CompactionImplementation;
 use jarvis_analytics::CompactionPhase;
 use jarvis_analytics::CompactionReason;
@@ -13,8 +15,6 @@ use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::SubAgentSource;
 use jarvis_protocol::protocol::ThreadSource;
 use jarvis_utils_string::to_ascii_json_string;
-use http::HeaderMap as ApiHeaderMap;
-use http::HeaderValue;
 use serde::Serialize;
 use serde_json::Value;
 
@@ -224,7 +224,10 @@ impl JarvisResponsesMetadata {
             ),
             (SESSION_ID_KEY.to_string(), self.session_id.clone()),
             (THREAD_ID_KEY.to_string(), self.thread_id.clone()),
-            (X_JARVIS_WINDOW_ID_HEADER.to_string(), self.window_id.clone()),
+            (
+                X_JARVIS_WINDOW_ID_HEADER.to_string(),
+                self.window_id.clone(),
+            ),
         ]);
         if let Some(turn_id) = &self.turn_id {
             client_metadata.insert(TURN_ID_KEY.to_string(), turn_id.clone());
@@ -247,7 +250,10 @@ impl JarvisResponsesMetadata {
         if self.has_turn_metadata()
             && let Some(turn_metadata_json) = self.turn_metadata_json()
         {
-            client_metadata.insert(X_JARVIS_TURN_METADATA_HEADER.to_string(), turn_metadata_json);
+            client_metadata.insert(
+                X_JARVIS_TURN_METADATA_HEADER.to_string(),
+                turn_metadata_json,
+            );
         }
         client_metadata
     }

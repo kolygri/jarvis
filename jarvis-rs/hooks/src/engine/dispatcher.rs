@@ -207,7 +207,9 @@ pub(crate) fn hook_source_label(source: jarvis_protocol::protocol::HookSource) -
         jarvis_protocol::protocol::HookSource::LegacyManagedConfigFile => {
             "legacy_managed_config_file"
         }
-        jarvis_protocol::protocol::HookSource::LegacyManagedConfigMdm => "legacy_managed_config_mdm",
+        jarvis_protocol::protocol::HookSource::LegacyManagedConfigMdm => {
+            "legacy_managed_config_mdm"
+        }
         jarvis_protocol::protocol::HookSource::Unknown => "unknown",
     }
 }

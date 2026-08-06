@@ -8,6 +8,10 @@ use crate::session::tests::build_world_state_from_turn_context;
 use crate::session::tests::make_session_and_context;
 use crate::tasks::InterruptedTurnHistoryMarker;
 use crate::tasks::interrupted_turn_history_marker;
+use core_test_support::PathBufExt;
+use core_test_support::PathExt;
+use core_test_support::responses::mount_models_once;
+use core_test_support::responses::strip_response_item_ids_from_json;
 use jarvis_extension_api::empty_extension_registry;
 use jarvis_models_manager::manager::RefreshStrategy;
 use jarvis_protocol::ResponseItemId;
@@ -31,10 +35,6 @@ use jarvis_protocol::protocol::ThreadSource;
 use jarvis_protocol::protocol::TurnStartedEvent;
 use jarvis_protocol::protocol::UserMessageEvent;
 use jarvis_utils_path_uri::PathUri;
-use core_test_support::PathBufExt;
-use core_test_support::PathExt;
-use core_test_support::responses::mount_models_once;
-use core_test_support::responses::strip_response_item_ids_from_json;
 use pretty_assertions::assert_eq;
 use std::time::Duration;
 use tempfile::tempdir;
@@ -558,8 +558,10 @@ async fn mcp_invalidation_refreshes_threads_that_are_still_starting() {
         fn contribute<'a>(
             &'a self,
             _context: jarvis_extension_api::McpServerContributionContext<'a, Config>,
-        ) -> jarvis_extension_api::ExtensionFuture<'a, Vec<jarvis_extension_api::McpServerContribution>>
-        {
+        ) -> jarvis_extension_api::ExtensionFuture<
+            'a,
+            Vec<jarvis_extension_api::McpServerContribution>,
+        > {
             Box::pin(async move {
                 if self.projections.fetch_add(1, Ordering::AcqRel) != 0 {
                     self.refreshed.notify_one();
@@ -699,8 +701,10 @@ async fn start_thread_seeds_extension_data_for_mcp_and_lifecycle_contributors() 
         fn contribute<'a>(
             &'a self,
             context: jarvis_extension_api::McpServerContributionContext<'a, Config>,
-        ) -> jarvis_extension_api::ExtensionFuture<'a, Vec<jarvis_extension_api::McpServerContribution>>
-        {
+        ) -> jarvis_extension_api::ExtensionFuture<
+            'a,
+            Vec<jarvis_extension_api::McpServerContribution>,
+        > {
             Box::pin(async move {
                 let thread_init = context
                     .thread_init()
@@ -723,13 +727,15 @@ async fn start_thread_seeds_extension_data_for_mcp_and_lifecycle_contributors() 
                 server.environment_id = environment_id.clone();
                 server.enabled = false;
                 let plugin_id = selected_root.id;
-                vec![jarvis_extension_api::McpServerContribution::SelectedPlugin {
-                    name: plugin_id.clone(),
-                    plugin_display_name: plugin_id.clone(),
-                    plugin_id,
-                    selection_order: 0,
-                    config: Box::new(server),
-                }]
+                vec![
+                    jarvis_extension_api::McpServerContribution::SelectedPlugin {
+                        name: plugin_id.clone(),
+                        plugin_display_name: plugin_id.clone(),
+                        plugin_id,
+                        selection_order: 0,
+                        config: Box::new(server),
+                    },
+                ]
             })
         }
     }
@@ -871,7 +877,9 @@ async fn start_thread_seeds_extension_data_for_mcp_and_lifecycle_contributors() 
         .remove(jarvis_mcp::JARVIS_APPS_MCP_SERVER_NAME)
         .expect("Jarvis Apps server should be configured");
     let jarvis_apps_headers = match jarvis_apps_server.transport {
-        jarvis_config::McpServerTransportConfig::StreamableHttp { http_headers, .. } => http_headers,
+        jarvis_config::McpServerTransportConfig::StreamableHttp { http_headers, .. } => {
+            http_headers
+        }
         jarvis_config::McpServerTransportConfig::Stdio { .. } => {
             panic!("Jarvis Apps server should use streamable HTTP")
         }

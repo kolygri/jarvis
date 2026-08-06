@@ -1264,9 +1264,15 @@ pub(super) fn mcp_inventory_maps_from_statuses(statuses: Vec<McpServerStatus>) -
             server_name.clone(),
             match status.auth_status {
                 jarvis_app_server_protocol::McpAuthStatus::Unknown => McpAuthStatus::Unknown,
-                jarvis_app_server_protocol::McpAuthStatus::Unsupported => McpAuthStatus::Unsupported,
-                jarvis_app_server_protocol::McpAuthStatus::NotLoggedIn => McpAuthStatus::NotLoggedIn,
-                jarvis_app_server_protocol::McpAuthStatus::BearerToken => McpAuthStatus::BearerToken,
+                jarvis_app_server_protocol::McpAuthStatus::Unsupported => {
+                    McpAuthStatus::Unsupported
+                }
+                jarvis_app_server_protocol::McpAuthStatus::NotLoggedIn => {
+                    McpAuthStatus::NotLoggedIn
+                }
+                jarvis_app_server_protocol::McpAuthStatus::BearerToken => {
+                    McpAuthStatus::BearerToken
+                }
                 jarvis_app_server_protocol::McpAuthStatus::OAuth => McpAuthStatus::OAuth,
             },
         );

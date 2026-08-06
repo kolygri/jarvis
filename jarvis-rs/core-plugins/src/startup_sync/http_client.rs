@@ -19,6 +19,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use crate::http_client_selector::HttpClientSelector;
+use http::HeaderMap;
+use http::Method;
 use jarvis_http_client::ClientRouteClass;
 use jarvis_http_client::HttpClient;
 use jarvis_http_client::HttpClientFactory;
@@ -28,8 +30,6 @@ use jarvis_http_client::RequestBuilder;
 use jarvis_http_client::RouteAwareClientPool;
 use jarvis_http_client::RouteAwareRequestBuilder;
 use jarvis_login::default_client::create_client_without_request_logging;
-use http::HeaderMap;
-use http::Method;
 
 pub(super) enum StartupSyncHttpClient {
     Default(HttpClient),

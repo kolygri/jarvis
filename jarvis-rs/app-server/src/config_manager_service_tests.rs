@@ -714,7 +714,9 @@ async fn load_default_config_preserves_managed_requirements_and_selected_user_co
             .requirements()
             .managed_auth_policy(),
         jarvis_config::ManagedAuthPolicy {
-            allowed_login_methods: Some(vec![jarvis_protocol::config_types::ForcedLoginMethod::Api]),
+            allowed_login_methods: Some(vec![
+                jarvis_protocol::config_types::ForcedLoginMethod::Api
+            ]),
             allowed_chatgpt_workspaces: Some(vec!["managed-workspace".to_string()]),
         }
     );

@@ -2,17 +2,17 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::time::Instant;
 
+use futures::FutureExt;
+use http::HeaderMap;
+use http::HeaderName;
+use http::HeaderValue;
+use http::StatusCode;
 use jarvis_api::AuthProvider;
 use jarvis_api::SharedAuthProvider;
 use jarvis_http_client::ClientRouteClass;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_http_client::HttpResponse;
 use jarvis_http_client::RouteAwareClientPool;
-use futures::FutureExt;
-use http::HeaderMap;
-use http::HeaderName;
-use http::HeaderValue;
-use http::StatusCode;
 use serde::Deserialize;
 use tokio::time::sleep;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -765,10 +765,10 @@ fn preview_error_body(body: &str) -> Option<String> {
 mod tests {
     use std::sync::Arc;
 
-    use jarvis_api::AuthProvider;
-    use jarvis_http_client::OutboundProxyPolicy;
     use http::HeaderMap;
     use http::HeaderValue;
+    use jarvis_api::AuthProvider;
+    use jarvis_http_client::OutboundProxyPolicy;
     use opentelemetry::trace::TracerProvider as _;
     use opentelemetry_sdk::trace::SdkTracerProvider;
     use pretty_assertions::assert_eq;

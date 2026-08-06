@@ -2,7 +2,6 @@ use super::mcp_refresh::McpRefresh;
 use super::turn_context::TurnEnvironment;
 use super::*;
 use crate::agents_md_manager::AgentsMdManager;
-use crate::jarvis_thread::TryStartTurnIfIdleRejectionReason;
 use crate::config::ConfigBuilder;
 use crate::config::ConfigOverrides;
 use crate::config::test_config;
@@ -11,12 +10,14 @@ use crate::context::TurnAborted;
 use crate::environment_selection::ThreadEnvironments;
 use crate::environment_selection::TurnEnvironmentState;
 use crate::function_tool::FunctionCallError;
+use crate::jarvis_thread::TryStartTurnIfIdleRejectionReason;
 use crate::session::step_context::StepContext;
 use crate::shell::default_user_shell;
 use crate::shell_snapshot::ShellSnapshot;
 use crate::test_support::models_manager_with_provider;
 use crate::tools::format_exec_output_str;
 use crate::tools::registry::ToolRegistry;
+use core_test_support::test_jarvis::local_selections;
 use jarvis_config::ConfigLayerStack;
 use jarvis_config::DEFAULT_MCP_SERVER_ENVIRONMENT_ID;
 use jarvis_config::LoaderOverrides;
@@ -29,7 +30,6 @@ use jarvis_config::loader::project_trust_key;
 use jarvis_config::types::McpServerConfig;
 use jarvis_config::types::McpServerTransportConfig;
 use jarvis_config::types::ToolSuggestDisabledTool;
-use core_test_support::test_jarvis::local_selections;
 
 use jarvis_features::Feature;
 use jarvis_http_client::ClientRouteClass;
@@ -92,6 +92,24 @@ use crate::tools::handlers::ShellCommandHandler;
 use crate::tools::registry::ToolExecutor;
 use crate::tools::router::ToolCallSource;
 use crate::turn_diff_tracker::TurnDiffTracker;
+use core_test_support::PathBufExt;
+use core_test_support::PathExt;
+use core_test_support::context_snapshot;
+use core_test_support::context_snapshot::ContextSnapshotOptions;
+use core_test_support::context_snapshot::ContextSnapshotRenderMode;
+use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_response_created;
+use core_test_support::responses::mount_sse_once;
+use core_test_support::responses::sse;
+use core_test_support::responses::start_mock_server;
+use core_test_support::responses::strip_metadata_from_items;
+use core_test_support::responses::strip_response_item_ids;
+use core_test_support::responses::strip_response_item_ids_from_json;
+use core_test_support::test_jarvis::local;
+use core_test_support::test_jarvis::test_jarvis;
+use core_test_support::test_path_buf;
+use core_test_support::tracing::install_test_tracing;
+use core_test_support::wait_for_event;
 use jarvis_config::config_toml::ConfigToml;
 use jarvis_config::config_toml::ProjectConfig;
 use jarvis_config::permissions_toml::FilesystemPermissionToml;
@@ -116,13 +134,13 @@ use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::InternalChatMessageMetadataPassthrough;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::CompactedItem;
 use jarvis_protocol::protocol::ConversationAudioParams;
 use jarvis_protocol::protocol::CreditsSnapshot;
 use jarvis_protocol::protocol::GranularApprovalConfig;
 use jarvis_protocol::protocol::InitialHistory;
 use jarvis_protocol::protocol::InterAgentCommunication;
+use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::MultiAgentVersion;
 use jarvis_protocol::protocol::NetworkApprovalProtocol;
 use jarvis_protocol::protocol::RateLimitSnapshot;
@@ -147,24 +165,6 @@ use jarvis_protocol::protocol::TurnStartedEvent;
 use jarvis_protocol::protocol::UserMessageEvent;
 use jarvis_protocol::protocol::W3cTraceContext;
 use jarvis_rmcp_client::ElicitationAction;
-use core_test_support::PathBufExt;
-use core_test_support::PathExt;
-use core_test_support::context_snapshot;
-use core_test_support::context_snapshot::ContextSnapshotOptions;
-use core_test_support::context_snapshot::ContextSnapshotRenderMode;
-use core_test_support::responses::ev_completed;
-use core_test_support::responses::ev_response_created;
-use core_test_support::responses::mount_sse_once;
-use core_test_support::responses::sse;
-use core_test_support::responses::start_mock_server;
-use core_test_support::responses::strip_metadata_from_items;
-use core_test_support::responses::strip_response_item_ids;
-use core_test_support::responses::strip_response_item_ids_from_json;
-use core_test_support::test_jarvis::local;
-use core_test_support::test_jarvis::test_jarvis;
-use core_test_support::test_path_buf;
-use core_test_support::tracing::install_test_tracing;
-use core_test_support::wait_for_event;
 use opentelemetry::trace::TraceContextExt;
 use opentelemetry::trace::TraceId;
 use opentelemetry_sdk::metrics::InMemoryMetricExporter;
@@ -455,7 +455,8 @@ async fn world_state_extension_metrics_follow_turn_model_switch() {
             .with_model(next_model.to_string(), &session.services.models_manager)
             .await,
     );
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.prompt_contributor(Arc::new(WorldStateMetricsRecorder));
     session.services.extensions = Arc::new(builder.build());
 
@@ -1661,21 +1662,22 @@ async fn reload_user_config_layer_refreshes_hooks() -> anyhow::Result<()> {
         jarvis_protocol::protocol::HookTrustStatus::Untrusted
     );
 
-    let trusted_user_config: jarvis_config::TomlValue = serde_json::from_value(serde_json::json!({
-        "hooks": {
-            "SessionStart": [{
-                "hooks": [{
-                    "type": "command",
-                    "command": "python3 /tmp/user.py",
+    let trusted_user_config: jarvis_config::TomlValue =
+        serde_json::from_value(serde_json::json!({
+            "hooks": {
+                "SessionStart": [{
+                    "hooks": [{
+                        "type": "command",
+                        "command": "python3 /tmp/user.py",
+                    }],
                 }],
-            }],
-            "state": {
-                hook_list.hooks[0].key.clone(): {
-                    "trusted_hash": hook_list.hooks[0].current_hash.clone(),
+                "state": {
+                    hook_list.hooks[0].key.clone(): {
+                        "trusted_hash": hook_list.hooks[0].current_hash.clone(),
+                    },
                 },
             },
-        },
-    }))?;
+        }))?;
     std::fs::write(&config_toml_path, toml::to_string(&trusted_user_config)?)?;
 
     session.reload_user_config_layer().await;
@@ -1724,21 +1726,22 @@ async fn refresh_runtime_config_refreshes_hooks() -> anyhow::Result<()> {
         jarvis_config::version_for_toml(&identity)
     };
     let hook_key = format!("{}:session_start:0:0", config_toml_path.display());
-    let trusted_user_config: jarvis_config::TomlValue = serde_json::from_value(serde_json::json!({
-        "hooks": {
-            "SessionStart": [{
-                "hooks": [{
-                    "type": "command",
-                    "command": "python3 /tmp/user.py",
+    let trusted_user_config: jarvis_config::TomlValue =
+        serde_json::from_value(serde_json::json!({
+            "hooks": {
+                "SessionStart": [{
+                    "hooks": [{
+                        "type": "command",
+                        "command": "python3 /tmp/user.py",
+                    }],
                 }],
-            }],
-            "state": {
-                hook_key: {
-                    "trusted_hash": trusted_hash,
+                "state": {
+                    hook_key: {
+                        "trusted_hash": trusted_hash,
+                    },
                 },
             },
-        },
-    }))?;
+        }))?;
     std::fs::write(&config_toml_path, toml::to_string(&trusted_user_config)?)?;
 
     let request = jarvis_hooks::SessionStartRequest {
@@ -2733,7 +2736,8 @@ async fn record_token_usage_info_notifies_extension_contributors() {
 
     let (mut session, turn_context) = make_session_and_context().await;
     let records = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.token_usage_contributor(Arc::new(TokenUsageRecorder {
         records: Arc::clone(&records),
     }));
@@ -2863,7 +2867,8 @@ async fn turn_start_lifecycle_exposes_turn_metadata_and_token_baseline() {
 
     let (mut session, turn_context) = make_session_and_context().await;
     let records = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.turn_lifecycle_contributor(Arc::new(TurnStartRecorder {
         records: Arc::clone(&records),
     }));
@@ -2969,7 +2974,8 @@ async fn turn_error_lifecycle_exposes_error_and_stores() {
 
     let (mut session, turn_context) = make_session_and_context().await;
     let records = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.turn_lifecycle_contributor(Arc::new(TurnErrorRecorder {
         records: Arc::clone(&records),
     }));
@@ -3048,7 +3054,8 @@ async fn config_change_contributor_observes_effective_config_changes() {
 
     let (mut session, _turn_context) = make_session_and_context().await;
     let records = Arc::new(std::sync::Mutex::new(Vec::new()));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.config_contributor(Arc::new(ConfigRecorder {
         records: Arc::clone(&records),
     }));
@@ -3330,7 +3337,10 @@ async fn fork_startup_context_then_first_turn_diff_snapshot() -> anyhow::Result<
             thread_settings: Default::default(),
         })
         .await?;
-    wait_for_event(&initial.jarvis, |ev| matches!(ev, EventMsg::TurnComplete(_))).await;
+    wait_for_event(&initial.jarvis, |ev| {
+        matches!(ev, EventMsg::TurnComplete(_))
+    })
+    .await;
     // Forking reads the persisted rollout JSONL, so force the completed source turn to disk
     // before snapshotting from it.
     initial.jarvis.ensure_rollout_materialized().await;
@@ -5740,7 +5750,9 @@ pub(crate) async fn make_session_and_context() -> (Session, TurnContext) {
         /*bundled_skills_enabled*/ true,
     ));
     let network_approval = Arc::new(NetworkApprovalService::default());
-    let mcp_runtime = Arc::new(jarvis_mcp::McpRuntime::empty(config.prefix_mcp_tool_names()));
+    let mcp_runtime = Arc::new(jarvis_mcp::McpRuntime::empty(
+        config.prefix_mcp_tool_names(),
+    ));
     let executed_tool_calls = config
         .features
         .enabled(Feature::ExecutedToolCallMetadata)
@@ -7365,7 +7377,8 @@ async fn spawn_task_turn_span_inherits_dispatch_trace_context() {
         .expect("turn task should capture the current span trace context");
     let submission_context =
         jarvis_otel::context_from_w3c_trace_context(&submission_trace).expect("submission");
-    let task_context = jarvis_otel::context_from_w3c_trace_context(&task_trace).expect("task trace");
+    let task_context =
+        jarvis_otel::context_from_w3c_trace_context(&task_trace).expect("task trace");
 
     assert_eq!(
         task_context.span().span_context().trace_id(),
@@ -7442,7 +7455,9 @@ async fn submission_loop_channel_close_runs_full_thread_teardown() {
         expected_thread_id: ThreadId,
     }
 
-    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config> for ThreadStopRecorder {
+    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config>
+        for ThreadStopRecorder
+    {
         fn on_thread_stop<'a>(
             &'a self,
             input: jarvis_extension_api::ThreadStopInput<'a>,
@@ -7498,7 +7513,8 @@ async fn submission_loop_channel_close_runs_full_thread_teardown() {
     session.services.thread_store = thread_store;
     session.services.live_thread = Some(live_thread);
     let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.thread_lifecycle_contributor(Arc::new(ThreadStopRecorder {
         calls: Arc::clone(&calls),
         expected_thread_id: session.thread_id,
@@ -7582,7 +7598,8 @@ async fn submission_loop_channel_close_aborts_active_turn_before_thread_stop_lif
         expected_thread_id: session.thread_id,
         expected_turn_id: turn_context.sub_id.clone(),
     });
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.thread_lifecycle_contributor(recorder.clone());
     builder.turn_lifecycle_contributor(recorder);
     session.services.extensions = Arc::new(builder.build());
@@ -7956,7 +7973,9 @@ where
         /*bundled_skills_enabled*/ true,
     ));
     let network_approval = Arc::new(NetworkApprovalService::default());
-    let mcp_runtime = Arc::new(jarvis_mcp::McpRuntime::empty(config.prefix_mcp_tool_names()));
+    let mcp_runtime = Arc::new(jarvis_mcp::McpRuntime::empty(
+        config.prefix_mcp_tool_names(),
+    ));
     let executed_tool_calls = config
         .features
         .enabled(Feature::ExecutedToolCallMetadata)
@@ -8492,7 +8511,10 @@ impl jarvis_exec_server::NoiseRendezvousConnectProvider for PendingNoiseConnectP
         _: jarvis_exec_server::NoiseChannelPublicKey,
     ) -> futures::future::BoxFuture<
         '_,
-        Result<jarvis_exec_server::NoiseRendezvousConnectBundle, jarvis_exec_server::ExecServerError>,
+        Result<
+            jarvis_exec_server::NoiseRendezvousConnectBundle,
+            jarvis_exec_server::ExecServerError,
+        >,
     > {
         Box::pin(futures::future::pending())
     }
@@ -9063,7 +9085,9 @@ impl jarvis_extension_api::ContextContributor for PromptExtensionTestContributor
         _session_store: &'a jarvis_extension_api::ExtensionData,
         thread_store: &'a jarvis_extension_api::ExtensionData,
     ) -> std::pin::Pin<
-        Box<dyn std::future::Future<Output = Vec<jarvis_extension_api::PromptFragment>> + Send + 'a>,
+        Box<
+            dyn std::future::Future<Output = Vec<jarvis_extension_api::PromptFragment>> + Send + 'a,
+        >,
     > {
         Box::pin(async move {
             thread_store
@@ -9092,7 +9116,9 @@ impl jarvis_extension_api::ContextContributor for TurnContextExtensionTestContri
         &'a self,
         input: jarvis_extension_api::TurnContextContributionInput<'a>,
     ) -> std::pin::Pin<
-        Box<dyn std::future::Future<Output = Vec<jarvis_extension_api::PromptFragment>> + Send + 'a>,
+        Box<
+            dyn std::future::Future<Output = Vec<jarvis_extension_api::PromptFragment>> + Send + 'a,
+        >,
     > {
         Box::pin(async move {
             let Some(state) = input.turn_store.get::<TurnContextExtensionTestState>() else {
@@ -10003,7 +10029,9 @@ impl SessionTask for GuardianDeniedApprovalTask {
 async fn guardian_auto_review_emits_thread_idle_after_interrupt() {
     struct ThreadIdleRecorder(async_channel::Sender<()>);
 
-    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config> for ThreadIdleRecorder {
+    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config>
+        for ThreadIdleRecorder
+    {
         fn on_thread_idle<'a>(
             &'a self,
             _input: jarvis_extension_api::ThreadIdleInput<'a>,
@@ -10016,7 +10044,8 @@ async fn guardian_auto_review_emits_thread_idle_after_interrupt() {
 
     let (mut session, turn_context) = make_session_and_context().await;
     let (idle_tx, idle_rx) = async_channel::bounded(1);
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.thread_lifecycle_contributor(Arc::new(ThreadIdleRecorder(idle_tx)));
     session.services.extensions = Arc::new(builder.build());
 
@@ -10384,7 +10413,9 @@ async fn task_finish_emits_thread_idle_lifecycle_after_active_turn_clears() {
         expected_thread_id: ThreadId,
     }
 
-    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config> for ThreadIdleRecorder {
+    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config>
+        for ThreadIdleRecorder
+    {
         fn on_thread_idle<'a>(
             &'a self,
             input: jarvis_extension_api::ThreadIdleInput<'a>,
@@ -10403,7 +10434,8 @@ async fn task_finish_emits_thread_idle_lifecycle_after_active_turn_clears() {
     let (mut session, turn_context) = make_session_and_context().await;
     let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let (idle_tx, idle_rx) = async_channel::bounded(1);
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.thread_lifecycle_contributor(Arc::new(ThreadIdleRecorder {
         calls: Arc::clone(&calls),
         idle_tx,
@@ -10430,7 +10462,9 @@ async fn thread_idle_lifecycle_waits_for_trigger_turn_mailbox_work() {
         calls: Arc<std::sync::atomic::AtomicUsize>,
     }
 
-    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config> for ThreadIdleRecorder {
+    impl jarvis_extension_api::ThreadLifecycleContributor<crate::config::Config>
+        for ThreadIdleRecorder
+    {
         fn on_thread_idle<'a>(
             &'a self,
             _input: jarvis_extension_api::ThreadIdleInput<'a>,
@@ -10443,7 +10477,8 @@ async fn thread_idle_lifecycle_waits_for_trigger_turn_mailbox_work() {
 
     let (mut session, _turn_context) = make_session_and_context().await;
     let calls = Arc::new(std::sync::atomic::AtomicUsize::new(0));
-    let mut builder = jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
+    let mut builder =
+        jarvis_extension_api::ExtensionRegistryBuilder::<crate::config::Config>::new();
     builder.thread_lifecycle_contributor(Arc::new(ThreadIdleRecorder {
         calls: Arc::clone(&calls),
     }));
