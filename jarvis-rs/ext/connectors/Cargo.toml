@@ -1,0 +1,23 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-connectors-extension"
+version.workspace = true
+
+[lib]
+name = "jarvis_connectors_extension"
+path = "src/lib.rs"
+doctest = false
+test = false
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-connectors = { workspace = true }
+jarvis-core-plugins = { workspace = true }
+jarvis-plugin = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }

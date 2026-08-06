@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "app-server-daemon",
+    crate_name = "jarvis_app_server_daemon",
+)

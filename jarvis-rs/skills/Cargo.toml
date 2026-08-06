@@ -1,0 +1,27 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-skills"
+version.workspace = true
+build = "build.rs"
+
+[lib]
+doctest = false
+name = "jarvis_skills"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-protocol = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+include_dir = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_yaml = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

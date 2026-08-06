@@ -1,8 +1,8 @@
 import path from "node:path";
 
-export function codexPathOverride() {
+export function jarvisPathOverride() {
   return (
-    process.env.CODEX_EXECUTABLE ??
-    path.join(process.cwd(), "..", "..", "codex-rs", "target", "debug", "codex")
+    process.env.JARVIS_EXECUTABLE ??
+    path.join(process.cwd(), "..", "..", "jarvis-rs", "target", "debug", "jarvis")
   );
 }

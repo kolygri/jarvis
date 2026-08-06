@@ -1,0 +1,32 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-core-api"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_core_api"
+path = "src/lib.rs"
+test = false
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-app-server-protocol = { workspace = true }
+jarvis-arg0 = { workspace = true }
+jarvis-analytics = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-home = { workspace = true }
+jarvis-image-generation-extension = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider-info = { workspace = true }
+jarvis-models-manager = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-state = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }

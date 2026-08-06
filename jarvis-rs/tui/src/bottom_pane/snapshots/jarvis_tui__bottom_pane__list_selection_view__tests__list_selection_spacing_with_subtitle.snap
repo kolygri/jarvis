@@ -1,0 +1,14 @@
+---
+source: tui/src/bottom_pane/list_selection_view.rs
+expression: render_lines(&view)
+---
+                                                
+  Select Approval Mode                          
+  Switch between Jarvis approval presets        
+                                                
+› 1. Read Only (current)  Jarvis can read       
+                          files                 
+  2. Full Access          Jarvis can edit       
+                          files                 
+                                                
+  Press enter to confirm or esc to go back

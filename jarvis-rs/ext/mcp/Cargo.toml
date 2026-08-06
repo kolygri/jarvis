@@ -1,0 +1,38 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-mcp-extension"
+version.workspace = true
+
+[lib]
+name = "jarvis_mcp_extension"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-core = { workspace = true }
+jarvis-core-plugins = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-connectors = { workspace = true }
+jarvis-connectors-extension = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-mcp = { workspace = true }
+jarvis-plugin = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tokio = { workspace = true, features = ["sync"] }
+
+[dev-dependencies]
+jarvis-login = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

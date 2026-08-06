@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "async-utils",
+    crate_name = "jarvis_async_utils",
+)

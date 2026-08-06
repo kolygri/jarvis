@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "websocket-client",
+    crate_name = "jarvis_websocket_client",
+)

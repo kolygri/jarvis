@@ -1,0 +1,11 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "app-server-protocol",
+    compile_data = glob(["schema/precomputed/**"]),
+    crate_name = "jarvis_app_server_protocol",
+    test_data_extra = glob(
+        ["schema/**"],
+        allow_empty = True,
+    ),
+)

@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "keyring-store",
+    crate_name = "jarvis_keyring_store",
+)

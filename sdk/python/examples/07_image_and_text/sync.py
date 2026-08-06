@@ -9,12 +9,12 @@ from _bootstrap import ensure_local_sdk_src, generated_sample_image_data_url, ru
 
 ensure_local_sdk_src()
 
-from openai_codex import Codex, ImageInput, TextInput
+from openai_jarvis import Jarvis, ImageInput, TextInput
 
 IMAGE_DATA_URL = generated_sample_image_data_url()
 
-with Codex(config=runtime_config()) as codex:
-    thread = codex.thread_start(model="gpt-5.4", config={"model_reasoning_effort": "high"})
+with Jarvis(config=runtime_config()) as jarvis:
+    thread = jarvis.thread_start(model="gpt-5.4", config={"model_reasoning_effort": "high"})
     result = thread.turn(
         [
             TextInput("What is in this image? Give 3 bullets."),

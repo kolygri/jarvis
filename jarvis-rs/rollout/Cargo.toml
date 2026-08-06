@@ -1,0 +1,51 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-rollout"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_rollout"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+jarvis-extension-items = { workspace = true }
+jarvis-file-search = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-state = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+time = { workspace = true, features = [
+    "formatting",
+    "local-offset",
+    "macros",
+    "parsing",
+] }
+tokio = { workspace = true, features = [
+    "fs",
+    "io-util",
+    "macros",
+    "process",
+    "rt",
+    "sync",
+    "time",
+] }
+tracing = { workspace = true }
+uuid = { workspace = true }
+zstd = { workspace = true }
+
+[dev-dependencies]
+jarvis-utils-absolute-path = { workspace = true }
+pretty_assertions = { workspace = true }

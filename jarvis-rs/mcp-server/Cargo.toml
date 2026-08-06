@@ -1,0 +1,61 @@
+[package]
+name = "jarvis-mcp-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "jarvis-mcp-server"
+path = "src/main.rs"
+
+[lib]
+name = "jarvis_mcp_server"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+jarvis-arg0 = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-home = { workspace = true }
+jarvis-image-generation-extension = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-git-attribution = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-skills-extension = { workspace = true }
+jarvis-utils-cli = { workspace = true }
+jarvis-utils-json-to-toml = { workspace = true }
+rmcp = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+shlex = { workspace = true }
+tokio = { workspace = true, features = [
+    "io-std",
+    "macros",
+    "process",
+    "rt-multi-thread",
+    "signal",
+] }
+tracing = { workspace = true, features = ["log"] }
+tracing-subscriber = { workspace = true, features = ["env-filter", "fmt"] }
+uuid = { workspace = true, features = ["v7"] }
+
+[dev-dependencies]
+app_test_support = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-shell-command = { workspace = true }
+core_test_support = { workspace = true }
+mcp_test_support = { workspace = true }
+os_info = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+wiremock = { workspace = true }

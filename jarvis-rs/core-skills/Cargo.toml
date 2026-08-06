@@ -1,0 +1,44 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-core-skills"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_core_skills"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+jarvis-analytics = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-context-fragments = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-shell-command = { workspace = true }
+jarvis-skills = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+jarvis-utils-plugins = { workspace = true }
+jarvis-utils-string = { workspace = true }
+dunce = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+shlex = { workspace = true }
+tokio = { workspace = true, features = ["fs", "macros", "rt"] }
+tracing = { workspace = true }
+zip = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+toml = { workspace = true }

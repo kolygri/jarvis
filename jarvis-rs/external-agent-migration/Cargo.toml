@@ -1,0 +1,41 @@
+[package]
+name = "jarvis-external-agent-migration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_external_agent_migration"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+chrono = { workspace = true }
+jarvis-analytics = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-core-plugins = { workspace = true }
+jarvis-hooks = { workspace = true }
+jarvis-memories-write = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-plugin = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-rollout = { workspace = true }
+jarvis-thread-store = { workspace = true }
+jarvis-utils-output-truncation = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+sha2 = { workspace = true }
+toml = { workspace = true }
+tokio = { workspace = true, features = ["rt", "sync"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+jarvis-app-server-protocol = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

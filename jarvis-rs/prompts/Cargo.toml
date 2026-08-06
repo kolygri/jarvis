@@ -1,0 +1,25 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-prompts"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_prompts"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+jarvis-context-fragments = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-execpolicy = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-template = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

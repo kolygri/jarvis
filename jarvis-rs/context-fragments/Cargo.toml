@@ -1,0 +1,18 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-context-fragments"
+version.workspace = true
+
+[lib]
+name = "jarvis_context_fragments"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-protocol = { workspace = true }
+jarvis-utils-string = { workspace = true }

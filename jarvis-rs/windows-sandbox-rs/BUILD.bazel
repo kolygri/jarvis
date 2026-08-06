@@ -1,0 +1,14 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "windows-sandbox-rs",
+    binary_test_target_compatible_with = ["@platforms//os:windows"],
+    build_script_data = [
+        "jarvis-windows-sandbox-setup.manifest",
+    ],
+    crate_name = "jarvis_windows_sandbox",
+    test_data_extra = [
+        ":jarvis-command-runner",
+        ":jarvis-windows-sandbox-setup",
+    ],
+)

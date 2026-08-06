@@ -1,0 +1,29 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-code-mode"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_code_mode"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-code-mode-protocol = { workspace = true }
+jarvis-http-client = { workspace = true }
+jarvis-install-context = { workspace = true }
+jarvis-websocket-client = { workspace = true }
+futures = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio-tungstenite = { workspace = true }
+tokio-util = { workspace = true, features = ["rt"] }
+tracing = { workspace = true }
+
+[dev-dependencies]
+jarvis-protocol = { workspace = true }
+pretty_assertions = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }

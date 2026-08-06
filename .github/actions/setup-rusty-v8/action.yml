@@ -17,6 +17,8 @@ runs:
 
         version="$(python3 "${GITHUB_WORKSPACE}/.github/scripts/rusty_v8_bazel.py" resolved-v8-crate-version)"
         release_tag="rusty-v8-v${version}"
+        # These prebuilt V8 artifacts are published by upstream openai/codex,
+        # not by this fork; keep pointing at their real release feed.
         base_url="https://github.com/openai/codex/releases/download/${release_tag}"
         binding_dir="${RUNNER_TEMP}/rusty_v8"
         

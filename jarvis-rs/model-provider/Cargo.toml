@@ -1,0 +1,35 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-model-provider"
+version.workspace = true
+
+[lib]
+doctest = false
+name = "jarvis_model_provider"
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-api = { workspace = true }
+jarvis-agent-identity = { workspace = true }
+jarvis-aws-auth = { workspace = true }
+jarvis-http-client = { workspace = true }
+jarvis-feedback = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider-info = { workspace = true }
+jarvis-models-manager = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-response-debug-context = { workspace = true }
+http = { workspace = true }
+tokio = { workspace = true, features = ["sync", "time"] }
+tracing = { workspace = true, features = ["log"] }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }
+wiremock = { workspace = true }

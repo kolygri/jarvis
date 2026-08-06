@@ -1,0 +1,11 @@
+---
+source: tui/src/inline_visualization_tests.rs
+expression: text
+---
+• Fenced:
+
+  ::jarvis-inline-vis{file="chart.html"}
+
+  Indented:
+
+      ::jarvis-inline-vis{file="chart.html"}

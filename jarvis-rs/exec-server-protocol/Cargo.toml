@@ -1,0 +1,26 @@
+[package]
+name = "jarvis-exec-server-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "jarvis_exec_server_protocol"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+jarvis-file-system = { workspace = true }
+jarvis-network-proxy = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-shell-command = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["arbitrary_precision", "raw_value"] }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
