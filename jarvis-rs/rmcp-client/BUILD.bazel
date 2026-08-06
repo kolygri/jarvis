@@ -1,0 +1,9 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "rmcp-client",
+    crate_name = "jarvis_rmcp_client",
+    extra_binaries = [
+        "//jarvis-rs/cli:jarvis",
+    ],
+)

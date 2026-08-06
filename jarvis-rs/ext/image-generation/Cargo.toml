@@ -1,0 +1,38 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-image-generation-extension"
+version.workspace = true
+
+[lib]
+name = "jarvis_image_generation_extension"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+jarvis-api = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-extension-items = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider = { workspace = true }
+jarvis-model-provider-info = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-tools = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-image = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
+http = { workspace = true }
+schemars = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt"] }

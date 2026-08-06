@@ -1,0 +1,40 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-tools"
+version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+bitflags = { workspace = true }
+jarvis-code-mode = { workspace = true }
+jarvis-connectors = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-file-system = { workspace = true }
+jarvis-extension-items = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-output-truncation = { workspace = true }
+jarvis-utils-pty = { workspace = true }
+jarvis-utils-string = { workspace = true }
+jsonptr = { workspace = true }
+rmcp = { workspace = true, default-features = false, features = [
+    "base64",
+    "macros",
+    "schemars",
+    "server",
+] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true, features = ["raw_value"] }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+urlencoding = { workspace = true }
+
+[dev-dependencies]
+jarvis-utils-cargo-bin = { workspace = true }
+pretty_assertions = { workspace = true }
+
+[lib]
+doctest = false

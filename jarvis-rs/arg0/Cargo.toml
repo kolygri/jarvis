@@ -1,0 +1,33 @@
+[package]
+name = "jarvis-arg0"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "jarvis_arg0"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+jarvis-apply-patch = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-install-context = { workspace = true }
+jarvis-linux-sandbox = { workspace = true }
+jarvis-sandboxing = { workspace = true }
+jarvis-shell-escalation = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-home-dir = { workspace = true }
+dotenvy = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+
+[target.'cfg(windows)'.dependencies]
+jarvis-windows-sandbox = { workspace = true }
+
+[dev-dependencies]
+pretty_assertions = { workspace = true }

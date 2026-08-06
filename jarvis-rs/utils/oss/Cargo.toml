@@ -1,0 +1,17 @@
+[package]
+name = "jarvis-utils-oss"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-core = { workspace = true }
+jarvis-lmstudio = { workspace = true }
+jarvis-model-provider-info = { workspace = true }
+jarvis-ollama = { workspace = true }
+
+[lib]
+doctest = false

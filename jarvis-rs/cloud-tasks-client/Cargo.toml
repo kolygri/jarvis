@@ -1,0 +1,25 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-cloud-tasks-client"
+version.workspace = true
+
+[lib]
+name = "jarvis_cloud_tasks_client"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+jarvis-api = { workspace = true }
+jarvis-backend-client = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-http-client = { workspace = true }
+serde = { version = "1", features = ["derive"] }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

@@ -1,0 +1,15 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "core-plugins",
+    compile_data = glob(
+        include = ["**"],
+        allow_empty = True,
+        exclude = [
+            "**/* *",
+            "BUILD.bazel",
+            "Cargo.toml",
+        ],
+    ),
+    crate_name = "jarvis_core_plugins",
+)

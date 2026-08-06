@@ -1,0 +1,31 @@
+[package]
+name = "jarvis-chatgpt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true, features = ["derive"] }
+jarvis-connectors = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-http-client = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider = { workspace = true }
+jarvis-plugin = { workspace = true }
+jarvis-utils-cli = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["full"] }
+
+[dev-dependencies]
+jarvis-utils-cargo-bin = { workspace = true }
+pretty_assertions = { workspace = true }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+
+[lib]
+doctest = false

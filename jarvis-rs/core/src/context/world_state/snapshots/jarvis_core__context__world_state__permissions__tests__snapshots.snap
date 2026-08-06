@@ -1,0 +1,33 @@
+---
+source: core/src/context/world_state/permissions_tests.rs
+expression: "render_section_cases(&[(Absent, Absent), (Absent, Known(&read_only)),\n(Known(&read_only), Known(&read_only)),\n(Known(&read_only), Known(&full_access)),\n(Known(&read_only), Known(&never_ask)), (Unknown, Known(&read_only)),])"
+---
+Absent -> Absent
+None
+
+Absent -> {"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"} (role - developer)
+<permissions instructions>
+Read only.
+Ask for approval.
+</permissions instructions>
+
+{"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"} -> {"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"}
+None
+
+{"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"} -> {"approved_command_prefixes":[],"instructions":"125d39b7968ad01c20c441e28b65862247f7790e"} (role - developer)
+<permissions instructions>
+Full access.
+Ask for approval.
+</permissions instructions>
+
+{"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"} -> {"approved_command_prefixes":[],"instructions":"4395028643d9a0d5f7b00765e93b16c1d005184b"} (role - developer)
+<permissions instructions>
+Read only.
+Approval policy is currently never. Do not provide the `sandbox_permissions` for any reason, commands will be rejected.
+</permissions instructions>
+
+Unknown -> {"approved_command_prefixes":[],"instructions":"48d20b26c7e03f7eb17ce39f538ff2116f51b2a7"} (role - developer)
+<permissions instructions>
+Read only.
+Ask for approval.
+</permissions instructions>

@@ -1,0 +1,19 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-guardian"
+version.workspace = true
+
+[lib]
+name = "jarvis_guardian"
+path = "src/lib.rs"
+test = false
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+jarvis-core = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-protocol = { workspace = true }

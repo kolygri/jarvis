@@ -18,12 +18,23 @@ if _SDK_PYTHON_ROOT not in sys.path:
     sys.path.insert(0, _SDK_PYTHON_ROOT)
 
 from release_version import (  # noqa: E402
-    codex_release_tag as _release_tag,
-    normalize_codex_version as _normalized_package_version,
+    jarvis_release_tag as _release_tag,
+    normalize_jarvis_version as _normalized_package_version,
 )
 
+# PACKAGE_NAME and REPO_SLUG intentionally still point at the real, already
+# published upstream artifact: the runtime dependency pin in pyproject.toml
+# (openai-codex-cli-bin==<version>) currently resolves to a version that was
+# only ever released upstream, so this is the one real source that can
+# satisfy it today. This fork's own rust-release.yml produces "jarvis"-branded
+# archives instead (see scripts/jarvis_package/layout.py and
+# codex_cli_bin/__init__.py's dual-layout handling). Publishing under
+# PACKAGE_NAME to the real PyPI would collide with OpenAI's existing package,
+# so once the owner is ready to cut a first-party runtime release, they
+# should mint a new PyPI package name they control, then update PACKAGE_NAME,
+# REPO_SLUG, and the sdk/python pyproject.toml dependency pin together.
 PACKAGE_NAME = "openai-codex-cli-bin"
-SDK_PACKAGE_NAME = "openai-codex"
+SDK_PACKAGE_NAME = "openai-jarvis"
 REPO_SLUG = "openai/codex"
 
 

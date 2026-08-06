@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "exec-server-protocol",
+    crate_name = "jarvis_exec_server_protocol",
+)

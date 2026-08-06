@@ -10,7 +10,7 @@ on:
 
 jobs:
   build-python-runtime:
-    if: github.repository == 'openai/codex'
+    if: github.repository == 'kolygri/jarvis'
     name: build-python-runtime
     runs-on: ubuntu-latest
     permissions:
@@ -47,7 +47,7 @@ jobs:
             --dir dist/python-runtime
           gh release download "$RELEASE_TAG" \
             --repo "${GITHUB_REPOSITORY}" \
-            --pattern "codex-package-*-unknown-linux-musl.tar.gz" \
+            --pattern "jarvis-package-*-unknown-linux-musl.tar.gz" \
             --dir dist/python-runtime-packages
 
           shopt -s nullglob
@@ -76,8 +76,8 @@ jobs:
             python3 sdk/python/scripts/update_sdk_artifacts.py \
               stage-runtime \
               "$stage_dir" \
-              "dist/python-runtime-packages/codex-package-${target}.tar.gz" \
-              --codex-version "$RELEASE_TAG" \
+              "dist/python-runtime-packages/jarvis-package-${target}.tar.gz" \
+              --jarvis-version "$RELEASE_TAG" \
               --platform-tag "$platform_tag"
             "${RUNNER_TEMP}/python-runtime-build-venv/bin/python" -m build \
               --wheel \

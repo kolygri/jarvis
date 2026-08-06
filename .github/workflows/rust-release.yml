@@ -1,4 +1,4 @@
-# Release workflow for codex-rs.
+# Release workflow for jarvis-rs.
 # To release, follow a workflow like:
 # ```
 # git tag -a rust-v0.1.0 -m "Release 0.1.0"
@@ -15,7 +15,7 @@ on:
       - "rust-v*.*.*"
 
 env:
-  CODEX_ZSH_RELEASE_TAG: codex-zsh-v0.1.0
+  JARVIS_ZSH_RELEASE_TAG: jarvis-zsh-v0.1.0
 
 concurrency:
   group: ${{ github.workflow }}
@@ -46,7 +46,7 @@ jobs:
             || { echo "❌  Tag '${GITHUB_REF_NAME}' doesn't match expected format"; exit 1; }
 
           tag_ver="${GITHUB_REF_NAME#rust-v}"
-          cargo_ver="$(grep -m1 '^version' codex-rs/Cargo.toml \
+          cargo_ver="$(grep -m1 '^version' jarvis-rs/Cargo.toml \
                         | sed -E 's/version *= *"([^"]+)".*/\1/')"
 
           [[ "${tag_ver}" == "${cargo_ver}" ]] \
@@ -67,7 +67,7 @@ jobs:
       id-token: write
     defaults:
       run:
-        working-directory: codex-rs
+        working-directory: jarvis-rs
     env:
       # macOS release packages archive packed dSYM bundles before stripping.
       CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO: ${{ contains(matrix.target, 'apple-darwin') && 'packed' || 'off' }}
@@ -85,50 +85,50 @@ jobs:
             target: aarch64-apple-darwin
             bundle: primary
             artifact_name: aarch64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             build_dmg: "true"
           - runner: macos-15-xlarge
             target: aarch64-apple-darwin
             bundle: app-server
             artifact_name: aarch64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
           - runner: macos-15-xlarge
             target: x86_64-apple-darwin
             bundle: primary
             artifact_name: x86_64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             build_dmg: "true"
           - runner: macos-15-xlarge
             target: x86_64-apple-darwin
             bundle: app-server
             artifact_name: x86_64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
           # Release artifacts intentionally ship MUSL-linked Linux binaries.
           - runner: ${{ github.event.repository.name }}-linux-x64-xl
             target: x86_64-unknown-linux-musl
             bundle: primary
             artifact_name: x86_64-unknown-linux-musl
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy bwrap"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy bwrap"
             build_dmg: "false"
           - runner: ${{ github.event.repository.name }}-linux-x64-xl
             target: x86_64-unknown-linux-musl
             bundle: app-server
             artifact_name: x86_64-unknown-linux-musl-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
           - runner: ${{ github.event.repository.name }}-linux-arm64
             target: aarch64-unknown-linux-musl
             bundle: primary
             artifact_name: aarch64-unknown-linux-musl
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy bwrap"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy bwrap"
             build_dmg: "false"
           - runner: ${{ github.event.repository.name }}-linux-arm64
             target: aarch64-unknown-linux-musl
             bundle: app-server
             artifact_name: aarch64-unknown-linux-musl-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
 
     steps:
@@ -229,12 +229,12 @@ jobs:
             exit 1
           fi
 
-          # Codex embeds this digest at build time and verifies the bundled
+          # Jarvis embeds this digest at build time and verifies the bundled
           # bwrap resource before use. Strip bwrap before hashing so the digest
           # covers the exact bytes that the release packages.
           strip --strip-debug --strip-unneeded "$bwrap_path"
           digest="$(sha256sum "$bwrap_path" | awk '{print $1}')"
-          echo "CODEX_BWRAP_SHA256=${digest}" >> "$GITHUB_ENV"
+          echo "JARVIS_BWRAP_SHA256=${digest}" >> "$GITHUB_ENV"
           echo "Built bwrap ${bwrap_path} with sha256:${digest}"
 
       - name: Cargo build
@@ -247,7 +247,7 @@ jobs:
           build_args=()
           for binary in ${{ matrix.binaries }}; do
             # bwrap was built, finalized, and hashed before this build so
-            # Codex can embed the digest of the bytes that will be packaged.
+            # Jarvis can embed the digest of the bytes that will be packaged.
             if [[ "$binary" == "bwrap" ]]; then
               continue
             fi
@@ -259,7 +259,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: cargo-timings-rust-release-${{ matrix.target }}-${{ matrix.bundle }}
-          path: codex-rs/target/**/cargo-timings/cargo-timing.html
+          path: jarvis-rs/target/**/cargo-timings/cargo-timing.html
           if-no-files-found: warn
 
       - name: Build symbols archive and strip binaries
@@ -268,7 +268,7 @@ jobs:
           binaries=()
           for binary in ${{ matrix.binaries }}; do
             # bwrap is already stripped before hashing. Its symbols are not
-            # useful enough to justify a separate pre-Codex symbols pass.
+            # useful enough to justify a separate pre-Jarvis symbols pass.
             if [[ "$binary" == "bwrap" ]]; then
               continue
             fi
@@ -285,7 +285,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}-symbols
-          path: codex-rs/symbols-dist/${{ matrix.artifact_name }}/*
+          path: jarvis-rs/symbols-dist/${{ matrix.artifact_name }}/*
           if-no-files-found: error
 
       - if: ${{ runner.os == 'macOS' }}
@@ -318,7 +318,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}-unsigned
-          path: codex-rs/unsigned-dist/${{ matrix.target }}/*
+          path: jarvis-rs/unsigned-dist/${{ matrix.target }}/*
           if-no-files-found: error
 
       - if: ${{ contains(matrix.target, 'linux') }}
@@ -326,7 +326,7 @@ jobs:
         uses: ./.github/actions/linux-code-sign
         with:
           target: ${{ matrix.target }}
-          artifacts-dir: ${{ github.workspace }}/codex-rs/target/${{ matrix.target }}/release
+          artifacts-dir: ${{ github.workspace }}/jarvis-rs/target/${{ matrix.target }}/release
           binaries: ${{ matrix.binaries }}
 
       - name: Stage artifacts
@@ -339,7 +339,7 @@ jobs:
           for binary in ${{ matrix.binaries }}; do
             # Both variants package the host, but only the primary bundle publishes
             # standalone binary archives to avoid duplicate release asset names.
-            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "codex-code-mode-host" ]]; then
+            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "jarvis-code-mode-host" ]]; then
               continue
             fi
             cp "target/${{ matrix.target }}/release/${binary}" "$dest/${binary}-${{ matrix.target }}"
@@ -350,7 +350,7 @@ jobs:
           done
 
           if [[ "${{ matrix.build_dmg }}" == "true" ]]; then
-            cp target/${{ matrix.target }}/release/codex-${{ matrix.target }}.dmg "$dest/codex-${{ matrix.target }}.dmg"
+            cp target/${{ matrix.target }}/release/jarvis-${{ matrix.target }}.dmg "$dest/jarvis-${{ matrix.target }}.dmg"
           fi
 
       - name: Download packaged zsh manifest
@@ -359,10 +359,10 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL \
-            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${CODEX_ZSH_RELEASE_TAG}/codex-zsh" \
-            -o "${RUNNER_TEMP}/codex-zsh"
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${JARVIS_ZSH_RELEASE_TAG}/jarvis-zsh" \
+            -o "${RUNNER_TEMP}/jarvis-zsh"
 
-      - name: Build Codex package archive
+      - name: Build Jarvis package archive
         if: ${{ runner.os != 'macOS' }}
         shell: bash
         env:
@@ -370,12 +370,12 @@ jobs:
           BUNDLE: ${{ matrix.bundle }}
         run: |
           set -euo pipefail
-          bash "${GITHUB_WORKSPACE}/.github/scripts/build-codex-package-archive.sh" \
+          bash "${GITHUB_WORKSPACE}/.github/scripts/build-jarvis-package-archive.sh" \
             --target "$TARGET" \
             --bundle "$BUNDLE" \
             --entrypoint-dir "target/${TARGET}/release" \
             --archive-dir "dist/${TARGET}" \
-            --zsh-manifest "${RUNNER_TEMP}/codex-zsh"
+            --zsh-manifest "${RUNNER_TEMP}/jarvis-zsh"
 
       - name: Build Python runtime wheel
         if: ${{ matrix.bundle == 'primary' && runner.os != 'macOS' }}
@@ -413,8 +413,8 @@ jobs:
             "${GITHUB_WORKSPACE}/sdk/python/scripts/update_sdk_artifacts.py"
             stage-runtime
             "$stage_dir"
-            "dist/${{ matrix.target }}/codex-package-${{ matrix.target }}.tar.gz"
-            --codex-version "${GITHUB_REF_NAME}"
+            "dist/${{ matrix.target }}/jarvis-package-${{ matrix.target }}.tar.gz"
+            --jarvis-version "${GITHUB_REF_NAME}"
             --platform-tag "$platform_tag"
           )
           python3 "${stage_runtime_args[@]}"
@@ -439,8 +439,8 @@ jobs:
           # For compatibility with environments that lack the `zstd` tool we
           # additionally create a `.tar.gz` alongside every binary we publish.
           # The end result is:
-          #   codex-<target>.zst          (existing)
-          #   codex-<target>.tar.gz       (new)
+          #   jarvis-<target>.zst          (existing)
+          #   jarvis-<target>.tar.gz       (new)
 
           # 1. Produce a .tar.gz for every file in the directory *before* we
           #    run `zstd --rm`, because that flag deletes the original files.
@@ -472,7 +472,7 @@ jobs:
           # Upload the per-binary .zst files, .tar.gz equivalents, and any
           # prebuilt archives staged above.
           path: |
-            codex-rs/dist/${{ matrix.target }}/*
+            jarvis-rs/dist/${{ matrix.target }}/*
 
   sign-macos-binaries:
     needs: build
@@ -493,19 +493,19 @@ jobs:
           - target: aarch64-apple-darwin
             bundle: primary
             artifact_name: aarch64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
           - target: aarch64-apple-darwin
             bundle: app-server
             artifact_name: aarch64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
           - target: x86_64-apple-darwin
             bundle: primary
             artifact_name: x86_64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
           - target: x86_64-apple-darwin
             bundle: app-server
             artifact_name: x86_64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
 
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -596,10 +596,10 @@ jobs:
           set -euo pipefail
 
           signed_root="${GITHUB_WORKSPACE}/signed-resources/${TARGET}"
-          zsh_manifest="${RUNNER_TEMP}/codex-zsh-${TARGET}"
+          zsh_manifest="${RUNNER_TEMP}/jarvis-zsh-${TARGET}"
           mkdir -p "$signed_root"
           curl -fsSL \
-            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${CODEX_ZSH_RELEASE_TAG}/codex-zsh" \
+            "https://github.com/${GITHUB_REPOSITORY}/releases/download/${JARVIS_ZSH_RELEASE_TAG}/jarvis-zsh" \
             -o "$zsh_manifest"
 
           PYTHONPATH="${GITHUB_WORKSPACE}/scripts" python3 - "$TARGET" "$signed_root" "$zsh_manifest" <<'PY'
@@ -607,9 +607,9 @@ jobs:
           import sys
           from pathlib import Path
 
-          from codex_package.ripgrep import fetch_rg
-          from codex_package.targets import TARGET_SPECS
-          from codex_package.zsh import resolve_zsh_bin
+          from jarvis_package.ripgrep import fetch_rg
+          from jarvis_package.targets import TARGET_SPECS
+          from jarvis_package.zsh import resolve_zsh_bin
 
           spec = TARGET_SPECS[sys.argv[1]]
           signed_root = Path(sys.argv[2])
@@ -629,7 +629,7 @@ jobs:
               --target "$binary" \
               --identity unused \
               --deep false \
-              --identifier "com.openai.codex.${resource}" \
+              --identifier "com.kolygri.jarvis.${resource}" \
               --options runtime \
               --timestamp true
 
@@ -673,7 +673,7 @@ jobs:
       contents: read
     defaults:
       run:
-        working-directory: codex-rs
+        working-directory: jarvis-rs
 
     strategy:
       fail-fast: false
@@ -682,22 +682,22 @@ jobs:
           - target: aarch64-apple-darwin
             bundle: primary
             artifact_name: aarch64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             build_dmg: "true"
           - target: aarch64-apple-darwin
             bundle: app-server
             artifact_name: aarch64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
           - target: x86_64-apple-darwin
             bundle: primary
             artifact_name: x86_64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             build_dmg: "true"
           - target: x86_64-apple-darwin
             bundle: app-server
             artifact_name: x86_64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             build_dmg: "false"
 
     steps:
@@ -709,13 +709,13 @@ jobs:
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: ${{ matrix.artifact_name }}-signed-binaries
-          path: codex-rs/target/${{ matrix.target }}/release
+          path: jarvis-rs/target/${{ matrix.target }}/release
 
       - name: Download signed macOS helpers
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: ${{ matrix.target }}-signed-resources
-          path: codex-rs/signed-resources/${{ matrix.target }}
+          path: jarvis-rs/signed-resources/${{ matrix.target }}
 
       - name: Verify signed macOS binaries
         shell: bash
@@ -741,9 +741,9 @@ jobs:
 
           target="${{ matrix.target }}"
           release_dir="target/${target}/release"
-          dmg_root="${RUNNER_TEMP}/codex-dmg-root-${target}"
-          volname="Codex (${target})"
-          dmg_path="${release_dir}/codex-${target}.dmg"
+          dmg_root="${RUNNER_TEMP}/jarvis-dmg-root-${target}"
+          volname="Jarvis (${target})"
+          dmg_path="${release_dir}/jarvis-${target}.dmg"
 
           rm -rf "$dmg_root"
           mkdir -p "$dmg_root"
@@ -775,7 +775,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}-unsigned-dmg
-          path: codex-rs/target/${{ matrix.target }}/release/codex-${{ matrix.target }}.dmg
+          path: jarvis-rs/target/${{ matrix.target }}/release/jarvis-${{ matrix.target }}.dmg
           if-no-files-found: error
 
       - name: Stage macOS artifacts
@@ -788,20 +788,20 @@ jobs:
           for binary in ${{ matrix.binaries }}; do
             # Both variants package the host, but only the primary bundle publishes
             # standalone binary archives to avoid duplicate release asset names.
-            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "codex-code-mode-host" ]]; then
+            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "jarvis-code-mode-host" ]]; then
               continue
             fi
             cp "target/${{ matrix.target }}/release/${binary}" "$dest/${binary}-${{ matrix.target }}"
           done
 
-      - name: Build Codex package archive
+      - name: Build Jarvis package archive
         shell: bash
         env:
           TARGET: ${{ matrix.target }}
           BUNDLE: ${{ matrix.bundle }}
         run: |
           set -euo pipefail
-          bash "${GITHUB_WORKSPACE}/.github/scripts/build-codex-package-archive.sh" \
+          bash "${GITHUB_WORKSPACE}/.github/scripts/build-jarvis-package-archive.sh" \
             --target "$TARGET" \
             --bundle "$BUNDLE" \
             --entrypoint-dir "target/${TARGET}/release" \
@@ -837,8 +837,8 @@ jobs:
             "${GITHUB_WORKSPACE}/sdk/python/scripts/update_sdk_artifacts.py" \
             stage-runtime \
             "$stage_dir" \
-            "dist/${{ matrix.target }}/codex-package-${{ matrix.target }}.tar.gz" \
-            --codex-version "${GITHUB_REF_NAME}" \
+            "dist/${{ matrix.target }}/jarvis-package-${{ matrix.target }}.tar.gz" \
+            --jarvis-version "${GITHUB_REF_NAME}" \
             --platform-tag "$platform_tag"
           "${RUNNER_TEMP}/python-runtime-build-venv/bin/python" -m build --wheel --outdir "$wheel_dir" "$stage_dir"
 
@@ -869,7 +869,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}-packaged
-          path: codex-rs/dist/${{ matrix.target }}/*
+          path: jarvis-rs/dist/${{ matrix.target }}/*
           if-no-files-found: error
 
   sign-macos-dmg:
@@ -929,7 +929,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          dmg_path="${RUNNER_TEMP}/unsigned-dmg/codex-${TARGET}.dmg"
+          dmg_path="${RUNNER_TEMP}/unsigned-dmg/jarvis-${TARGET}.dmg"
           report_dir="${GITHUB_WORKSPACE}/macos-dmg-signing-verification/${TARGET}"
           if [[ ! -f "$dmg_path" ]]; then
             echo "Unsigned DMG $dmg_path not found"
@@ -957,7 +957,7 @@ jobs:
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}-signed-dmg
-          path: ${{ runner.temp }}/unsigned-dmg/codex-${{ matrix.target }}.dmg
+          path: ${{ runner.temp }}/unsigned-dmg/jarvis-${{ matrix.target }}.dmg
           if-no-files-found: error
 
       - name: Upload DMG signing verification
@@ -979,7 +979,7 @@ jobs:
       contents: read
     defaults:
       run:
-        working-directory: codex-rs
+        working-directory: jarvis-rs
 
     strategy:
       fail-fast: false
@@ -988,22 +988,22 @@ jobs:
           - target: aarch64-apple-darwin
             bundle: primary
             artifact_name: aarch64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             verify_dmg: "true"
           - target: aarch64-apple-darwin
             bundle: app-server
             artifact_name: aarch64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             verify_dmg: "false"
           - target: x86_64-apple-darwin
             bundle: primary
             artifact_name: x86_64-apple-darwin
-            binaries: "codex codex-code-mode-host codex-responses-api-proxy"
+            binaries: "jarvis jarvis-code-mode-host jarvis-responses-api-proxy"
             verify_dmg: "true"
           - target: x86_64-apple-darwin
             bundle: app-server
             artifact_name: x86_64-apple-darwin-app-server
-            binaries: "codex-app-server codex-code-mode-host"
+            binaries: "jarvis-app-server jarvis-code-mode-host"
             verify_dmg: "false"
 
     steps:
@@ -1015,7 +1015,7 @@ jobs:
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: ${{ matrix.artifact_name }}-packaged
-          path: codex-rs/dist/${{ matrix.target }}
+          path: jarvis-rs/dist/${{ matrix.target }}
 
       - name: Download signed macOS binaries
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -1076,7 +1076,7 @@ jobs:
 
             # The app-server package contains the host, but its standalone archives
             # are omitted above to avoid duplicate release asset names.
-            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "codex-code-mode-host" ]]; then
+            if [[ "${{ matrix.bundle }}" == "app-server" && "$binary" == "jarvis-code-mode-host" ]]; then
               continue
             fi
 
@@ -1093,12 +1093,12 @@ jobs:
 
           case "${{ matrix.bundle }}" in
             primary)
-              package_stem="codex-package"
-              package_entrypoint="codex"
+              package_stem="jarvis-package"
+              package_entrypoint="jarvis"
               ;;
             app-server)
-              package_stem="codex-app-server-package"
-              package_entrypoint="codex-app-server"
+              package_stem="jarvis-app-server-package"
+              package_entrypoint="jarvis-app-server"
               ;;
             *)
               echo "Unexpected macOS bundle: ${{ matrix.bundle }}"
@@ -1111,11 +1111,11 @@ jobs:
           mkdir -p "$package_dir"
           tar -xzf "${packaged_dir}/${package_stem}-${target}.tar.gz" -C "$package_dir"
           verify_signed_binary "${package_dir}/bin/${package_entrypoint}" "$package_entrypoint"
-          verify_signed_binary "${package_dir}/bin/codex-code-mode-host" "codex-code-mode-host"
+          verify_signed_binary "${package_dir}/bin/jarvis-code-mode-host" "jarvis-code-mode-host"
 
           for resource in \
-            "${package_dir}/codex-path/rg" \
-            "${package_dir}/codex-resources/zsh/bin/zsh"
+            "${package_dir}/jarvis-path/rg" \
+            "${package_dir}/jarvis-resources/zsh/bin/zsh"
           do
             chmod 0755 "$resource"
             lipo "$resource" -verify_arch "$expected_arch"
@@ -1134,8 +1134,8 @@ jobs:
             exit 0
           fi
 
-          dmg_path="${RUNNER_TEMP}/signed-dmg/codex-${target}.dmg"
-          mount_dir="${RUNNER_TEMP}/codex-dmg-mount-${target}"
+          dmg_path="${RUNNER_TEMP}/signed-dmg/jarvis-${target}.dmg"
+          mount_dir="${RUNNER_TEMP}/jarvis-dmg-mount-${target}"
           if [[ ! -f "$dmg_path" ]]; then
             echo "Signed DMG $dmg_path not found"
             exit 1
@@ -1159,13 +1159,13 @@ jobs:
 
           cleanup_mount
           trap - EXIT
-          cp "$dmg_path" "dist/${target}/codex-${target}.dmg"
+          cp "$dmg_path" "dist/${target}/jarvis-${target}.dmg"
 
       - name: Upload verified macOS artifacts
         uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: ${{ matrix.artifact_name }}
-          path: codex-rs/dist/${{ matrix.target }}/*
+          path: jarvis-rs/dist/${{ matrix.target }}/*
           if-no-files-found: error
 
   build-windows:
@@ -1250,14 +1250,14 @@ jobs:
       - name: List
         run: ls -R dist/
 
-      - name: Add Codex package checksum manifest
+      - name: Add Jarvis package checksum manifest
         run: |
           set -euo pipefail
 
-          manifest="dist/codex-package_SHA256SUMS"
+          manifest="dist/jarvis-package_SHA256SUMS"
           tmp_manifest="$(mktemp)"
           find dist -type f \
-            \( -name 'codex-package-*.tar.gz' -o -name 'codex-app-server-package-*.tar.gz' \) \
+            \( -name 'jarvis-package-*.tar.gz' -o -name 'jarvis-app-server-package-*.tar.gz' \) \
             -print |
             sort |
             while IFS= read -r archive; do
@@ -1266,7 +1266,7 @@ jobs:
             done > "$tmp_manifest"
 
           if [[ ! -s "$tmp_manifest" ]]; then
-            echo "No Codex package archives found for checksum manifest"
+            echo "No Jarvis package archives found for checksum manifest"
             exit 1
           fi
 
@@ -1275,7 +1275,7 @@ jobs:
 
       - name: Add config schema release asset
         run: |
-          cp codex-rs/core/config.schema.json dist/config-schema.json
+          cp jarvis-rs/core/config.schema.json dist/config-schema.json
 
       - name: Define release name
         id: release_name
@@ -1334,9 +1334,9 @@ jobs:
             --release-version "$RELEASE_VERSION" \
             --workflow-url "$workflow_url" \
             --artifacts-dir "${GITHUB_WORKSPACE}/dist" \
-            --package codex \
-            --package codex-responses-api-proxy \
-            --package codex-sdk
+            --package jarvis \
+            --package jarvis-responses-api-proxy \
+            --package jarvis-sdk
 
       - name: Stage installer scripts
         run: |
@@ -1446,12 +1446,12 @@ jobs:
           tag="$RELEASE_TAG"
           mkdir -p dist/npm
           patterns=(
-            "codex-npm-${version}.tgz"
-            "codex-npm-linux-*-${version}.tgz"
-            "codex-npm-darwin-*-${version}.tgz"
-            "codex-npm-win32-*-${version}.tgz"
-            "codex-responses-api-proxy-npm-${version}.tgz"
-            "codex-sdk-npm-${version}.tgz"
+            "jarvis-npm-${version}.tgz"
+            "jarvis-npm-linux-*-${version}.tgz"
+            "jarvis-npm-darwin-*-${version}.tgz"
+            "jarvis-npm-win32-*-${version}.tgz"
+            "jarvis-responses-api-proxy-npm-${version}.tgz"
+            "jarvis-sdk-npm-${version}.tgz"
           )
           for pattern in "${patterns[@]}"; do
             gh release download "$tag" \
@@ -1472,19 +1472,19 @@ jobs:
             prefix="${NPM_TAG}-"
           fi
 
-          root_tarball="dist/npm/codex-npm-${VERSION}.tgz"
-          sdk_tarball="dist/npm/codex-sdk-npm-${VERSION}.tgz"
-          # Keep this list in sync with CODEX_PLATFORM_PACKAGES in
-          # codex-cli/scripts/build_npm_package.py. The root wrapper advances
-          # @openai/codex@latest as soon as it publishes, so every platform
+          root_tarball="dist/npm/jarvis-npm-${VERSION}.tgz"
+          sdk_tarball="dist/npm/jarvis-sdk-npm-${VERSION}.tgz"
+          # Keep this list in sync with JARVIS_PLATFORM_PACKAGES in
+          # jarvis-cli/scripts/build_npm_package.py. The root wrapper advances
+          # @kolygri/jarvis@latest as soon as it publishes, so every platform
           # package it aliases must already exist in the registry first.
           platform_tarballs=(
-            "dist/npm/codex-npm-linux-x64-${VERSION}.tgz"
-            "dist/npm/codex-npm-linux-arm64-${VERSION}.tgz"
-            "dist/npm/codex-npm-darwin-x64-${VERSION}.tgz"
-            "dist/npm/codex-npm-darwin-arm64-${VERSION}.tgz"
-            "dist/npm/codex-npm-win32-x64-${VERSION}.tgz"
-            "dist/npm/codex-npm-win32-arm64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-linux-x64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-linux-arm64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-darwin-x64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-darwin-arm64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-win32-x64-${VERSION}.tgz"
+            "dist/npm/jarvis-npm-win32-arm64-${VERSION}.tgz"
           )
 
           for required_tarball in "${platform_tarballs[@]}" "${root_tarball}"; do
@@ -1516,7 +1516,7 @@ jobs:
           done
 
           # npm returns HTTP 409 when concurrent publishes update the same
-          # packument. Every platform tarball is a version of @openai/codex,
+          # packument. Every platform tarball is a version of @kolygri/jarvis,
           # so publish all tarballs serially.
           tarballs=(
             "${platform_tarballs[@]}"
@@ -1533,12 +1533,12 @@ jobs:
             tag=""
 
             case "${filename}" in
-              codex-npm-linux-*-"${VERSION}".tgz|codex-npm-darwin-*-"${VERSION}".tgz|codex-npm-win32-*-"${VERSION}".tgz)
-                platform="${filename#codex-npm-}"
+              jarvis-npm-linux-*-"${VERSION}".tgz|jarvis-npm-darwin-*-"${VERSION}".tgz|jarvis-npm-win32-*-"${VERSION}".tgz)
+                platform="${filename#jarvis-npm-}"
                 platform="${platform%-${VERSION}.tgz}"
                 tag="${prefix}${platform}"
                 ;;
-              codex-npm-"${VERSION}".tgz|codex-responses-api-proxy-npm-"${VERSION}".tgz|codex-sdk-npm-"${VERSION}".tgz)
+              jarvis-npm-"${VERSION}".tgz|jarvis-responses-api-proxy-npm-"${VERSION}".tgz|jarvis-sdk-npm-"${VERSION}".tgz)
                 tag="${NPM_TAG}"
                 ;;
               *)
@@ -1624,11 +1624,22 @@ jobs:
       - name: Publish to WinGet
         uses: vedantmgoyal9/winget-releaser@7bd472be23763def6e16bd06cc8b1cdfab0e2fd5
         with:
+          # NOTE (fork limitation): this intentionally still targets OpenAI's
+          # real, pre-registered `OpenAI.Codex` WinGet manifest (there is no
+          # equivalent Jarvis package registered in microsoft/winget-pkgs).
+          # This job also relies on `fork-user: openai-oss-forks`, an
+          # OpenAI-owned GitHub account, plus an OpenAI-issued
+          # `WINGET_PUBLISH_PAT` secret -- neither of which this personal
+          # fork has access to, so this job will not succeed as-is. To
+          # publish Jarvis builds via WinGet, the owner would need to
+          # register their own WinGet package identifier, fork
+          # microsoft/winget-pkgs under their own account, and supply their
+          # own publishing token.
           identifier: OpenAI.Codex
           version: ${{ needs.release.outputs.version }}
           release-tag: ${{ needs.release.outputs.tag }}
           fork-user: openai-oss-forks
-          installers-regex: '^codex-(?:x86_64|aarch64)-pc-windows-msvc\.exe\.zip$'
+          installers-regex: '^jarvis-(?:x86_64|aarch64)-pc-windows-msvc\.exe\.zip$'
           token: ${{ secrets.WINGET_PUBLISH_PAT }}
 
   update-branch:

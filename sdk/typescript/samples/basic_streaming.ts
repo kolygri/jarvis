@@ -3,12 +3,12 @@
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 
-import { Codex } from "@openai/codex-sdk";
-import type { ThreadEvent, ThreadItem } from "@openai/codex-sdk";
-import { codexPathOverride } from "./helpers.ts";
+import { Jarvis } from "@kolygri/jarvis-sdk";
+import type { ThreadEvent, ThreadItem } from "@kolygri/jarvis-sdk";
+import { jarvisPathOverride } from "./helpers.ts";
 
-const codex = new Codex({ codexPathOverride: codexPathOverride() });
-const thread = codex.startThread();
+const jarvis = new Jarvis({ jarvisPathOverride: jarvisPathOverride() });
+const thread = jarvis.startThread();
 const rl = createInterface({ input, output });
 
 const handleItemCompleted = (item: ThreadItem): void => {

@@ -1,12 +1,12 @@
 #!/usr/bin/env -S NODE_NO_WARNINGS=1 pnpm ts-node-esm --files
 
-import { Codex } from "@openai/codex-sdk";
+import { Jarvis } from "@kolygri/jarvis-sdk";
 
-import { codexPathOverride } from "./helpers.ts";
+import { jarvisPathOverride } from "./helpers.ts";
 
-const codex = new Codex({ codexPathOverride: codexPathOverride() });
+const jarvis = new Jarvis({ jarvisPathOverride: jarvisPathOverride() });
 
-const thread = codex.startThread();
+const thread = jarvis.startThread();
 
 const schema = {
   type: "object",

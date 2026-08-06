@@ -1,0 +1,49 @@
+[package]
+edition.workspace = true
+license.workspace = true
+name = "jarvis-memories-write"
+version.workspace = true
+
+[lib]
+name = "jarvis_memories_write"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true }
+jarvis-backend-client = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-model-provider = { workspace = true }
+jarvis-otel = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-rollout = { workspace = true }
+jarvis-rollout-trace = { workspace = true }
+jarvis-secrets = { workspace = true }
+jarvis-state = { workspace = true }
+jarvis-terminal-detection = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-output-truncation = { workspace = true }
+jarvis-utils-template = { workspace = true }
+futures = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tokio = { workspace = true, features = ["fs", "rt", "sync", "time"] }
+tracing = { workspace = true, features = ["log"] }
+uuid = { workspace = true, features = ["v4", "v5"] }
+
+[dev-dependencies]
+jarvis-model-provider-info = { workspace = true }
+jarvis-models-manager = { workspace = true }
+core_test_support = { workspace = true }
+pretty_assertions = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["fs", "macros"] }
+wiremock = { workspace = true }

@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "skills",
+    crate_name = "jarvis_skills_extension",
+)

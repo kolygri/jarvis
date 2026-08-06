@@ -9,15 +9,15 @@ from _bootstrap import ensure_local_sdk_src, runtime_config
 
 ensure_local_sdk_src()
 
-from openai_codex import Codex
+from openai_jarvis import Jarvis
 
-with Codex(config=runtime_config()) as codex:
+with Jarvis(config=runtime_config()) as jarvis:
     # Browser login returns a live handle. Open `auth_url` and call `wait()`
     # in a real app; this example cancels immediately so it stays non-blocking.
-    login = codex.login_chatgpt()
+    login = jarvis.login_chatgpt()
     canceled = login.cancel()
     completed = login.wait()
-    account = codex.account()
+    account = jarvis.account()
 
     print("login.id:", login.login_id)
     print("login.auth_url:", login.auth_url)

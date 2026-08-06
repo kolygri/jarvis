@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "output-truncation",
+    crate_name = "jarvis_utils_output_truncation",
+)

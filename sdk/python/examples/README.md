@@ -2,11 +2,11 @@
 
 Each example folder contains runnable versions:
 
-- `sync.py` (public sync surface: `Codex`)
-- `async.py` (public async surface: `AsyncCodex`)
+- `sync.py` (public sync surface: `Jarvis`)
+- `async.py` (public async surface: `AsyncJarvis`)
 
-All examples intentionally use only public SDK exports from `openai_codex`
-and `openai_codex.types`.
+All examples intentionally use only public SDK exports from `openai_jarvis`
+and `openai_jarvis.types`.
 
 Examples use plain strings for text-only turns and typed input objects for
 multimodal or structured input lists.
@@ -19,7 +19,7 @@ multimodal or structured input lists.
 Install the published SDK:
 
 ```bash
-python -m pip install openai-codex
+python -m pip install openai-jarvis
 ```
 
 The SDK installs its pinned `openai-codex-cli-bin` runtime dependency.

@@ -1,0 +1,13 @@
+---
+source: tui/src/bottom_pane/feedback_view.rs
+expression: rendered
+---
+Upload logs?
+
+The following files will be sent:
+  • jarvis-logs.log
+  • jarvis-doctor-report.json
+  • jarvis-apps-tools-cache.json (if available)
+  • jarvis-app-directory-cache.json (if available)
+  • rollout.jsonl
+  • auto-review-rollout.jsonl

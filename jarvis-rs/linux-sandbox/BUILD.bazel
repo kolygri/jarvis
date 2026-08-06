@@ -1,0 +1,9 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "linux-sandbox",
+    crate_name = "jarvis_linux_sandbox",
+    extra_binaries = [
+        "//jarvis-rs/bwrap:bwrap",
+    ],
+)

@@ -1,0 +1,22 @@
+load("//:defs.bzl", "MACOS_WEBRTC_RUSTC_LINK_FLAGS", "jarvis_rust_crate")
+load("//bazel/platforms:release_binaries.bzl", "multiplatform_binaries")
+load("//bazel/rules:e2e_benchmark.bzl", "jarvis_e2e_benchmark")
+
+jarvis_rust_crate(
+    name = "cli",
+    crate_name = "jarvis_cli",
+    extra_binaries = [
+        "//jarvis-rs/bwrap:bwrap",
+    ],
+    rustc_flags_extra = MACOS_WEBRTC_RUSTC_LINK_FLAGS,
+    test_data_extra = glob(["src/**/snapshots/**"]),
+)
+
+multiplatform_binaries(
+    name = "jarvis",
+)
+
+jarvis_e2e_benchmark(
+    name = "jarvis-help",
+    binaries = [":jarvis"],
+)

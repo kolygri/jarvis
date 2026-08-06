@@ -1,0 +1,7 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "otel",
+    crate_name = "jarvis_otel",
+    integration_test_args = ["--test-threads=1"],
+)

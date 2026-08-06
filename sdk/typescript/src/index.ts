@@ -26,9 +26,9 @@ export type {
 export { Thread } from "./thread";
 export type { RunResult, RunStreamedResult, Input, UserInput } from "./thread";
 
-export { Codex } from "./codex";
+export { Jarvis } from "./jarvis";
 
-export type { CodexOptions } from "./codexOptions";
+export type { JarvisOptions } from "./jarvisOptions";
 
 export type {
   ThreadOptions,

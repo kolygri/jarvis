@@ -1,0 +1,6 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "model-provider-info",
+    crate_name = "jarvis_model_provider_info",
+)

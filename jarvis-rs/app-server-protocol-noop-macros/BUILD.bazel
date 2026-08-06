@@ -1,0 +1,7 @@
+load("//:defs.bzl", "jarvis_rust_crate")
+
+jarvis_rust_crate(
+    name = "app-server-protocol-noop-macros",
+    crate_name = "jarvis_app_server_protocol_noop_macros",
+    proc_macro = True,
+)

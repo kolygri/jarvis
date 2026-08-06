@@ -1,86 +1,86 @@
 {
   "outputs": {
-    "codex": {
+    "jarvis": {
       "platforms": {
         "macos-aarch64": {
-          "regex": "^codex-package-aarch64-apple-darwin\\.tar\\.zst$",
-          "path": "bin/codex"
+          "regex": "^jarvis-package-aarch64-apple-darwin\\.tar\\.zst$",
+          "path": "bin/jarvis"
         },
         "macos-x86_64": {
-          "regex": "^codex-package-x86_64-apple-darwin\\.tar\\.zst$",
-          "path": "bin/codex"
+          "regex": "^jarvis-package-x86_64-apple-darwin\\.tar\\.zst$",
+          "path": "bin/jarvis"
         },
         "linux-x86_64": {
-          "regex": "^codex-package-x86_64-unknown-linux-musl\\.tar\\.zst$",
-          "path": "bin/codex"
+          "regex": "^jarvis-package-x86_64-unknown-linux-musl\\.tar\\.zst$",
+          "path": "bin/jarvis"
         },
         "linux-aarch64": {
-          "regex": "^codex-package-aarch64-unknown-linux-musl\\.tar\\.zst$",
-          "path": "bin/codex"
+          "regex": "^jarvis-package-aarch64-unknown-linux-musl\\.tar\\.zst$",
+          "path": "bin/jarvis"
         },
         "windows-x86_64": {
-          "regex": "^codex-package-x86_64-pc-windows-msvc\\.tar\\.zst$",
-          "path": "bin/codex.exe"
+          "regex": "^jarvis-package-x86_64-pc-windows-msvc\\.tar\\.zst$",
+          "path": "bin/jarvis.exe"
         },
         "windows-aarch64": {
-          "regex": "^codex-package-aarch64-pc-windows-msvc\\.tar\\.zst$",
-          "path": "bin/codex.exe"
+          "regex": "^jarvis-package-aarch64-pc-windows-msvc\\.tar\\.zst$",
+          "path": "bin/jarvis.exe"
         }
       }
     },
-    "codex-app-server": {
+    "jarvis-app-server": {
       "platforms": {
         "macos-aarch64": {
-          "regex": "^codex-app-server-package-aarch64-apple-darwin\\.tar\\.zst$",
-          "path": "bin/codex-app-server"
+          "regex": "^jarvis-app-server-package-aarch64-apple-darwin\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server"
         },
         "macos-x86_64": {
-          "regex": "^codex-app-server-package-x86_64-apple-darwin\\.tar\\.zst$",
-          "path": "bin/codex-app-server"
+          "regex": "^jarvis-app-server-package-x86_64-apple-darwin\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server"
         },
         "linux-x86_64": {
-          "regex": "^codex-app-server-package-x86_64-unknown-linux-musl\\.tar\\.zst$",
-          "path": "bin/codex-app-server"
+          "regex": "^jarvis-app-server-package-x86_64-unknown-linux-musl\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server"
         },
         "linux-aarch64": {
-          "regex": "^codex-app-server-package-aarch64-unknown-linux-musl\\.tar\\.zst$",
-          "path": "bin/codex-app-server"
+          "regex": "^jarvis-app-server-package-aarch64-unknown-linux-musl\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server"
         },
         "windows-x86_64": {
-          "regex": "^codex-app-server-package-x86_64-pc-windows-msvc\\.tar\\.zst$",
-          "path": "bin/codex-app-server.exe"
+          "regex": "^jarvis-app-server-package-x86_64-pc-windows-msvc\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server.exe"
         },
         "windows-aarch64": {
-          "regex": "^codex-app-server-package-aarch64-pc-windows-msvc\\.tar\\.zst$",
-          "path": "bin/codex-app-server.exe"
+          "regex": "^jarvis-app-server-package-aarch64-pc-windows-msvc\\.tar\\.zst$",
+          "path": "bin/jarvis-app-server.exe"
         }
       }
     },
-    "codex-responses-api-proxy": {
+    "jarvis-responses-api-proxy": {
       "platforms": {
         "macos-aarch64": {
-          "regex": "^codex-responses-api-proxy-aarch64-apple-darwin\\.zst$",
-          "path": "codex-responses-api-proxy"
+          "regex": "^jarvis-responses-api-proxy-aarch64-apple-darwin\\.zst$",
+          "path": "jarvis-responses-api-proxy"
         },
         "macos-x86_64": {
-          "regex": "^codex-responses-api-proxy-x86_64-apple-darwin\\.zst$",
-          "path": "codex-responses-api-proxy"
+          "regex": "^jarvis-responses-api-proxy-x86_64-apple-darwin\\.zst$",
+          "path": "jarvis-responses-api-proxy"
         },
         "linux-x86_64": {
-          "regex": "^codex-responses-api-proxy-x86_64-unknown-linux-musl\\.zst$",
-          "path": "codex-responses-api-proxy"
+          "regex": "^jarvis-responses-api-proxy-x86_64-unknown-linux-musl\\.zst$",
+          "path": "jarvis-responses-api-proxy"
         },
         "linux-aarch64": {
-          "regex": "^codex-responses-api-proxy-aarch64-unknown-linux-musl\\.zst$",
-          "path": "codex-responses-api-proxy"
+          "regex": "^jarvis-responses-api-proxy-aarch64-unknown-linux-musl\\.zst$",
+          "path": "jarvis-responses-api-proxy"
         },
         "windows-x86_64": {
-          "regex": "^codex-responses-api-proxy-x86_64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-responses-api-proxy.exe"
+          "regex": "^jarvis-responses-api-proxy-x86_64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-responses-api-proxy.exe"
         },
         "windows-aarch64": {
-          "regex": "^codex-responses-api-proxy-aarch64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-responses-api-proxy.exe"
+          "regex": "^jarvis-responses-api-proxy-aarch64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-responses-api-proxy.exe"
         }
       }
     },
@@ -96,27 +96,27 @@
         }
       }
     },
-    "codex-command-runner": {
+    "jarvis-command-runner": {
       "platforms": {
         "windows-x86_64": {
-          "regex": "^codex-command-runner-x86_64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-command-runner.exe"
+          "regex": "^jarvis-command-runner-x86_64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-command-runner.exe"
         },
         "windows-aarch64": {
-          "regex": "^codex-command-runner-aarch64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-command-runner.exe"
+          "regex": "^jarvis-command-runner-aarch64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-command-runner.exe"
         }
       }
     },
-    "codex-windows-sandbox-setup": {
+    "jarvis-windows-sandbox-setup": {
       "platforms": {
         "windows-x86_64": {
-          "regex": "^codex-windows-sandbox-setup-x86_64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-windows-sandbox-setup.exe"
+          "regex": "^jarvis-windows-sandbox-setup-x86_64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-windows-sandbox-setup.exe"
         },
         "windows-aarch64": {
-          "regex": "^codex-windows-sandbox-setup-aarch64-pc-windows-msvc\\.exe\\.zst$",
-          "path": "codex-windows-sandbox-setup.exe"
+          "regex": "^jarvis-windows-sandbox-setup-aarch64-pc-windows-msvc\\.exe\\.zst$",
+          "path": "jarvis-windows-sandbox-setup.exe"
         }
       }
     }

@@ -1,0 +1,125 @@
+[package]
+name = "jarvis-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+default-run = "jarvis"
+
+[[bin]]
+name = "jarvis"
+path = "src/main.rs"
+
+[[bin]]
+name = "logs_client"
+path = "src/bin/logs_client.rs"
+
+[lib]
+name = "jarvis_cli"
+path = "src/lib.rs"
+doctest = false
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true, features = ["derive", "env"] }
+clap_complete = { workspace = true }
+jarvis-app-server = { workspace = true }
+jarvis-app-server-daemon = { workspace = true }
+jarvis-app-server-protocol = { workspace = true }
+jarvis-app-server-test-client = { workspace = true }
+jarvis-arg0 = { workspace = true }
+jarvis-api = { workspace = true }
+jarvis-chatgpt = { workspace = true }
+jarvis-cloud-config = { workspace = true }
+jarvis-cloud-tasks = { path = "../cloud-tasks" }
+jarvis-utils-cli = { workspace = true }
+jarvis-config = { workspace = true }
+jarvis-core = { workspace = true }
+jarvis-core-plugins = { workspace = true }
+jarvis-home = { workspace = true }
+jarvis-http-client = { workspace = true }
+jarvis-exec = { workspace = true }
+jarvis-exec-server = { workspace = true }
+jarvis-execpolicy = { workspace = true }
+jarvis-extension-api = { workspace = true }
+jarvis-features = { workspace = true }
+jarvis-git-attribution = { workspace = true }
+jarvis-git-utils = { workspace = true }
+jarvis-install-context = { workspace = true }
+jarvis-login = { workspace = true }
+jarvis-memories-write = { workspace = true }
+jarvis-mcp = { workspace = true }
+jarvis-mcp-server = { workspace = true }
+jarvis-model-provider = { workspace = true }
+jarvis-models-manager = { workspace = true }
+jarvis-plugin = { workspace = true }
+jarvis-protocol = { workspace = true }
+jarvis-responses-api-proxy = { workspace = true }
+jarvis-rmcp-client = { workspace = true }
+jarvis-rollout = { workspace = true }
+jarvis-rollout-trace = { workspace = true }
+jarvis-sandboxing = { workspace = true }
+jarvis-skills-extension = { workspace = true }
+jarvis-state = { workspace = true }
+jarvis-stdio-to-uds = { workspace = true }
+jarvis-terminal-detection = { workspace = true }
+jarvis-tui = { workspace = true }
+jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path = { workspace = true }
+crossterm = { workspace = true }
+http = { workspace = true }
+libc = { workspace = true }
+os_info = { workspace = true }
+owo-colors = { workspace = true }
+regex-lite = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+supports-color = { workspace = true }
+sys-locale = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true, features = [
+    "io-std",
+    "macros",
+    "net",
+    "process",
+    "rt-multi-thread",
+    "signal",
+    "time",
+] }
+toml = { workspace = true }
+tracing = { workspace = true }
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+unicode-segmentation = { workspace = true }
+url = { workspace = true }
+which = { workspace = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+jarvis_windows_sandbox = { package = "jarvis-windows-sandbox", path = "../windows-sandbox-rs" }
+windows-sys = { version = "0.52", features = [
+    "Win32_Foundation",
+    "Win32_System_Console",
+] }
+
+[dev-dependencies]
+app_test_support = { workspace = true }
+assert_cmd = { workspace = true }
+assert_matches = { workspace = true }
+jarvis-utils-cargo-bin = { workspace = true }
+futures = { workspace = true }
+insta = { workspace = true }
+predicates = { workspace = true }
+pretty_assertions = { workspace = true }
+sqlx = { workspace = true }
+tokio-tungstenite = { workspace = true }
+wiremock = { workspace = true }
+zstd = { workspace = true }
+
+[package.metadata.cargo-shear]
+# These Rust sources are intentionally Bazel-only macrobenchmarks rather than
+# Cargo targets.
+ignored-paths = ["e2e_benches/*.rs"]
