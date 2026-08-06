@@ -2053,7 +2053,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     transports = ("stdio", "http") if args.transport == "all" else (args.transport,)
     if not jarvis_binary.is_file() or not os.access(jarvis_binary, os.X_OK):
-        print(f"error: Jarvis binary is not executable: {jarvis_binary}", file=sys.stderr)
+        print(
+            f"error: Jarvis binary is not executable: {jarvis_binary}", file=sys.stderr
+        )
         return 2
     if "stdio" in transports and not server_script.is_file():
         print(f"error: fixture server does not exist: {server_script}", file=sys.stderr)

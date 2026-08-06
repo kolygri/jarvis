@@ -1170,7 +1170,9 @@ def test_regression_cli_rejects_extraction_without_a_source_report(
     jarvis.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     jarvis.chmod(0o755)
 
-    assert main([str(jarvis), "--extract-baseline", str(tmp_path / "compact.json")]) == 2
+    assert (
+        main([str(jarvis), "--extract-baseline", str(tmp_path / "compact.json")]) == 2
+    )
     assert "requires --baseline-report" in capsys.readouterr().err
 
 

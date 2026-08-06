@@ -1195,7 +1195,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     jarvis_binary = args.jarvis_binary.expanduser().resolve()
     server_script = args.server_script.expanduser().resolve()
     if not jarvis_binary.is_file() or not os.access(jarvis_binary, os.X_OK):
-        print(f"error: Jarvis binary is not executable: {jarvis_binary}", file=sys.stderr)
+        print(
+            f"error: Jarvis binary is not executable: {jarvis_binary}", file=sys.stderr
+        )
         return 2
     if not server_script.is_file():
         print(f"error: review fixture does not exist: {server_script}", file=sys.stderr)

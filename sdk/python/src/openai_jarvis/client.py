@@ -16,7 +16,7 @@ from pydantic import BaseModel
 from ._goal import _GoalOperationState
 from ._message_router import MessageRouter
 from ._version import __version__ as SDK_VERSION
-from .errors import JarvisError, InvalidRequestError, TransportClosedError
+from .errors import InvalidRequestError, JarvisError, TransportClosedError
 from .generated.notification_registry import NOTIFICATION_MODELS
 from .generated.v2_all import (
     AccountLoginCompletedNotification,
@@ -64,7 +64,7 @@ from .retry import retry_on_overload
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 ApprovalHandler = Callable[[str, JsonObject | None], JsonObject]
-RUNTIME_PKG_NAME = "openai-jarvis-cli-bin"
+RUNTIME_PKG_NAME = "openai-codex-cli-bin"
 _GOAL_START_TIMEOUT_S = 30.0
 
 
@@ -110,7 +110,7 @@ def _params_dict(
 
 def _installed_jarvis_path() -> Path:
     try:
-        from jarvis_cli_bin import bundled_jarvis_path
+        from codex_cli_bin import bundled_codex_path
     except ImportError as exc:
         raise FileNotFoundError(
             "Unable to locate the pinned Jarvis runtime. Install the published SDK build "
@@ -118,12 +118,12 @@ def _installed_jarvis_path() -> Path:
             "explicitly."
         ) from exc
 
-    return bundled_jarvis_path()
+    return bundled_codex_path()
 
 
 def _installed_jarvis_path_dirs() -> tuple[Path, ...]:
     try:
-        from jarvis_cli_bin import bundled_path_dir
+        from codex_cli_bin import bundled_path_dir
     except (ImportError, AttributeError):
         return ()
 

@@ -4,7 +4,6 @@ import argparse
 import importlib
 import importlib.metadata
 import json
-import platform
 import re
 import shutil
 import subprocess
@@ -24,9 +23,16 @@ if _SDK_PYTHON_ROOT not in sys.path:
 from release_version import normalize_jarvis_version  # noqa: E402
 
 SDK_DISTRIBUTION_NAME = "openai-jarvis"
-RUNTIME_DISTRIBUTION_NAME = "openai-jarvis-cli-bin"
-RUNTIME_PACKAGE_ROOT = Path("src") / "jarvis_cli_bin"
-JARVIS_PACKAGE_METADATA = "jarvis-package.json"
+RUNTIME_DISTRIBUTION_NAME = "openai-codex-cli-bin"
+RUNTIME_PACKAGE_ROOT = Path("src") / "codex_cli_bin"
+
+# stage_python_runtime_package() is fed archives from two different real
+# pipelines: rust-release.yml packages this fork's own freshly-built binary
+# into a "jarvis"-branded layout (see scripts/jarvis_package/layout.py),
+# while _runtime_setup.py downloads the pinned upstream openai/codex
+# release, which is "codex"-branded. Support both by trying each metadata
+# filename in turn rather than hardcoding one brand.
+_RUNTIME_PACKAGE_METADATA_CANDIDATES = ("jarvis-package.json", "codex-package.json")
 
 
 def repo_root() -> Path:
@@ -48,19 +54,7 @@ def sdk_pyproject_path() -> Path:
 
 def schema_bundle_path(schema_dir: Path) -> Path:
     """Return the aggregate v2 schema bundle emitted by the runtime binary."""
-    return schema_dir / "jarvis_app_server_protocol.v2.schemas.json"
-
-
-def _is_windows() -> bool:
-    return platform.system().lower().startswith("win")
-
-
-def runtime_binary_name() -> str:
-    return "jarvis.exe" if _is_windows() else "jarvis"
-
-
-def runtime_code_mode_host_name() -> str:
-    return "jarvis-code-mode-host.exe" if _is_windows() else "jarvis-code-mode-host"
+    return schema_dir / "codex_app_server_protocol.v2.schemas.json"
 
 
 def staged_runtime_package_root(root: Path) -> Path:
@@ -105,8 +99,8 @@ def pinned_runtime_version() -> str:
     return normalize_jarvis_version(pins[0])
 
 
-def pinned_runtime_jarvis_path() -> Path:
-    """Return the bundled Jarvis binary from the installed pinned runtime wheel."""
+def pinned_runtime_codex_path() -> Path:
+    """Return the bundled Codex binary from the installed pinned runtime wheel."""
     expected_version = pinned_runtime_version()
     try:
         installed_version = importlib.metadata.version(RUNTIME_DISTRIBUTION_NAME)
@@ -124,16 +118,16 @@ def pinned_runtime_jarvis_path() -> Path:
         )
 
     try:
-        from jarvis_cli_bin import bundled_jarvis_path
+        from codex_cli_bin import bundled_codex_path
     except ImportError as exc:
         raise RuntimeError(
-            f"Installed {RUNTIME_DISTRIBUTION_NAME} package does not expose bundled_jarvis_path."
+            f"Installed {RUNTIME_DISTRIBUTION_NAME} package does not expose bundled_codex_path."
         ) from exc
 
-    jarvis_path = bundled_jarvis_path()
-    if not jarvis_path.exists():
-        raise RuntimeError(f"Pinned Jarvis runtime binary not found at {jarvis_path}.")
-    return jarvis_path
+    codex_path = bundled_codex_path()
+    if not codex_path.exists():
+        raise RuntimeError(f"Pinned Codex runtime binary not found at {codex_path}.")
+    return codex_path
 
 
 def _copy_package_tree(src: Path, dst: Path) -> None:
@@ -242,13 +236,13 @@ def stage_python_runtime_package(
         pyproject_text = _rewrite_runtime_platform_tag(pyproject_text, platform_tag)
     pyproject_path.write_text(pyproject_text)
 
-    _extract_jarvis_package_archive(package_archive, staged_runtime_package_root(staging_dir))
+    _extract_runtime_package_archive(package_archive, staged_runtime_package_root(staging_dir))
     return staging_dir
 
 
-def _extract_jarvis_package_archive(package_archive: Path, runtime_package_root: Path) -> None:
+def _extract_runtime_package_archive(package_archive: Path, runtime_package_root: Path) -> None:
     if not package_archive.name.endswith(".tar.gz"):
-        raise RuntimeError(f"Expected a .tar.gz Jarvis package archive: {package_archive}")
+        raise RuntimeError(f"Expected a .tar.gz runtime package archive: {package_archive}")
 
     runtime_package_root.mkdir(parents=True, exist_ok=True)
     with tarfile.open(package_archive, "r:gz") as archive:
@@ -257,25 +251,73 @@ def _extract_jarvis_package_archive(package_archive: Path, runtime_package_root:
         except TypeError:
             archive.extractall(runtime_package_root)
 
-    _validate_jarvis_package_layout(runtime_package_root, package_archive)
+    _validate_runtime_package_layout(runtime_package_root, package_archive)
 
 
-def _validate_jarvis_package_layout(package_dir: Path, package_archive: Path) -> None:
+def _runtime_package_metadata(package_dir: Path) -> tuple[str, dict[str, Any]] | None:
+    """Locate and parse whichever supported package metadata file is present.
+
+    Returns (metadata_filename, parsed_metadata), or None if the archive
+    matches neither of the known brand layouts.
+    """
+    for filename in _RUNTIME_PACKAGE_METADATA_CANDIDATES:
+        metadata_path = package_dir / filename
+        if metadata_path.is_file():
+            return filename, json.loads(metadata_path.read_text(encoding="utf-8"))
+    return None
+
+
+def _code_mode_host_relative_path(entrypoint: str) -> Path:
+    """Derive the code-mode-host binary path bundled next to the entrypoint.
+
+    Both known package layouts (see build_package_dir() in
+    scripts/jarvis_package/layout.py) place it at
+    "<bin_dir>/<brand>-code-mode-host<exe_suffix>", where <brand> is the
+    leading path segment of the entrypoint's own filename (e.g. "jarvis" for
+    entrypoints "jarvis" or "jarvis-app-server"; "codex" for upstream's
+    equivalent "codex" entrypoint).
+    """
+    entry_path = Path(entrypoint)
+    brand = entry_path.stem.split("-")[0]
+    return entry_path.parent / f"{brand}-code-mode-host{entry_path.suffix}"
+
+
+def _validate_runtime_package_layout(package_dir: Path, package_archive: Path) -> None:
+    found_metadata = _runtime_package_metadata(package_dir)
+    if found_metadata is None:
+        candidates = ", ".join(_RUNTIME_PACKAGE_METADATA_CANDIDATES)
+        raise RuntimeError(
+            f"Missing runtime package metadata in {package_archive}: "
+            f"expected one of ({candidates})"
+        )
+    _metadata_filename, metadata = found_metadata
+
     missing_entries = []
-    if not (package_dir / JARVIS_PACKAGE_METADATA).is_file():
-        missing_entries.append(JARVIS_PACKAGE_METADATA)
-    for entry in ("bin", "jarvis-resources", "jarvis-path"):
-        if not (package_dir / entry).is_dir():
+    entrypoint = metadata.get("entrypoint")
+    resources_dir = metadata.get("resourcesDir")
+    path_dir = metadata.get("pathDir")
+    for field_name, value in (
+        ("entrypoint", entrypoint),
+        ("resourcesDir", resources_dir),
+        ("pathDir", path_dir),
+    ):
+        if not value:
+            missing_entries.append(f"{field_name} (package metadata field)")
+
+    for entry in (resources_dir, path_dir):
+        if entry and not (package_dir / entry).is_dir():
             missing_entries.append(entry)
-    package_binary = package_dir / "bin" / runtime_binary_name()
-    if not package_binary.is_file():
-        missing_entries.append(str(Path("bin") / runtime_binary_name()))
-    code_mode_host = package_dir / "bin" / runtime_code_mode_host_name()
-    if not code_mode_host.is_file():
-        missing_entries.append(str(Path("bin") / runtime_code_mode_host_name()))
+
+    if entrypoint:
+        if not (package_dir / entrypoint).is_file():
+            missing_entries.append(entrypoint)
+        code_mode_host = _code_mode_host_relative_path(entrypoint)
+        if not (package_dir / code_mode_host).is_file():
+            missing_entries.append(str(code_mode_host))
+
     if missing_entries:
         missing = ", ".join(missing_entries)
-        raise RuntimeError(f"Missing Jarvis package layout entries in {package_archive}: {missing}")
+        raise RuntimeError(f"Missing runtime package layout entries in {package_archive}: {missing}")
 
 
 def _flatten_string_enum_one_of(definition: dict[str, Any]) -> bool:
@@ -529,13 +571,13 @@ def _make_chatgpt_account_email_nullable(schema: dict[str, Any]) -> None:
 
 def generate_schema_from_pinned_runtime(schema_dir: Path) -> Path:
     """Generate app-server schemas by invoking the installed pinned runtime binary."""
-    jarvis_path = pinned_runtime_jarvis_path()
+    codex_path = pinned_runtime_codex_path()
     if schema_dir.exists():
         shutil.rmtree(schema_dir)
     schema_dir.mkdir(parents=True)
     run(
         [
-            str(jarvis_path),
+            str(codex_path),
             "app-server",
             "generate-json-schema",
             "--out",
@@ -730,7 +772,9 @@ def _notification_specs(schema_dir: Path) -> list[tuple[str, str]]:
     """Map each server notification method to its generated payload model class."""
     server_notifications = json.loads((schema_dir / "ServerNotification.json").read_text())
     one_of = server_notifications.get("oneOf", [])
-    generated_source = (sdk_root() / "src" / "openai_jarvis" / "generated" / "v2_all.py").read_text()
+    generated_source = (
+        sdk_root() / "src" / "openai_jarvis" / "generated" / "v2_all.py"
+    ).read_text()
 
     specs: list[tuple[str, str]] = []
 

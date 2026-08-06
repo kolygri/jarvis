@@ -94,7 +94,7 @@ This avoids duplicate ways to do the same operation and keeps behavior explicit.
 
 Common causes:
 
-- installation is incomplete and the pinned `openai-jarvis-cli-bin` dependency is missing
+- installation is incomplete and the pinned `openai-codex-cli-bin` dependency is missing
 - local `jarvis_bin` override points to a missing file
 - a custom local Jarvis executable does not support the SDK operation being used
 

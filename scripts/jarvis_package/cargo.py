@@ -47,7 +47,8 @@ def build_source_binaries(
         build_entrypoint=entrypoint_bin is None,
         build_code_mode_host=code_mode_host_bin is None,
         build_bwrap=spec.is_linux and bwrap_bin is None,
-        build_jarvis_command_runner=spec.is_windows and jarvis_command_runner_bin is None,
+        build_jarvis_command_runner=spec.is_windows
+        and jarvis_command_runner_bin is None,
         build_jarvis_windows_sandbox_setup=spec.is_windows
         and jarvis_windows_sandbox_setup_bin is None,
     )
@@ -98,7 +99,9 @@ def build_source_binaries(
         ),
         jarvis_windows_sandbox_setup_bin=resolve_output_path(
             jarvis_windows_sandbox_setup_bin,
-            output_dir / "jarvis-windows-sandbox-setup.exe" if spec.is_windows else None,
+            output_dir / "jarvis-windows-sandbox-setup.exe"
+            if spec.is_windows
+            else None,
         ),
     )
     validate_source_outputs(outputs)

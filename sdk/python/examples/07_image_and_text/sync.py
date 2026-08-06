@@ -9,7 +9,7 @@ from _bootstrap import ensure_local_sdk_src, generated_sample_image_data_url, ru
 
 ensure_local_sdk_src()
 
-from openai_jarvis import Jarvis, ImageInput, TextInput
+from openai_jarvis import ImageInput, Jarvis, TextInput
 
 IMAGE_DATA_URL = generated_sample_image_data_url()
 

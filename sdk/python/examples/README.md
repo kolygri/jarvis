@@ -22,7 +22,7 @@ Install the published SDK:
 python -m pip install openai-jarvis
 ```
 
-The SDK installs its pinned `openai-jarvis-cli-bin` runtime dependency.
+The SDK installs its pinned `openai-codex-cli-bin` runtime dependency.
 The pinned runtime version comes from the SDK package dependency.
 
 ## Run From A Checkout

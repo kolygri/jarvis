@@ -16,7 +16,7 @@ Requirements:
 - Python `>=3.10`
 - An existing Jarvis account session, or one of the login flows below
 
-The SDK installs its matching `openai-jarvis-cli-bin` runtime dependency
+The SDK installs its matching `openai-codex-cli-bin` runtime dependency
 automatically. SDK release versions track the corresponding Jarvis CLI release.
 
 ## 2. Authenticate When Needed

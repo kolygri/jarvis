@@ -297,7 +297,9 @@ def _drive_headless_authorization(
     # Error callbacks may intentionally return a 4xx after notifying the OAuth
     # waiter. The completion notification is the authoritative outcome.
     if not 200 <= callback_status < 500:
-        raise AdapterFailure("Jarvis OAuth callback endpoint returned an invalid status")
+        raise AdapterFailure(
+            "Jarvis OAuth callback endpoint returned an invalid status"
+        )
 
 
 def _oauth_client_id(
@@ -825,7 +827,9 @@ def run_adapter(server_url: str) -> dict[str, object]:
             )
         )
         if not registration_ok:
-            raise AdapterFailure("Jarvis registration did not preserve the scenario URL")
+            raise AdapterFailure(
+                "Jarvis registration did not preserve the scenario URL"
+            )
 
         with AppServerClient(
             jarvis_binary,

@@ -227,11 +227,14 @@ class AppServerHarness:
 
     def app_server_config(self) -> JarvisConfig:
         """Build SDK config for an isolated pinned-runtime app-server process."""
+        # The pinned runtime binary (from the `openai-codex-cli-bin` dependency)
+        # predates this fork's rename, so it only recognizes the original
+        # `CODEX_*` environment variable names, not `JARVIS_*`.
         return JarvisConfig(
             cwd=str(self.workspace),
             env={
-                "JARVIS_HOME": str(self.jarvis_home),
-                "JARVIS_APP_SERVER_DISABLE_MANAGED_CONFIG": "1",
+                "CODEX_HOME": str(self.jarvis_home),
+                "CODEX_APP_SERVER_DISABLE_MANAGED_CONFIG": "1",
                 "RUST_LOG": "warn",
             },
         )

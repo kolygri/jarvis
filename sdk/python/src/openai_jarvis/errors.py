@@ -66,7 +66,16 @@ def _is_server_overloaded(data: Any) -> bool:
         return data.lower() == "server_overloaded"
 
     if isinstance(data, dict):
-        direct = data.get("jarvis_error_info") or data.get("jarvisErrorInfo") or data.get("errorInfo")
+        # Accept both the current source's field name and the name emitted by
+        # the pinned runtime binary (built before the fork's rename), so this
+        # works against either a locally built binary or the pinned release.
+        direct = (
+            data.get("jarvis_error_info")
+            or data.get("jarvisErrorInfo")
+            or data.get("codex_error_info")
+            or data.get("codexErrorInfo")
+            or data.get("errorInfo")
+        )
         if isinstance(direct, str) and direct.lower() == "server_overloaded":
             return True
         if isinstance(direct, dict):

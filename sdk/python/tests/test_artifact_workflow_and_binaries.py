@@ -64,20 +64,69 @@ def _load_release_version_module():
     return module
 
 
-def _write_fake_jarvis_package(package_dir: Path, script) -> Path:
+def _write_fake_codex_package(package_dir: Path) -> Path:
+    """Simulate the "codex"-branded layout downloaded from the pinned
+    upstream openai/codex release (see sdk/python/_runtime_setup.py)."""
+    (package_dir / "bin").mkdir(parents=True)
+    (package_dir / "codex-resources").mkdir()
+    (package_dir / "codex-path").mkdir()
+    (package_dir / "codex-package.json").write_text(
+        json.dumps(
+            {
+                "layoutVersion": 1,
+                "version": "0.0.0-test",
+                "target": "x86_64-unknown-linux-musl",
+                "variant": "codex",
+                "entrypoint": "bin/codex",
+                "resourcesDir": "codex-resources",
+                "pathDir": "codex-path",
+            }
+        )
+        + "\n"
+    )
+    (package_dir / "bin" / "codex").write_text("fake codex\n")
+    (package_dir / "bin" / "codex-code-mode-host").write_text("fake code mode host\n")
+    (package_dir / "codex-resources" / "bwrap").write_text("fake bwrap\n")
+    (package_dir / "codex-path" / "rg").write_text("fake rg\n")
+    return package_dir
+
+
+def _write_fake_codex_package_archive(tmp_path: Path) -> Path:
+    package_dir = _write_fake_codex_package(tmp_path / "codex-package")
+    archive_path = tmp_path / "codex-package.tar.gz"
+    _write_package_archive(package_dir, archive_path)
+    return archive_path
+
+
+def _write_fake_jarvis_package(package_dir: Path) -> Path:
+    """Simulate the "jarvis"-branded layout this fork's own rust-release.yml
+    produces for a freshly-built binary (see scripts/jarvis_package/layout.py)."""
     (package_dir / "bin").mkdir(parents=True)
     (package_dir / "jarvis-resources").mkdir()
     (package_dir / "jarvis-path").mkdir()
-    (package_dir / "jarvis-package.json").write_text('{"variant":"jarvis"}\n')
-    (package_dir / "bin" / script.runtime_binary_name()).write_text("fake jarvis\n")
-    (package_dir / "bin" / script.runtime_code_mode_host_name()).write_text("fake code mode host\n")
+    (package_dir / "jarvis-package.json").write_text(
+        json.dumps(
+            {
+                "layoutVersion": 1,
+                "version": "0.0.0-test",
+                "target": "x86_64-unknown-linux-musl",
+                "variant": "jarvis",
+                "entrypoint": "bin/jarvis",
+                "resourcesDir": "jarvis-resources",
+                "pathDir": "jarvis-path",
+            }
+        )
+        + "\n"
+    )
+    (package_dir / "bin" / "jarvis").write_text("fake jarvis\n")
+    (package_dir / "bin" / "jarvis-code-mode-host").write_text("fake code mode host\n")
     (package_dir / "jarvis-resources" / "bwrap").write_text("fake bwrap\n")
     (package_dir / "jarvis-path" / "rg").write_text("fake rg\n")
     return package_dir
 
 
-def _write_fake_jarvis_package_archive(tmp_path: Path, script) -> Path:
-    package_dir = _write_fake_jarvis_package(tmp_path / "jarvis-package", script)
+def _write_fake_jarvis_package_archive(tmp_path: Path) -> Path:
+    package_dir = _write_fake_jarvis_package(tmp_path / "jarvis-package")
     archive_path = tmp_path / "jarvis-package.tar.gz"
     _write_package_archive(package_dir, archive_path)
     return archive_path
@@ -473,7 +522,7 @@ def test_generated_chatgpt_account_email_is_required_nullable() -> None:
 
 
 def test_runtime_package_template_has_no_checked_in_binaries() -> None:
-    runtime_root = ROOT.parent / "python-runtime" / "src" / "jarvis_cli_bin"
+    runtime_root = ROOT.parent / "python-runtime" / "src" / "codex_cli_bin"
     assert sorted(
         path.name
         for path in runtime_root.rglob("*")
@@ -495,11 +544,11 @@ def test_runtime_distribution_name_is_consistent() -> None:
     assert script.SDK_DISTRIBUTION_NAME == "openai-jarvis"
     assert runtime_setup.SDK_PACKAGE_NAME == "openai-jarvis"
     assert _version.DISTRIBUTION_NAME == "openai-jarvis"
-    assert script.RUNTIME_DISTRIBUTION_NAME == "openai-jarvis-cli-bin"
-    assert runtime_setup.PACKAGE_NAME == "openai-jarvis-cli-bin"
-    assert client_module.RUNTIME_PKG_NAME == "openai-jarvis-cli-bin"
+    assert script.RUNTIME_DISTRIBUTION_NAME == "openai-codex-cli-bin"
+    assert runtime_setup.PACKAGE_NAME == "openai-codex-cli-bin"
+    assert client_module.RUNTIME_PKG_NAME == "openai-codex-cli-bin"
     assert (
-        "importlib.metadata.version('jarvis-cli-bin')"
+        "importlib.metadata.version('codex-cli-bin')"
         not in (ROOT / "_runtime_setup.py").read_text()
     )
 
@@ -518,7 +567,7 @@ def test_source_sdk_template_pins_published_runtime() -> None:
         "runtime_pin": "0.144.4",
         "dependencies": [
             "pydantic>=2.12",
-            "openai-jarvis-cli-bin==0.144.4",
+            "openai-codex-cli-bin==0.144.4",
         ],
     }
 
@@ -590,7 +639,7 @@ def test_runtime_setup_reads_independent_runtime_pin_and_release_tags() -> None:
         "release_tag": runtime_setup._release_tag("0.116.0a1"),
         "alpha_hotfix_release_tag": runtime_setup._release_tag("0.116.0a1.post2"),
     } == {
-        "package_name": "openai-jarvis-cli-bin",
+        "package_name": "openai-codex-cli-bin",
         "sdk_template_version": "0.0.0-dev",
         "runtime_pin": "0.144.4",
         "normalized_release_version": "0.116.0a1",
@@ -603,12 +652,12 @@ def test_runtime_setup_reads_independent_runtime_pin_and_release_tags() -> None:
 @pytest.mark.parametrize(
     ("system", "machine", "asset_name"),
     [
-        ("Darwin", "arm64", "jarvis-package-aarch64-apple-darwin.tar.gz"),
-        ("Linux", "x86_64", "jarvis-package-x86_64-unknown-linux-musl.tar.gz"),
-        ("Windows", "AMD64", "jarvis-package-x86_64-pc-windows-msvc.tar.gz"),
+        ("Darwin", "arm64", "codex-package-aarch64-apple-darwin.tar.gz"),
+        ("Linux", "x86_64", "codex-package-x86_64-unknown-linux-musl.tar.gz"),
+        ("Windows", "AMD64", "codex-package-x86_64-pc-windows-msvc.tar.gz"),
     ],
 )
-def test_runtime_setup_downloads_jarvis_package_archives(
+def test_runtime_setup_downloads_codex_package_archives(
     monkeypatch: pytest.MonkeyPatch,
     system: str,
     machine: str,
@@ -666,14 +715,14 @@ def test_runtime_package_is_wheel_only_and_builds_platform_specific_wheels() -> 
         elif isinstance(node.value, ast.JoinedStr):
             build_data_assignments[node.targets[0].slice.value] = "joined-string"
 
-    assert pyproject["project"]["name"] == "openai-jarvis-cli-bin"
+    assert pyproject["project"]["name"] == "openai-codex-cli-bin"
     assert pyproject["tool"]["hatch"]["build"]["targets"]["wheel"] == {
-        "packages": ["src/jarvis_cli_bin"],
+        "packages": ["src/codex_cli_bin"],
         "include": [
-            "src/jarvis_cli_bin/jarvis-package.json",
-            "src/jarvis_cli_bin/bin/**",
-            "src/jarvis_cli_bin/jarvis-resources/**",
-            "src/jarvis_cli_bin/jarvis-path/**",
+            "src/codex_cli_bin/codex-package.json",
+            "src/codex_cli_bin/bin/**",
+            "src/codex_cli_bin/codex-resources/**",
+            "src/codex_cli_bin/codex-path/**",
         ],
         "hooks": {"custom": {}},
     }
@@ -692,7 +741,7 @@ def test_stage_runtime_release_copies_package_layout_and_sets_version(
     tmp_path: Path,
 ) -> None:
     script = _load_update_script_module()
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
 
     staged = script.stage_python_runtime_package(
         tmp_path / "runtime-stage",
@@ -702,19 +751,53 @@ def test_stage_runtime_release_copies_package_layout_and_sets_version(
     package_root = script.staged_runtime_package_root(staged)
 
     assert {
-        "metadata": (package_root / "jarvis-package.json").read_text(),
-        "jarvis": (package_root / "bin" / script.runtime_binary_name()).read_text(),
-        "code_mode_host": (package_root / "bin" / script.runtime_code_mode_host_name()).read_text(),
+        "metadata_variant": json.loads((package_root / "codex-package.json").read_text())["variant"],
+        "codex": (package_root / "bin" / "codex").read_text(),
+        "code_mode_host": (package_root / "bin" / "codex-code-mode-host").read_text(),
+        "bwrap": (package_root / "codex-resources" / "bwrap").read_text(),
+        "rg": (package_root / "codex-path" / "rg").read_text(),
+    } == {
+        "metadata_variant": "codex",
+        "codex": "fake codex\n",
+        "code_mode_host": "fake code mode host\n",
+        "bwrap": "fake bwrap\n",
+        "rg": "fake rg\n",
+    }
+    assert 'name = "openai-codex-cli-bin"' in (staged / "pyproject.toml").read_text()
+    assert 'version = "1.2.3"' in (staged / "pyproject.toml").read_text()
+
+
+def test_stage_runtime_release_accepts_fresh_jarvis_package_layout(
+    tmp_path: Path,
+) -> None:
+    """This fork's own rust-release.yml stages a freshly-built, "jarvis"-
+    branded package archive (see scripts/jarvis_package/layout.py) through
+    the exact same stage-runtime path used for the pinned upstream "codex"-
+    branded download; both layouts must extract and validate correctly."""
+    script = _load_update_script_module()
+    package_archive = _write_fake_jarvis_package_archive(tmp_path)
+
+    staged = script.stage_python_runtime_package(
+        tmp_path / "runtime-stage",
+        "1.2.3",
+        package_archive,
+    )
+    package_root = script.staged_runtime_package_root(staged)
+
+    assert {
+        "metadata_variant": json.loads((package_root / "jarvis-package.json").read_text())["variant"],
+        "jarvis": (package_root / "bin" / "jarvis").read_text(),
+        "code_mode_host": (package_root / "bin" / "jarvis-code-mode-host").read_text(),
         "bwrap": (package_root / "jarvis-resources" / "bwrap").read_text(),
         "rg": (package_root / "jarvis-path" / "rg").read_text(),
     } == {
-        "metadata": '{"variant":"jarvis"}\n',
+        "metadata_variant": "jarvis",
         "jarvis": "fake jarvis\n",
         "code_mode_host": "fake code mode host\n",
         "bwrap": "fake bwrap\n",
         "rg": "fake rg\n",
     }
-    assert 'name = "openai-jarvis-cli-bin"' in (staged / "pyproject.toml").read_text()
+    assert 'name = "openai-codex-cli-bin"' in (staged / "pyproject.toml").read_text()
     assert 'version = "1.2.3"' in (staged / "pyproject.toml").read_text()
 
 
@@ -776,7 +859,7 @@ def test_stage_runtime_release_replaces_existing_staging_dir(tmp_path: Path) -> 
     old_file = staging_dir / "stale.txt"
     old_file.parent.mkdir(parents=True)
     old_file.write_text("stale")
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
 
     staged = script.stage_python_runtime_package(
         staging_dir,
@@ -787,12 +870,12 @@ def test_stage_runtime_release_replaces_existing_staging_dir(tmp_path: Path) -> 
     assert staged == staging_dir
     assert not old_file.exists()
     package_root = script.staged_runtime_package_root(staged)
-    assert (package_root / "bin" / script.runtime_binary_name()).read_text() == "fake jarvis\n"
+    assert (package_root / "bin" / "codex").read_text() == "fake codex\n"
 
 
 def test_stage_runtime_release_can_pin_wheel_platform_tag(tmp_path: Path) -> None:
     script = _load_update_script_module()
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
 
     staged = script.stage_python_runtime_package(
         tmp_path / "runtime-stage",
@@ -805,14 +888,39 @@ def test_stage_runtime_release_can_pin_wheel_platform_tag(tmp_path: Path) -> Non
     assert 'platform-tag = "manylinux_2_17_x86_64"' in pyproject
 
 
-def test_stage_runtime_release_rejects_incomplete_package_layout(tmp_path: Path) -> None:
+def test_stage_runtime_release_rejects_missing_package_metadata(tmp_path: Path) -> None:
     script = _load_update_script_module()
-    package_dir = tmp_path / "jarvis-package"
+    package_dir = tmp_path / "codex-package"
     (package_dir / "bin").mkdir(parents=True)
-    package_archive = tmp_path / "jarvis-package.tar.gz"
+    package_archive = tmp_path / "codex-package.tar.gz"
     _write_package_archive(package_dir, package_archive)
 
-    with pytest.raises(RuntimeError, match="Missing Jarvis package layout entries"):
+    with pytest.raises(RuntimeError, match="Missing runtime package metadata"):
+        script.stage_python_runtime_package(tmp_path / "runtime-stage", "1.2.3", package_archive)
+
+
+def test_stage_runtime_release_rejects_incomplete_package_layout(tmp_path: Path) -> None:
+    script = _load_update_script_module()
+    package_dir = tmp_path / "codex-package"
+    package_dir.mkdir(parents=True)
+    (package_dir / "codex-package.json").write_text(
+        json.dumps(
+            {
+                "layoutVersion": 1,
+                "version": "0.0.0-test",
+                "target": "x86_64-unknown-linux-musl",
+                "variant": "codex",
+                "entrypoint": "bin/codex",
+                "resourcesDir": "codex-resources",
+                "pathDir": "codex-path",
+            }
+        )
+        + "\n"
+    )
+    package_archive = tmp_path / "codex-package.tar.gz"
+    _write_package_archive(package_dir, package_archive)
+
+    with pytest.raises(RuntimeError, match="Missing runtime package layout entries"):
         script.stage_python_runtime_package(tmp_path / "runtime-stage", "1.2.3", package_archive)
 
 
@@ -820,7 +928,7 @@ def test_runtime_package_layout_is_included_by_wheel_config(
     tmp_path: Path,
 ) -> None:
     script = _load_update_script_module()
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
 
     staged = script.stage_python_runtime_package(
         tmp_path / "runtime-stage",
@@ -830,10 +938,10 @@ def test_runtime_package_layout_is_included_by_wheel_config(
 
     pyproject = tomllib.loads((staged / "pyproject.toml").read_text())
     assert pyproject["tool"]["hatch"]["build"]["targets"]["wheel"]["include"] == [
-        "src/jarvis_cli_bin/jarvis-package.json",
-        "src/jarvis_cli_bin/bin/**",
-        "src/jarvis_cli_bin/jarvis-resources/**",
-        "src/jarvis_cli_bin/jarvis-path/**",
+        "src/codex_cli_bin/codex-package.json",
+        "src/codex_cli_bin/bin/**",
+        "src/codex_cli_bin/codex-resources/**",
+        "src/codex_cli_bin/codex-path/**",
     ]
 
 
@@ -854,7 +962,7 @@ def test_stage_sdk_release_preserves_reviewed_runtime_pin(tmp_path: Path) -> Non
         "version": "0.144.4",
         "dependencies": [
             "pydantic>=2.12",
-            "openai-jarvis-cli-bin==0.144.4",
+            "openai-codex-cli-bin==0.144.4",
         ],
     }
     assert (
@@ -883,7 +991,7 @@ def test_stage_sdk_release_replaces_existing_staging_dir(tmp_path: Path) -> None
 
 def test_sdk_release_matches_stable_runtime(tmp_path: Path) -> None:
     script = _load_update_script_module()
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
 
     sdk_stage = script.stage_python_sdk_package(
         tmp_path / "sdk-stage",
@@ -907,7 +1015,7 @@ def test_sdk_release_matches_stable_runtime(tmp_path: Path) -> None:
         "runtime_version": "0.144.4",
         "sdk_dependencies": [
             "pydantic>=2.12",
-            "openai-jarvis-cli-bin==0.144.4",
+            "openai-codex-cli-bin==0.144.4",
         ],
     }
 
@@ -956,7 +1064,7 @@ def test_stage_sdk_runs_type_generation_before_staging(tmp_path: Path) -> None:
 
 def test_stage_runtime_stages_package_without_type_generation(tmp_path: Path) -> None:
     script = _load_update_script_module()
-    package_archive = _write_fake_jarvis_package_archive(tmp_path, script)
+    package_archive = _write_fake_codex_package_archive(tmp_path)
     calls: list[str] = []
     args = script.parse_args(
         [
@@ -997,7 +1105,7 @@ def test_stage_runtime_stages_package_without_type_generation(tmp_path: Path) ->
 
     script.run_command(args, ops)
 
-    assert calls == ["stage_runtime:0.116.0a1:manylinux_2_17_x86_64:jarvis-package.tar.gz"]
+    assert calls == ["stage_runtime:0.116.0a1:manylinux_2_17_x86_64:codex-package.tar.gz"]
 
 
 def test_default_runtime_is_resolved_from_installed_runtime_package(
@@ -1020,7 +1128,7 @@ def test_default_runtime_is_resolved_from_installed_runtime_package(
 def test_runtime_path_dir_is_prepended_without_duplicates(tmp_path: Path) -> None:
     from openai_jarvis import client as client_module
 
-    path_dir = tmp_path / "jarvis-path"
+    path_dir = tmp_path / "codex-path"
     env = {"PATH": os.pathsep.join(["/usr/bin", str(path_dir), "/bin"])}
 
     client_module._prepend_path_dirs(env, (path_dir,))
@@ -1034,7 +1142,7 @@ def test_runtime_path_dir_preserves_windows_path_key(
 ) -> None:
     from openai_jarvis import client as client_module
 
-    path_dir = tmp_path / "jarvis-path"
+    path_dir = tmp_path / "codex-path"
     monkeypatch.setattr(client_module.os, "name", "nt")
     env = {
         "PATH": "/usr/bin",

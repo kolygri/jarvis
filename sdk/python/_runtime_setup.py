@@ -22,9 +22,20 @@ from release_version import (  # noqa: E402
     normalize_jarvis_version as _normalized_package_version,
 )
 
-PACKAGE_NAME = "openai-jarvis-cli-bin"
+# PACKAGE_NAME and REPO_SLUG intentionally still point at the real, already
+# published upstream artifact: the runtime dependency pin in pyproject.toml
+# (openai-codex-cli-bin==<version>) currently resolves to a version that was
+# only ever released upstream, so this is the one real source that can
+# satisfy it today. This fork's own rust-release.yml produces "jarvis"-branded
+# archives instead (see scripts/jarvis_package/layout.py and
+# codex_cli_bin/__init__.py's dual-layout handling). Publishing under
+# PACKAGE_NAME to the real PyPI would collide with OpenAI's existing package,
+# so once the owner is ready to cut a first-party runtime release, they
+# should mint a new PyPI package name they control, then update PACKAGE_NAME,
+# REPO_SLUG, and the sdk/python pyproject.toml dependency pin together.
+PACKAGE_NAME = "openai-codex-cli-bin"
 SDK_PACKAGE_NAME = "openai-jarvis"
-REPO_SLUG = "kolygri/jarvis"
+REPO_SLUG = "openai/codex"
 
 
 class RuntimeSetupError(RuntimeError):
@@ -67,7 +78,7 @@ def ensure_runtime_package_installed(
     ):
         return requested_version
 
-    with tempfile.TemporaryDirectory(prefix="jarvis-python-runtime-") as temp_root_str:
+    with tempfile.TemporaryDirectory(prefix="codex-python-runtime-") as temp_root_str:
         temp_root = Path(temp_root_str)
         archive_path = _download_release_archive(requested_version, temp_root)
         staged_runtime_dir = _stage_runtime_package(
@@ -102,19 +113,19 @@ def platform_asset_name() -> str:
 
     if system == "darwin":
         if machine in {"arm64", "aarch64"}:
-            return "jarvis-package-aarch64-apple-darwin.tar.gz"
+            return "codex-package-aarch64-apple-darwin.tar.gz"
         if machine in {"x86_64", "amd64"}:
-            return "jarvis-package-x86_64-apple-darwin.tar.gz"
+            return "codex-package-x86_64-apple-darwin.tar.gz"
     elif system == "linux":
         if machine in {"aarch64", "arm64"}:
-            return "jarvis-package-aarch64-unknown-linux-musl.tar.gz"
+            return "codex-package-aarch64-unknown-linux-musl.tar.gz"
         if machine in {"x86_64", "amd64"}:
-            return "jarvis-package-x86_64-unknown-linux-musl.tar.gz"
+            return "codex-package-x86_64-unknown-linux-musl.tar.gz"
     elif system == "windows":
         if machine in {"aarch64", "arm64"}:
-            return "jarvis-package-aarch64-pc-windows-msvc.tar.gz"
+            return "codex-package-aarch64-pc-windows-msvc.tar.gz"
         if machine in {"x86_64", "amd64"}:
-            return "jarvis-package-x86_64-pc-windows-msvc.tar.gz"
+            return "codex-package-x86_64-pc-windows-msvc.tar.gz"
 
     raise RuntimeSetupError(
         f"Unsupported runtime artifact platform: system={platform.system()!r}, "
@@ -126,8 +137,8 @@ def _installed_runtime_version(python_executable: str | Path) -> str | None:
     snippet = (
         "import importlib.metadata, json, sys\n"
         "try:\n"
-        "    from jarvis_cli_bin import bundled_jarvis_path\n"
-        "    bundled_jarvis_path()\n"
+        "    from codex_cli_bin import bundled_codex_path\n"
+        "    bundled_codex_path()\n"
         f"    print(json.dumps({{'version': importlib.metadata.version({PACKAGE_NAME!r})}}))\n"
         "except Exception:\n"
         "    sys.exit(1)\n"
@@ -153,7 +164,7 @@ def _release_metadata(version: str) -> dict[str, object]:
     for include_auth in attempts:
         headers = {
             "Accept": "application/vnd.github+json",
-            "User-Agent": "jarvis-python-runtime-setup",
+            "User-Agent": "codex-python-runtime-setup",
         }
         if include_auth and token is not None:
             headers["Authorization"] = f"Bearer {token}"
@@ -185,7 +196,7 @@ def _download_release_archive(version: str, temp_root: Path) -> Path:
     )
     request = urllib.request.Request(
         browser_download_url,
-        headers={"User-Agent": "jarvis-python-runtime-setup"},
+        headers={"User-Agent": "codex-python-runtime-setup"},
     )
     try:
         with urllib.request.urlopen(request) as response, archive_path.open("wb") as fh:
@@ -319,7 +330,7 @@ def _load_update_script_module(sdk_python_dir: Path):
 def _github_api_headers(accept: str) -> dict[str, str]:
     headers = {
         "Accept": accept,
-        "User-Agent": "jarvis-python-runtime-setup",
+        "User-Agent": "codex-python-runtime-setup",
     }
     token = _github_token()
     if token is not None:

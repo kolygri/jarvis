@@ -3,9 +3,18 @@ requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "openai-jarvis-cli-bin"
+# name is intentionally still "openai-codex-cli-bin": sdk/python's runtime
+# dependency pin currently resolves to a real version that only exists on
+# the upstream PyPI project, and publishing under this exact name is the
+# only way to satisfy that pin today. Publishing this package for real would
+# collide with OpenAI's existing PyPI project of the same name, so before
+# the owner runs python-runtime-release.yml for real, they should mint a new
+# PyPI package name they control and update this field, sdk/python/
+# _runtime_setup.py's PACKAGE_NAME/REPO_SLUG, and the sdk/python pyproject.toml
+# dependency pin together.
+name = "openai-codex-cli-bin"
 version = "0.0.0-dev"
-description = "Pinned Jarvis CLI runtime for the Python SDK"
+description = "Pinned Codex CLI runtime for the Python SDK"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -34,12 +43,12 @@ exclude = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/jarvis_cli_bin"]
+packages = ["src/codex_cli_bin"]
 include = [
-  "src/jarvis_cli_bin/jarvis-package.json",
-  "src/jarvis_cli_bin/bin/**",
-  "src/jarvis_cli_bin/jarvis-resources/**",
-  "src/jarvis_cli_bin/jarvis-path/**",
+  "src/codex_cli_bin/codex-package.json",
+  "src/codex_cli_bin/bin/**",
+  "src/codex_cli_bin/codex-resources/**",
+  "src/codex_cli_bin/codex-path/**",
 ]
 
 [tool.hatch.build.targets.wheel.hooks.custom]
