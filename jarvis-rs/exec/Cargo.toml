@@ -32,6 +32,7 @@ jarvis-config = { workspace = true }
 jarvis-core = { workspace = true }
 jarvis-feedback = { workspace = true }
 jarvis-git-utils = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-login = { workspace = true }
 jarvis-model-provider-info = { workspace = true }
 jarvis-otel = { workspace = true }

@@ -12,13 +12,13 @@ use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::AgentMessageEvent;
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::TokenCountEvent;
 use jarvis_protocol::protocol::TokenUsage;
 use jarvis_protocol::protocol::TokenUsageInfo;
 use jarvis_protocol::protocol::TurnCompleteEvent;
 use jarvis_protocol::protocol::TurnStartedEvent;
 use jarvis_protocol::protocol::UserMessageEvent;
+use jarvis_rollout::RolloutItem;
 use jarvis_utils_output_truncation::approx_tokens_from_byte_count_i64;
 use std::collections::BTreeSet;
 use std::io;
@@ -120,7 +120,7 @@ pub(super) fn rollout_items_from_messages(messages: Vec<ConversationMessage>) ->
                 )));
                 response_item_bytes =
                     response_item_bytes.saturating_add(message_byte_count(&message));
-                items.push(RolloutItem::ResponseItem(response_item(message)));
+                items.push(RolloutItem::ResponseItem(response_item(message).into()));
                 current_turn = Some((turn_id, started_at));
             }
             MessageRole::Assistant => {
@@ -137,7 +137,7 @@ pub(super) fn rollout_items_from_messages(messages: Vec<ConversationMessage>) ->
                         memory_citation: None,
                     },
                 )));
-                items.push(RolloutItem::ResponseItem(response_item(message)));
+                items.push(RolloutItem::ResponseItem(response_item(message).into()));
             }
         }
     }
@@ -325,7 +325,8 @@ mod tests {
             .filter(|item| {
                 matches!(
                     item,
-                    RolloutItem::ResponseItem(ResponseItem::Message { .. })
+                    RolloutItem::ResponseItem(response_item)
+                        if matches!(&response_item.item, ResponseItem::Message { .. })
                 )
             })
             .count();

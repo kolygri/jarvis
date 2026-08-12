@@ -7,10 +7,10 @@ use std::io::SeekFrom;
 use std::path::Path;
 
 use jarvis_protocol::protocol::HistoryPosition;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 
+use crate::RolloutItem;
+use crate::RolloutLine;
 use crate::reverse_jsonl_scanner::ReverseJsonlScanner;
 use crate::reverse_jsonl_scanner::ScanOutcome;
 

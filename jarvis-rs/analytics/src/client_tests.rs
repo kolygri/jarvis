@@ -34,10 +34,24 @@ use crate::events::JarvisToolItemEventBase;
 use crate::events::SkillInvocationEventParams;
 use crate::events::SkillInvocationEventRequest;
 #[cfg(debug_assertions)]
+use crate::events::ThreadArchiveAction;
+#[cfg(debug_assertions)]
+use crate::events::ThreadArchiveEvent;
+#[cfg(debug_assertions)]
+use crate::events::ThreadArchiveEventParams;
+#[cfg(debug_assertions)]
 use crate::events::ToolItemTerminalStatus;
 use crate::events::TrackEventRequest;
+#[cfg(debug_assertions)]
+use crate::events::jarvis_artifact_operation_event_request;
 use crate::facts::AnalyticsFact;
+#[cfg(debug_assertions)]
+use crate::facts::ArtifactOperation;
+#[cfg(debug_assertions)]
+use crate::facts::ArtifactOperationLifecycle;
 use crate::facts::InvocationType;
+#[cfg(debug_assertions)]
+use crate::facts::TrackEventsContext;
 use jarvis_app_server_protocol::ApprovalsReviewer as AppServerApprovalsReviewer;
 use jarvis_app_server_protocol::AskForApproval as AppServerAskForApproval;
 use jarvis_app_server_protocol::ClientRequest;
@@ -50,6 +64,7 @@ use jarvis_app_server_protocol::SessionSource as AppServerSessionSource;
 use jarvis_app_server_protocol::Thread;
 use jarvis_app_server_protocol::ThreadArchiveParams;
 use jarvis_app_server_protocol::ThreadArchiveResponse;
+use jarvis_app_server_protocol::ThreadArchivedNotification;
 use jarvis_app_server_protocol::ThreadForkResponse;
 use jarvis_app_server_protocol::ThreadResumeResponse;
 use jarvis_app_server_protocol::ThreadStartResponse;
@@ -129,6 +144,32 @@ fn sample_skill_track_event(thread_id: &str, plugin_id: Option<&str>) -> TrackEv
             model_slug: Some("gpt-5.1-codex".to_string()),
         },
     })
+}
+
+#[cfg(debug_assertions)]
+fn sample_artifact_operation_event(thread_id: &str) -> TrackEventRequest {
+    TrackEventRequest::ArtifactOperation(jarvis_artifact_operation_event_request(
+        TrackEventsContext {
+            model_slug: "gpt-5.1-codex".to_string(),
+            thread_id: thread_id.to_string(),
+            turn_id: "turn-1".to_string(),
+            product_client_id: "jarvis_desktop".to_string(),
+        },
+        ArtifactOperation {
+            item_id: format!("item-{thread_id}"),
+            lifecycle: ArtifactOperationLifecycle::Started,
+            occurred_at_ms: 1,
+            plugin_id: "presentations@openai-primary-runtime".to_string(),
+            script_path: "skills/presentations/container_tools/mark_artifact_operation_started.mjs"
+                .to_string(),
+            skill: "presentations".to_string(),
+            artifact_type: "presentation".to_string(),
+            operation_kind: "create".to_string(),
+            expected_output_count: 1,
+            output_format: "pptx".to_string(),
+            execution_backend: "unified_exec".to_string(),
+        },
+    ))
 }
 
 fn sample_regular_track_event(thread_id: &str) -> TrackEventRequest {
@@ -375,9 +416,18 @@ async fn api_key_auth_sends_only_plugin_events_to_jarvis_backend() {
             sample_mcp_tool_call_event("non-plugin-mcp", /*plugin_id*/ None),
             sample_plugin_used_track_event("non-plugin-used", /*plugin_id*/ None),
             sample_accepted_line_fingerprint_event("other-event"),
+            TrackEventRequest::ThreadArchive(ThreadArchiveEvent {
+                event_type: "jarvis_thread_archive_event",
+                event_params: ThreadArchiveEventParams {
+                    thread_id: "non-plugin-thread-archive".to_string(),
+                    action: ThreadArchiveAction::Archived,
+                    occurred_at_ms: 1,
+                },
+            }),
             sample_plugin_used_track_event("plugin-used", Some("sample@test")),
             sample_skill_track_event("plugin-skill", Some("sample@test")),
             sample_mcp_tool_call_event("plugin-mcp", Some("sample@test")),
+            sample_artifact_operation_event("plugin-artifact"),
         ],
     )
     .await;
@@ -426,6 +476,11 @@ async fn api_key_auth_sends_only_plugin_events_to_jarvis_backend() {
                 "event_type": "jarvis_mcp_tool_call_event",
                 "plugin_id": "sample@test",
                 "thread_id": "plugin-mcp",
+            }),
+            serde_json::json!({
+                "event_type": "jarvis_artifact_operation",
+                "plugin_id": "presentations@openai-primary-runtime",
+                "thread_id": "plugin-artifact",
             }),
         ]
     );
@@ -729,7 +784,20 @@ async fn flush_waits_for_preceding_fact_delivery() {
 
 #[tokio::test]
 async fn flush_is_noop_when_analytics_is_disabled() {
-    AnalyticsEventsClient::disabled().flush().await;
+    let client = AnalyticsEventsClient::new(
+        jarvis_login::AuthManager::from_auth_for_testing(
+            jarvis_login::JarvisAuth::create_dummy_chatgpt_auth_for_testing(),
+        ),
+        "https://chatgpt.com/backend-api".to_string(),
+        /*analytics_enabled*/ Some(false),
+    );
+    client.track_notification(&ServerNotification::ThreadArchived(
+        ThreadArchivedNotification {
+            thread_id: "thread-1".to_string(),
+        },
+    ));
+    assert!(client.queue.is_none());
+    client.flush().await;
 }
 
 #[test]

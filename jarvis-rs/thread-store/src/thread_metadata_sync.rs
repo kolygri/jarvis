@@ -10,12 +10,12 @@ use jarvis_protocol::ThreadId;
 use jarvis_protocol::items::TurnItem;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::GitInfo;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_protocol::protocol::ThreadMemoryMode;
 use jarvis_protocol::protocol::UserMessageEvent;
 use jarvis_protocol::protocol::strip_user_message_prefix;
 use jarvis_protocol::protocol::user_message_preview;
+use jarvis_rollout::RolloutItem;
 use jarvis_state::ThreadMetadata;
 
 use crate::CreateThreadParams;
@@ -412,7 +412,6 @@ mod tests {
     use jarvis_protocol::models::PermissionProfile;
     use jarvis_protocol::openai_models::ReasoningEffort;
     use jarvis_protocol::protocol::AskForApproval;
-    use jarvis_protocol::protocol::CompactedItem;
     use jarvis_protocol::protocol::ItemCompletedEvent;
     use jarvis_protocol::protocol::SessionMeta;
     use jarvis_protocol::protocol::SessionMetaLine;
@@ -425,6 +424,7 @@ mod tests {
     use jarvis_protocol::protocol::TurnStartedEvent;
     use jarvis_protocol::protocol::UserMessageEvent;
     use jarvis_protocol::user_input::UserInput;
+    use jarvis_rollout::CompactedItem;
     use pretty_assertions::assert_eq;
 
     use super::*;

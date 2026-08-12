@@ -17,7 +17,9 @@ anyhow = { workspace = true }
 jarvis-experimental-api-macros = { workspace = true }
 jarvis-app-server-protocol-noop-macros = { workspace = true }
 jarvis-extension-items = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-protocol = { workspace = true }
+jarvis-rollout = { workspace = true }
 jarvis-secrets = { workspace = true }
 jarvis-shell-command = { workspace = true }
 jarvis-utils-absolute-path = { workspace = true }

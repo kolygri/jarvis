@@ -20,6 +20,7 @@ jarvis-config = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-http-client = { workspace = true }
 jarvis-keyring-store = { workspace = true }
+jarvis-network-proxy = { workspace = true }
 jarvis-protocol = { workspace = true }
 jarvis-secrets = { workspace = true }
 jarvis-utils-path-uri = { workspace = true }

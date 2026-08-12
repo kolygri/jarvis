@@ -1,4 +1,4 @@
-use jarvis_core_skills::SkillLoadOutcome;
+use crate::SkillLoadOutcome;
 use jarvis_protocol::protocol::SkillScope;
 use jarvis_skills::SkillDependencies;
 use jarvis_skills::SkillInterface;

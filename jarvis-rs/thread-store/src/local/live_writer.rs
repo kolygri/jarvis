@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 
 use jarvis_protocol::ThreadId;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_protocol::protocol::ThreadMemoryMode;
 use jarvis_rollout::RolloutConfig;
+use jarvis_rollout::RolloutItem;
 use jarvis_rollout::RolloutRecorder;
 use jarvis_rollout::RolloutRecorderParams;
-use jarvis_rollout::persisted_rollout_items;
+use jarvis_rollout::is_persisted_rollout_item;
 use tracing::warn;
 
 use super::LocalThreadStore;
@@ -289,8 +289,8 @@ async fn write_and_project(
     let (recorder, history_mode) = live_writer_parts(store, thread_id).await?;
     let sync_rollout_path = matches!(&write_op, RolloutWriteOp::Persist | RolloutWriteOp::Flush);
     let write_op = match write_op {
-        RolloutWriteOp::AppendItems(items) => {
-            let items = persisted_rollout_items(items.as_slice(), history_mode);
+        RolloutWriteOp::AppendItems(mut items) => {
+            items.retain(|item| is_persisted_rollout_item(item, history_mode));
             if items.is_empty() {
                 return Ok(());
             }

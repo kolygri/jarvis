@@ -6,7 +6,7 @@ use std::sync::PoisonError;
 use std::time::Duration;
 use std::time::Instant;
 
-use jarvis_core_skills::HostSkillsSnapshot;
+use crate::HostSkillsSnapshot;
 use jarvis_otel::MetricsClient;
 use jarvis_protocol::user_input::UserInput;
 

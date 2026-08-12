@@ -20,7 +20,7 @@ use jarvis_app_server_protocol::TurnStatus;
 use jarvis_core::JarvisThread;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::RolloutItem;
+use jarvis_rollout::RolloutItem;
 
 use crate::outgoing_message::ConnectionId;
 use crate::outgoing_message::OutgoingMessageSender;

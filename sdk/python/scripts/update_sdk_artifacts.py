@@ -287,8 +287,7 @@ def _validate_runtime_package_layout(package_dir: Path, package_archive: Path) -
     if found_metadata is None:
         candidates = ", ".join(_RUNTIME_PACKAGE_METADATA_CANDIDATES)
         raise RuntimeError(
-            f"Missing runtime package metadata in {package_archive}: "
-            f"expected one of ({candidates})"
+            f"Missing runtime package metadata in {package_archive}: expected one of ({candidates})"
         )
     _metadata_filename, metadata = found_metadata
 
@@ -317,7 +316,9 @@ def _validate_runtime_package_layout(package_dir: Path, package_archive: Path) -
 
     if missing_entries:
         missing = ", ".join(missing_entries)
-        raise RuntimeError(f"Missing runtime package layout entries in {package_archive}: {missing}")
+        raise RuntimeError(
+            f"Missing runtime package layout entries in {package_archive}: {missing}"
+        )
 
 
 def _flatten_string_enum_one_of(definition: dict[str, Any]) -> bool:

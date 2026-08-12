@@ -21,6 +21,7 @@ jarvis-config = { workspace = true }
 jarvis-core = { workspace = true }
 jarvis-extension-api = { workspace = true }
 jarvis-home = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-image-generation-extension = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-features = { workspace = true }

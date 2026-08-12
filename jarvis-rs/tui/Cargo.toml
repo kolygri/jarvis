@@ -35,6 +35,7 @@ jarvis-cloud-config = { workspace = true }
 jarvis-config = { workspace = true }
 jarvis-connectors = { workspace = true }
 jarvis-core-plugins = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-features = { workspace = true }
 jarvis-feedback = { workspace = true }

@@ -7,9 +7,12 @@ use uuid::Uuid;
 use super::*;
 
 #[tokio::test]
-async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
+async fn sqlite_sink_filters_noisy_targets_without_dropping_useful_diagnostics() {
     let jarvis_home =
         std::env::temp_dir().join(format!("jarvis-state-log-db-filter-{}", Uuid::new_v4()));
+    let _cleanup = scopeguard::guard(jarvis_home.clone(), |jarvis_home| {
+        let _ = std::fs::remove_dir_all(jarvis_home);
+    });
     let runtime = StateRuntime::init(
         crate::SqliteConfig::new_for_testing(jarvis_home.as_path().abs()),
         "test-provider".to_string(),
@@ -35,7 +38,32 @@ async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
         target: "jarvis_rmcp_client::oauth",
         "retained-jarvis-rmcp-client-info"
     );
+    tracing::trace!(target: "jarvis_http_client::transport", "dropped-request-body");
+    tracing::debug!(target: "jarvis_http_client::transport", "retained-request-diagnostic");
+    tracing::trace!(target: "jarvis_api::sse", "dropped-sse-parent");
+    tracing::trace!(target: "jarvis_api::sse::responses", "dropped-sse-payload");
+    tracing::debug!(target: "jarvis_api::sse::responses", "retained-sse-diagnostic");
     tracing::trace!(target: "jarvis_state", "retained-trace");
+    tracing::trace!(
+        target: "jarvis_tui::streaming::controller",
+        "dropped-controller-trace"
+    );
+    tracing::debug!(
+        target: "jarvis_tui::streaming::controller",
+        "retained-controller-debug"
+    );
+    tracing::trace!(
+        target: "jarvis_tui::streaming::table_holdback",
+        "dropped-table-holdback-trace"
+    );
+    tracing::debug!(
+        target: "jarvis_tui::streaming::table_holdback",
+        "retained-table-holdback-debug"
+    );
+    tracing::trace!(
+        target: "jarvis_tui::streaming::commit_tick",
+        "retained-commit-tick-trace"
+    );
     tracing::trace!(
         target: "jarvis_api::responses_websocket_timing",
         payload = "complete timing payload",
@@ -65,9 +93,32 @@ async fn sqlite_sink_drops_low_level_opentelemetry_sdk_logs() {
                 "jarvis_rmcp_client::oauth",
                 Some("retained-jarvis-rmcp-client-info")
             ),
+            (
+                "DEBUG",
+                "jarvis_http_client::transport",
+                Some("retained-request-diagnostic")
+            ),
+            (
+                "DEBUG",
+                "jarvis_api::sse::responses",
+                Some("retained-sse-diagnostic")
+            ),
             ("TRACE", "jarvis_state", Some("retained-trace")),
+            (
+                "DEBUG",
+                "jarvis_tui::streaming::controller",
+                Some("retained-controller-debug"),
+            ),
+            (
+                "DEBUG",
+                "jarvis_tui::streaming::table_holdback",
+                Some("retained-table-holdback-debug"),
+            ),
+            (
+                "TRACE",
+                "jarvis_tui::streaming::commit_tick",
+                Some("retained-commit-tick-trace"),
+            ),
         ]
     );
-
-    let _ = tokio::fs::remove_dir_all(jarvis_home).await;
 }

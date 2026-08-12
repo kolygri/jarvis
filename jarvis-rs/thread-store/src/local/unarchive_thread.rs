@@ -168,6 +168,7 @@ mod tests {
         metadata.section = Some(jarvis_state::ThreadSection {
             id: jarvis_state::PINNED_THREAD_SECTION_ID.to_string(),
             name: jarvis_state::PINNED_THREAD_SECTION_NAME.to_string(),
+            appearance: None,
         });
         runtime
             .upsert_thread(&metadata)

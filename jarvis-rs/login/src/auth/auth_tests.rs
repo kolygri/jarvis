@@ -99,6 +99,7 @@ fn login_with_api_key_overwrites_existing_auth_json() {
 }
 
 #[tokio::test]
+#[serial(jarvis_auth_env)]
 async fn login_with_access_token_writes_agent_identity_jwt() {
     let dir = tempdir().unwrap();
     let auth_path = dir.path().join("auth.json");
@@ -166,6 +167,152 @@ async fn login_with_access_token_rejects_agent_identity_workspace_mismatch() {
     assert_eq!(err.kind(), std::io::ErrorKind::PermissionDenied);
     assert!(!get_auth_file(dir.path()).exists());
     assert!(server.received_requests().await.unwrap().is_empty());
+}
+
+#[tokio::test]
+#[serial(jarvis_auth_env)]
+async fn agent_identity_jwt_uses_explicit_staging_endpoint_overrides() -> anyhow::Result<()> {
+    let jwks_server = MockServer::start().await;
+    let authapi_server = MockServer::start().await;
+    let record = agent_identity_record(WORKSPACE_ID_ALLOWED);
+    let jwt = signed_agent_identity_jwt(&record, json!(record.plan_type))?;
+    Mock::given(method("GET"))
+        .and(path("/api/codex/agent-identities/jwks"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(test_jwks_body()))
+        .expect(1)
+        .mount(&jwks_server)
+        .await;
+    mock_agent_task_registration(
+        &authapi_server,
+        "/api/accounts",
+        &record.agent_runtime_id,
+        "task-id",
+    )
+    .await;
+    let authapi_base_url = format!("{}/api/accounts/", authapi_server.uri());
+    let _authapi_guard =
+        EnvVarGuard::set("JARVIS_AGENT_IDENTITY_AUTHAPI_BASE_URL", &authapi_base_url);
+    let jwks_base_url = format!("{}/api/codex/", jwks_server.uri());
+    let _jwks_guard = EnvVarGuard::set("JARVIS_AGENT_IDENTITY_JWKS_BASE_URL", &jwks_base_url);
+
+    let auth = JarvisAuth::from_agent_identity_jwt(
+        &jwt,
+        Some(ChatGptEnvironment::Staging.chatgpt_base_url()),
+        &crate::test_support::transport_default_auth_route_config(),
+    )
+    .await?;
+
+    let JarvisAuth::AgentIdentity(agent_identity) = auth else {
+        panic!("JWT should load as agent identity auth");
+    };
+    assert_eq!(agent_identity.run_task_id(), "task-id");
+    jwks_server.verify().await;
+    authapi_server.verify().await;
+    Ok(())
+}
+
+#[tokio::test]
+#[serial(jarvis_auth_env)]
+async fn agent_identity_jwt_supports_existing_staging_launcher() -> anyhow::Result<()> {
+    let jwks_server = MockServer::start().await;
+    let authapi_server = MockServer::start().await;
+    let record = agent_identity_record(WORKSPACE_ID_ALLOWED);
+    let jwt = signed_agent_identity_jwt(&record, json!(record.plan_type))?;
+    Mock::given(method("GET"))
+        .and(path("/api/codex/agent-identities/jwks"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(test_jwks_body()))
+        .expect(1)
+        .mount(&jwks_server)
+        .await;
+    mock_agent_task_registration(
+        &authapi_server,
+        "/api/accounts",
+        &record.agent_runtime_id,
+        "task-id",
+    )
+    .await;
+    let authapi_base_url = format!("{}/api/accounts", authapi_server.uri());
+    let _authapi_guard =
+        EnvVarGuard::set("JARVIS_AGENT_IDENTITY_AUTHAPI_BASE_URL", &authapi_base_url);
+    let jwks_base_url = format!("{}/api/codex", jwks_server.uri());
+    let _jwks_guard = EnvVarGuard::set("JARVIS_AGENT_IDENTITY_JWKS_BASE_URL", &jwks_base_url);
+
+    let auth = JarvisAuth::from_agent_identity_jwt(
+        &jwt,
+        Some(&jwks_base_url),
+        &crate::test_support::transport_default_auth_route_config(),
+    )
+    .await?;
+
+    let JarvisAuth::AgentIdentity(agent_identity) = auth else {
+        panic!("JWT should load as agent identity auth");
+    };
+    assert_eq!(agent_identity.run_task_id(), "task-id");
+    jwks_server.verify().await;
+    authapi_server.verify().await;
+    Ok(())
+}
+
+#[test]
+#[serial(jarvis_auth_env)]
+fn agent_identity_authapi_override_preserves_chatgpt_environment_validation() {
+    let _authapi_guard = EnvVarGuard::set(
+        "JARVIS_AGENT_IDENTITY_AUTHAPI_BASE_URL",
+        "https://authapi.example/api/accounts",
+    );
+    let _jwks_guard = EnvVarGuard::set(
+        "JARVIS_AGENT_IDENTITY_JWKS_BASE_URL",
+        "https://jwks.example/api/codex",
+    );
+
+    let error = agent_identity_authapi_base_url(Some("https://attacker.example/backend-api"))
+        .expect_err("AuthAPI overrides must not bypass ChatGPT environment validation");
+
+    assert_eq!(
+        error.to_string(),
+        "Agent Identity only supports production and staging ChatGPT environments"
+    );
+}
+
+#[test]
+#[serial(jarvis_auth_env)]
+fn agent_identity_custom_jwks_base_requires_explicit_authapi_override() {
+    let _authapi_guard = EnvVarGuard::remove("JARVIS_AGENT_IDENTITY_AUTHAPI_BASE_URL");
+    let jwks_base_url = "https://jwks.example/api/codex";
+    let _jwks_guard = EnvVarGuard::set("JARVIS_AGENT_IDENTITY_JWKS_BASE_URL", jwks_base_url);
+
+    let error = agent_identity_authapi_base_url(Some(jwks_base_url))
+        .expect_err("custom JWKS bases must also explicitly configure AuthAPI");
+
+    assert_eq!(
+        error.to_string(),
+        "Agent Identity only supports production and staging ChatGPT environments"
+    );
+}
+
+#[tokio::test]
+#[serial(jarvis_auth_env)]
+async fn agent_identity_jwks_override_preserves_chatgpt_environment_validation() {
+    let record = agent_identity_record(WORKSPACE_ID_ALLOWED);
+    let jwt =
+        signed_agent_identity_jwt(&record, json!(record.plan_type)).expect("signed agent identity");
+    let _jwks_guard = EnvVarGuard::set(
+        "JARVIS_AGENT_IDENTITY_JWKS_BASE_URL",
+        "https://jwks.example/api/codex",
+    );
+
+    let error = verified_record_from_jwt(
+        &jwt,
+        "https://attacker.example/backend-api",
+        &crate::test_support::transport_default_auth_route_config(),
+    )
+    .await
+    .expect_err("JWKS overrides must not bypass ChatGPT environment validation");
+
+    assert_eq!(
+        error.to_string(),
+        "Agent Identity only supports production and staging ChatGPT environments"
+    );
 }
 
 #[tokio::test]
@@ -744,6 +891,7 @@ async fn chatgpt_auth_non_retryable_registration_error_is_hard_failure() -> anyh
 }
 
 #[tokio::test]
+#[serial(jarvis_auth_env)]
 async fn agent_identity_jwt_task_registration_retry_exhaustion_is_strict() -> anyhow::Result<()> {
     let record = agent_identity_record(WORKSPACE_ID_ALLOWED);
     let agent_identity =
@@ -781,6 +929,7 @@ async fn agent_identity_jwt_task_registration_retry_exhaustion_is_strict() -> an
 }
 
 #[tokio::test]
+#[serial(jarvis_auth_env)]
 async fn login_with_access_token_rejects_unsigned_jwt() {
     let dir = tempdir().unwrap();
     let record = agent_identity_record(WORKSPACE_ID_ALLOWED);
@@ -1143,6 +1292,81 @@ impl ExternalAuth for StaticExternalAuth {
     }
 }
 
+struct FailingExternalAuth {
+    auth: JarvisAuth,
+    resolve_count: AtomicUsize,
+}
+
+impl ExternalAuth for FailingExternalAuth {
+    fn resolve(&self) -> ExternalAuthFuture<'_, JarvisAuth> {
+        let resolve_count = self.resolve_count.fetch_add(1, Ordering::SeqCst);
+        Box::pin(async move {
+            if resolve_count == 0 {
+                Ok(self.auth.clone())
+            } else {
+                Err(std::io::Error::other("external auth failed"))
+            }
+        })
+    }
+
+    fn refresh(&self, _context: ExternalAuthRefreshContext) -> ExternalAuthFuture<'_, JarvisAuth> {
+        Box::pin(async { Err(std::io::Error::other("external auth failed")) })
+    }
+
+    fn classify_error(&self, error: std::io::Error) -> RefreshTokenError {
+        RefreshTokenError::Permanent(RefreshTokenFailedError::new(
+            RefreshTokenFailedReason::Other,
+            error.to_string(),
+        ))
+    }
+}
+
+#[tokio::test]
+async fn configured_auth_keeps_cached_credentials_after_permanent_reload_failure() {
+    let manager = AuthManager::from_auth_for_testing(JarvisAuth::from_api_key("seed"));
+    let auth = JarvisAuth::from_api_key("configured-token");
+    let external_auth = Arc::new(FailingExternalAuth {
+        auth: auth.clone(),
+        resolve_count: AtomicUsize::new(0),
+    });
+    manager
+        .set_configured_external_auth(external_auth.clone())
+        .await
+        .expect("configured auth should install");
+
+    assert_eq!(external_auth.resolve_count.load(Ordering::SeqCst), 1);
+
+    assert_eq!(manager.auth().await, Some(auth.clone()));
+    assert_eq!(external_auth.resolve_count.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        manager
+            .refresh_failure_for_auth(&auth)
+            .expect("permanent failure should be recorded")
+            .to_string(),
+        "external auth failed"
+    );
+
+    assert_eq!(manager.auth().await, Some(auth));
+    assert_eq!(external_auth.resolve_count.load(Ordering::SeqCst), 2);
+}
+
+#[tokio::test]
+async fn runtime_external_auth_errors_remain_transient() {
+    let manager = AuthManager::from_auth_for_testing(JarvisAuth::from_api_key("seed"));
+    manager
+        .set_external_auth(Arc::new(FailingExternalAuth {
+            auth: JarvisAuth::from_api_key("runtime-token"),
+            resolve_count: AtomicUsize::new(0),
+        }))
+        .await
+        .expect("runtime auth should install");
+
+    assert!(matches!(
+        manager.refresh_token_from_authority().await,
+        Err(RefreshTokenError::Transient(_))
+    ));
+}
+
 #[tokio::test]
 async fn external_auth_provider_can_install_headers() {
     let mut headers = http::HeaderMap::new();
@@ -1180,6 +1404,58 @@ async fn external_auth_provider_can_install_headers() {
             .auth_cached()
             .is_some_and(|auth| auth.is_chatgpt_auth())
     );
+}
+
+#[tokio::test]
+async fn configured_external_auth_is_immutable_and_process_local() {
+    let jarvis_home = tempdir().expect("tempdir");
+    let manager = AuthManager::from_auth_for_testing_with_home(
+        JarvisAuth::from_api_key("seed"),
+        jarvis_home.path().to_path_buf(),
+    );
+    let access_token = fake_jwt_for_auth_file_params(&AuthFileParams {
+        openai_api_key: None,
+        chatgpt_plan_type: Some("enterprise".to_string()),
+        chatgpt_account_id: Some("workspace-one".to_string()),
+    })
+    .expect("fake access token");
+    let auth = JarvisAuth::from_external_chatgpt_tokens(
+        &access_token,
+        "workspace-one",
+        Some("enterprise"),
+    )
+    .expect("external ChatGPT auth");
+
+    manager
+        .set_configured_external_auth(Arc::new(StaticExternalAuth(auth.clone())))
+        .await
+        .expect("configured auth should install");
+    manager.clear_external_auth();
+
+    assert!(manager.has_configured_external_auth());
+    assert_eq!(manager.auth().await, Some(auth.clone()));
+    assert!(matches!(
+        manager
+            .set_external_auth(Arc::new(StaticExternalAuth(auth.clone())))
+            .await,
+        Err(RefreshTokenError::Permanent(_))
+    ));
+
+    let logout_error = manager
+        .logout()
+        .await
+        .expect_err("host-configured auth must not be logged out");
+    assert_eq!(logout_error.kind(), std::io::ErrorKind::PermissionDenied);
+    assert!(manager.has_configured_external_auth());
+    assert_eq!(manager.auth_cached(), Some(auth));
+
+    assert!(!get_auth_file(jarvis_home.path()).exists());
+    let ephemeral_storage = create_auth_storage(
+        jarvis_home.path().to_path_buf(),
+        AuthCredentialsStoreMode::Ephemeral,
+        AuthKeyringBackendKind::default(),
+    );
+    assert_eq!(ephemeral_storage.load().expect("load ephemeral auth"), None);
 }
 
 struct ProviderAuthScript {

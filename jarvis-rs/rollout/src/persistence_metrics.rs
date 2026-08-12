@@ -7,9 +7,10 @@ use jarvis_protocol::ThreadId;
 use jarvis_protocol::items::TurnItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 
+use crate::ResponseItemEnvelope;
+use crate::RolloutItem;
 use crate::policy::is_persisted_rollout_item;
 
 const ITEM_BYTES_METRIC: &str = "jarvis.rollout.persistence.item_bytes";
@@ -265,8 +266,8 @@ fn turn_item_type(item: &TurnItem) -> &'static str {
     }
 }
 
-fn response_item_type(item: &ResponseItem) -> &'static str {
-    match item {
+fn response_item_type(item: &ResponseItemEnvelope) -> &'static str {
+    match &item.item {
         ResponseItem::Message { .. } => "response.message",
         ResponseItem::AdditionalTools { .. } => "response.additional_tools",
         ResponseItem::AgentMessage { .. } => "response.agent_message",

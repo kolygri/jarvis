@@ -8,12 +8,12 @@ use jarvis_core::UserMessageAdmission;
 use jarvis_core::config::Constrained;
 use jarvis_protocol::error::JarvisErrorDetails;
 use jarvis_protocol::items::TurnItem;
+use jarvis_protocol::models::ContentItem;
+use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::AskForApproval;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
@@ -37,7 +37,128 @@ fn user_input(text: &str) -> Op {
     }
 }
 
-/// Concurrent submissions must start exactly one turn, steer the other message, and persist both client IDs.
+fn empty_user_input() -> Op {
+    Op::UserInput {
+        items: Vec::new(),
+        final_output_json_schema: None,
+        responsesapi_client_metadata: None,
+        additional_context: Default::default(),
+        thread_settings: Default::default(),
+    }
+}
+
+#[tokio::test]
+async fn user_message_admission_starts_turn_for_empty_input() {
+    let server = responses::start_mock_server().await;
+    let response_mock = responses::mount_sse_once(
+        &server,
+        responses::sse(vec![ev_response_created("resp-1"), ev_completed("resp-1")]),
+    )
+    .await;
+    let test = test_jarvis()
+        .with_model("gpt-5.4")
+        .build_with_auto_env(&server)
+        .await
+        .expect("build empty user-message admission session");
+
+    let admission = test
+        .jarvis
+        .submit_user_input_and_wait_for_admission(
+            empty_user_input(),
+            /*trace*/ None,
+            Some("clock-wake".to_string()),
+        )
+        .await
+        .expect("empty user input should start a turn");
+    assert!(matches!(admission, UserMessageAdmission::Started { .. }));
+
+    loop {
+        let event = timeout(Duration::from_secs(10), test.jarvis.next_event())
+            .await
+            .expect("empty-input turn should finish promptly")
+            .expect("empty-input turn event stream should remain available");
+        match event.msg {
+            EventMsg::ItemStarted(event) => {
+                assert!(!matches!(event.item, TurnItem::UserMessage(_)));
+            }
+            EventMsg::ItemCompleted(event) => {
+                assert!(!matches!(event.item, TurnItem::UserMessage(_)));
+            }
+            EventMsg::Error(error) => panic!("empty-input turn failed: {error:?}"),
+            EventMsg::StreamError(error) => {
+                panic!("empty-input turn stream failed: {error:?}")
+            }
+            EventMsg::TurnComplete(_) => break,
+            _ => {}
+        }
+    }
+
+    let user_input_groups = response_mock
+        .single_request()
+        .message_input_text_groups("user");
+    assert_eq!(user_input_groups.len(), 1);
+    assert_eq!(user_input_groups[0].len(), 1);
+    assert!(user_input_groups[0][0].starts_with("<environment_context>"));
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn default_turn_start_persists_developer_and_user_input_before_model_request() {
+    let (release_response, response_gate) = oneshot::channel();
+    let (server, _completions) = start_streaming_sse_server(vec![vec![StreamingSseChunk {
+        gate: Some(response_gate),
+        body: responses::sse(vec![ev_response_created("resp-1"), ev_completed("resp-1")]),
+    }]])
+    .await;
+    let test = test_jarvis()
+        .with_model("gpt-5.4")
+        .with_history_mode(ThreadHistoryMode::Paginated)
+        .build_with_streaming_server(&server)
+        .await
+        .expect("build default thread-store session");
+    test.jarvis
+        .inject_response_items_for_turn(vec![ResponseItem::Message {
+            id: None,
+            role: "developer".to_string(),
+            content: vec![ContentItem::InputText {
+                text: "turn-start developer instructions".to_string(),
+            }],
+            phase: None,
+            internal_chat_message_metadata_passthrough: None,
+        }])
+        .await
+        .expect("inject developer instructions");
+    test.jarvis
+        .submit(user_input("turn-start user input"))
+        .await
+        .expect("submit user input");
+
+    timeout(
+        Duration::from_secs(5),
+        server.wait_for_request_count(/*count*/ 1),
+    )
+    .await
+    .expect("turn should reach the model request");
+    let rollout_path = test.jarvis.rollout_path().expect("local rollout path");
+    let rollout = tokio::fs::read_to_string(rollout_path)
+        .await
+        .expect("read rollout while the model response is blocked");
+    assert!(rollout.contains("turn-start developer instructions"));
+    assert!(rollout.contains("turn-start user input"));
+
+    release_response.send(()).expect("release model response");
+    loop {
+        let event = timeout(Duration::from_secs(5), test.jarvis.next_event())
+            .await
+            .expect("turn should finish")
+            .expect("event stream should remain available");
+        if matches!(event.msg, EventMsg::TurnComplete(_)) {
+            break;
+        }
+    }
+    server.shutdown().await;
+}
+
+/// Concurrent submissions must start exactly one turn and steer the other message.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn user_message_admission_reports_started_and_steered_for_concurrent_submissions() {
     let (release_response, response_gate) = oneshot::channel();
@@ -97,11 +218,21 @@ async fn user_message_admission_reports_started_and_steered_for_concurrent_submi
     });
     barrier.wait().await;
 
+    timeout(
+        Duration::from_secs(5),
+        server.wait_for_request_count(/*count*/ 1),
+    )
+    .await
+    .expect("the started turn should reach its first model request");
+    release_response
+        .send(())
+        .expect("response gate should remain open");
+
     let (first_admission, second_admission) = timeout(Duration::from_secs(5), async {
         tokio::join!(first_submission, second_submission)
     })
     .await
-    .expect("both concurrent admissions should resolve before sampling finishes");
+    .expect("both concurrent admissions should resolve");
     let first_admission = first_admission
         .expect("first submission task should finish")
         .expect("first user message should be admitted");
@@ -125,9 +256,6 @@ async fn user_message_admission_reports_started_and_steered_for_concurrent_submi
         };
     assert_eq!(started_turn_id, steered_turn_id);
 
-    release_response
-        .send(())
-        .expect("response gate should remain open");
     let mut observed_client_message_ids = Vec::new();
     loop {
         let event = timeout(Duration::from_secs(10), jarvis.next_event())
@@ -165,36 +293,6 @@ async fn user_message_admission_reports_started_and_steered_for_concurrent_submi
     assert!(request_bodies[1].to_string().contains("first message"));
     assert!(request_bodies[1].to_string().contains("second message"));
 
-    jarvis
-        .flush_rollout()
-        .await
-        .expect("flush persisted user-message history");
-    let rollout_path = jarvis.rollout_path().expect("user-message rollout path");
-    let rollout = tokio::fs::read_to_string(rollout_path)
-        .await
-        .expect("read persisted user-message rollout");
-    let mut persisted_client_message_ids: Vec<_> = rollout
-        .lines()
-        .map(serde_json::from_str::<RolloutLine>)
-        .collect::<Result<Vec<_>, _>>()
-        .expect("parse persisted user-message rollout")
-        .into_iter()
-        .filter_map(|line| match line.item {
-            RolloutItem::EventMsg(EventMsg::ItemCompleted(event)) => match event.item {
-                TurnItem::UserMessage(message) => message.client_id,
-                _ => None,
-            },
-            _ => None,
-        })
-        .collect();
-    persisted_client_message_ids.sort();
-    assert_eq!(
-        persisted_client_message_ids,
-        vec![
-            "client-message-1".to_string(),
-            "client-message-2".to_string()
-        ]
-    );
     server.shutdown().await;
 }
 

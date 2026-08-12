@@ -17,7 +17,7 @@ use jarvis_protocol::items::AgentMessageContent as CoreAgentMessageContent;
 use jarvis_protocol::items::TurnItem as CoreTurnItem;
 use jarvis_protocol::models::MessagePhase;
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::RolloutItem;
+use jarvis_rollout::RolloutItem;
 use jarvis_rollout::state_db::StateDbHandle;
 use jarvis_utils_path_uri::LegacyAppPathString;
 use std::collections::HashMap;

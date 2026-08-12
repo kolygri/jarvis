@@ -14,9 +14,9 @@ use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::models::BaseInstructions;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::TokenUsage;
 use jarvis_rollout::INTERACTIVE_SESSION_SOURCES;
+use jarvis_rollout::RolloutItem;
 use jarvis_rollout::should_persist_response_item_for_memories;
 use jarvis_secrets::redact_secrets;
 use serde::Deserialize;
@@ -307,6 +307,7 @@ mod job {
         }];
         prompt.base_instructions = BaseInstructions {
             text: crate::stage_one::PROMPT.to_string(),
+            provenance: None,
         };
         prompt.output_schema = Some(output_schema());
         prompt.output_schema_strict = true;
@@ -407,7 +408,7 @@ mod job {
         let filtered = items
             .iter()
             .filter_map(|item| match item {
-                RolloutItem::ResponseItem(item) => sanitize_response_item_for_memories(item),
+                RolloutItem::ResponseItem(item) => sanitize_response_item_for_memories(&item.item),
                 RolloutItem::InterAgentCommunication(communication) => {
                     Some(communication.to_model_input_item())
                 }
@@ -719,9 +720,9 @@ mod tests {
         };
 
         let serialized = job::serialize_filtered_rollout_response_items(&[
-            RolloutItem::ResponseItem(mixed_contextual_message),
-            RolloutItem::ResponseItem(skill_message),
-            RolloutItem::ResponseItem(subagent_message.clone()),
+            RolloutItem::ResponseItem(mixed_contextual_message.into()),
+            RolloutItem::ResponseItem(skill_message.into()),
+            RolloutItem::ResponseItem(subagent_message.clone().into()),
         ])
         .expect("serialize");
         let parsed: Vec<ResponseItem> = serde_json::from_str(&serialized).expect("parse");
@@ -758,7 +759,8 @@ mod tests {
                         success: Some(true),
                     },
                     internal_chat_message_metadata_passthrough: None,
-                },
+                }
+                .into(),
             )])
             .expect("serialize");
 
@@ -810,7 +812,7 @@ mod tests {
 
         let serialized = job::serialize_filtered_rollout_response_items(&[
             RolloutItem::InterAgentCommunicationMetadata { trigger_turn: true },
-            RolloutItem::ResponseItem(response_item.clone()),
+            RolloutItem::ResponseItem(response_item.clone().into()),
         ])
         .expect("serialize");
         let parsed: Vec<ResponseItem> = serde_json::from_str(&serialized).expect("parse");

@@ -1,4 +1,5 @@
 use super::*;
+use crate::plugins::plugins_manager_for_config;
 use crate::plugins::test_support::load_plugins_config;
 use crate::plugins::test_support::write_curated_plugin_sha;
 use crate::plugins::test_support::write_openai_curated_marketplace;
@@ -11,7 +12,6 @@ use jarvis_config::types::ToolSuggestDisabledTool;
 use jarvis_config::types::ToolSuggestDiscoverable;
 use jarvis_config::types::ToolSuggestDiscoverableType;
 use jarvis_core_plugins::PluginInstallRequest;
-use jarvis_core_plugins::PluginsManager;
 use jarvis_core_plugins::startup_sync::curated_plugins_repo_path;
 use jarvis_rmcp_client::ElicitationResponse;
 use jarvis_tools::DiscoverablePluginInfo;
@@ -40,7 +40,7 @@ async fn verified_plugin_install_completed_requires_installed_plugin() {
     write_plugins_feature_config(jarvis_home.path());
 
     let config = load_plugins_config(jarvis_home.path()).await;
-    let plugins_manager = PluginsManager::new(jarvis_home.path().to_path_buf());
+    let plugins_manager = plugins_manager_for_config(&config);
 
     assert!(!verified_plugin_install_completed(
         "sample@openai-curated",

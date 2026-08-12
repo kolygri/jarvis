@@ -1,7 +1,7 @@
 use anyhow::Context;
 use jarvis_app_server_protocol::PluginAvailability;
 use jarvis_app_server_protocol::PluginInstallPolicy;
-use jarvis_core_skills::config_rules::skill_config_rules_from_stack;
+use jarvis_config::skill_config_rules_from_stack;
 use jarvis_login::JarvisAuth;
 use jarvis_plugin::PluginId;
 use std::collections::HashSet;

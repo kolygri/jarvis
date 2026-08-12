@@ -40,6 +40,7 @@ jarvis-utils-cli = { workspace = true }
 jarvis-config = { workspace = true }
 jarvis-core = { workspace = true }
 jarvis-core-plugins = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-home = { workspace = true }
 jarvis-http-client = { workspace = true }
 jarvis-exec = { workspace = true }
@@ -67,6 +68,7 @@ jarvis-skills-extension = { workspace = true }
 jarvis-state = { workspace = true }
 jarvis-stdio-to-uds = { workspace = true }
 jarvis-terminal-detection = { workspace = true }
+jarvis-thread-store = { workspace = true }
 jarvis-tui = { workspace = true }
 jarvis-utils-absolute-path = { workspace = true }
 jarvis-utils-path = { workspace = true }

@@ -1,6 +1,9 @@
 pub const TOOL_CALL_COUNT_METRIC: &str = "jarvis.tool.call";
 pub const TOOL_CALL_DURATION_METRIC: &str = "jarvis.tool.call.duration_ms";
 pub const TOOL_CALL_UNIFIED_EXEC_METRIC: &str = "jarvis.tool.unified_exec";
+pub const ARTIFACT_OPERATION_STARTED_METRIC: &str = "jarvis.artifact.operation.started";
+pub const ARTIFACT_OPERATION_EXPECTED_OUTPUT_COUNT_METRIC: &str =
+    "jarvis.artifact.operation.expected_output_count";
 pub const PROCESS_START_METRIC: &str = "jarvis.process.start";
 pub const API_CALL_COUNT_METRIC: &str = "jarvis.api_request";
 pub const API_CALL_DURATION_METRIC: &str = "jarvis.api_request.duration_ms";
@@ -29,6 +32,8 @@ pub const TURN_NETWORK_PROXY_METRIC: &str = "jarvis.turn.network_proxy";
 pub const TURN_MEMORY_METRIC: &str = "jarvis.turn.memory";
 pub const TURN_TOOL_CALL_METRIC: &str = "jarvis.turn.tool.call";
 pub const TURN_TOKEN_USAGE_METRIC: &str = "jarvis.turn.token_usage";
+pub const TURN_UNIFIED_EXEC_RUNNING_PROCESSES_METRIC: &str =
+    "jarvis.turn.unified_exec.running_processes";
 pub const GUARDIAN_REVIEW_COUNT_METRIC: &str = "jarvis.guardian.review";
 pub const GUARDIAN_REVIEW_DURATION_METRIC: &str = "jarvis.guardian.review.duration_ms";
 pub const GUARDIAN_REVIEW_TTFT_DURATION_METRIC: &str = "jarvis.guardian.review.ttft.duration_ms";

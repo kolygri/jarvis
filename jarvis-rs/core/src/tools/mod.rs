@@ -16,10 +16,12 @@ pub(crate) mod runtimes;
 pub(crate) mod sandboxing;
 pub(crate) mod spec_plan;
 pub(crate) mod tool_dispatch_trace;
+mod tool_namespaces_info;
 
 use std::borrow::Cow;
 
 use crate::session::turn_context::TurnContext;
+pub(crate) use approvals::ApprovalContext;
 pub(crate) use executed_tool_calls::ExecutedToolCallRecorder;
 use jarvis_features::Feature;
 use jarvis_protocol::exec_output::ExecToolCallOutput;

@@ -26,6 +26,8 @@ use jarvis_core::config::CurrentTimeReminderConfig;
 use jarvis_extension_items::ExtensionItem;
 use jarvis_extension_items::sleep::SleepItem;
 use jarvis_features::Feature;
+use jarvis_history::RolloutItem;
+use jarvis_history::RolloutLine;
 use jarvis_protocol::AgentPath;
 use jarvis_protocol::config_types::CollaborationMode;
 use jarvis_protocol::config_types::ModeKind;
@@ -36,8 +38,6 @@ use jarvis_protocol::protocol::AskForApproval;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::InterAgentCommunication;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::ThreadSettingsOverrides;
 use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
@@ -481,14 +481,16 @@ async fn queue_only_agent_mail_wakes_sleeping_root_and_persists_message() {
     assert!(history.items.iter().any(|item| {
         matches!(
             item,
-            RolloutItem::ResponseItem(jarvis_protocol::models::ResponseItem::AgentMessage {
-                content,
-                ..
-            }) if content.iter().any(|content| matches!(
-                content,
-                jarvis_protocol::models::AgentMessageInputContent::InputText { text }
-                    if text == CHILD_MESSAGE
-            ))
+            RolloutItem::ResponseItem(envelope)
+                if matches!(
+                    &envelope.item,
+                    jarvis_protocol::models::ResponseItem::AgentMessage { content, .. }
+                        if content.iter().any(|content| matches!(
+                            content,
+                            jarvis_protocol::models::AgentMessageInputContent::InputText { text }
+                                if text == CHILD_MESSAGE
+                        ))
+                )
         )
     }));
 }

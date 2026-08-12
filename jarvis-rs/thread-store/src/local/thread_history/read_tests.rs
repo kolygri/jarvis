@@ -6,12 +6,12 @@ use jarvis_app_server_protocol::JarvisErrorInfo;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::HistoryPosition;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::SessionMeta;
 use jarvis_protocol::protocol::SessionMetaLine;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::ThreadHistoryMode;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 

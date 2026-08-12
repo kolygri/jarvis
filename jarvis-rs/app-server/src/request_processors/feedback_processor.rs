@@ -433,8 +433,8 @@ fn windows_sandbox_log_attachment(_jarvis_home: &Path) -> Option<FeedbackAttachm
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jarvis_protocol::protocol::RolloutLine;
     use jarvis_protocol::protocol::TurnContextItem;
+    use jarvis_rollout::RolloutLine;
     use pretty_assertions::assert_eq;
     #[test]
     fn feedback_tags_drop_unverified_client_prompt_tags() {
@@ -625,6 +625,7 @@ mod tests {
                     cwd: tempdir.path().to_path_buf(),
                     base_instructions: Some(jarvis_protocol::models::BaseInstructions {
                         text: "actual developer prompt".to_string(),
+                        provenance: None,
                     }),
                     ..Default::default()
                 },

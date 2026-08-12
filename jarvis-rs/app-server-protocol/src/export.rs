@@ -23,7 +23,7 @@ use crate::protocol::common::EXPERIMENTAL_SERVER_METHODS;
 use anyhow::Context;
 use anyhow::Result;
 use anyhow::anyhow;
-use jarvis_protocol::protocol::RolloutLine;
+use jarvis_history::RolloutLine;
 use schemars::schema_for;
 use serde::Serialize;
 use serde_json::Map;

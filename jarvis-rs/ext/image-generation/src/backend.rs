@@ -5,11 +5,43 @@ use jarvis_api::ImageGenerationRequest;
 use jarvis_api::ImageResponse;
 use jarvis_api::ImagesClient;
 use jarvis_api::ReqwestTransport;
+use jarvis_api::map_api_error;
 use jarvis_login::default_client::add_originator_header;
 use jarvis_login::default_client::create_client;
 use jarvis_model_provider::SharedModelProvider;
+use jarvis_protocol::error::JarvisErr;
 
 const X_JARVIS_IMAGE_TURN_ID_HEADER: &str = "x-codex-image-turn-id";
+
+pub(crate) struct ImageBackendError {
+    message: String,
+    jarvis_error: JarvisErr,
+}
+
+impl ImageBackendError {
+    fn from_api(error: jarvis_api::ApiError) -> Self {
+        let message = error.to_string();
+        Self {
+            message,
+            jarvis_error: map_api_error(error),
+        }
+    }
+
+    fn from_message(message: String) -> Self {
+        Self {
+            jarvis_error: JarvisErr::Stream(message.clone()),
+            message,
+        }
+    }
+
+    pub(crate) fn message(&self) -> &str {
+        &self.message
+    }
+
+    pub(crate) fn jarvis_error(&self) -> &JarvisErr {
+        &self.jarvis_error
+    }
+}
 
 #[derive(Clone)]
 pub(crate) struct JarvisImagesBackend {
@@ -27,17 +59,17 @@ impl JarvisImagesBackend {
     }
 
     /// Resolves the provider and auth required for the current image API request.
-    async fn client(&self) -> Result<ImagesClient<ReqwestTransport>, String> {
+    async fn client(&self) -> Result<ImagesClient<ReqwestTransport>, ImageBackendError> {
         let provider = self
             .provider
             .api_provider()
             .await
-            .map_err(|err| err.to_string())?;
+            .map_err(|err| ImageBackendError::from_message(err.to_string()))?;
         let auth = self
             .provider
             .api_auth()
             .await
-            .map_err(|err| err.to_string())?;
+            .map_err(|err| ImageBackendError::from_message(err.to_string()))?;
         Ok(ImagesClient::new(
             ReqwestTransport::from_http_client(create_client()),
             provider,
@@ -50,7 +82,7 @@ impl JarvisImagesBackend {
         &self,
         request: ImageGenerationRequest,
         turn_id: &str,
-    ) -> Result<ImageResponse, String> {
+    ) -> Result<ImageResponse, ImageBackendError> {
         self.client()
             .await?
             .generate(
@@ -58,7 +90,7 @@ impl JarvisImagesBackend {
                 image_request_headers(self.originator.as_deref(), turn_id),
             )
             .await
-            .map_err(|err| err.to_string())
+            .map_err(ImageBackendError::from_api)
     }
 
     /// Sends a standalone image edit request through the configured Images client.
@@ -66,7 +98,7 @@ impl JarvisImagesBackend {
         &self,
         request: ImageEditRequest,
         turn_id: &str,
-    ) -> Result<ImageResponse, String> {
+    ) -> Result<ImageResponse, ImageBackendError> {
         self.client()
             .await?
             .edit(
@@ -74,7 +106,7 @@ impl JarvisImagesBackend {
                 image_request_headers(self.originator.as_deref(), turn_id),
             )
             .await
-            .map_err(|err| err.to_string())
+            .map_err(ImageBackendError::from_api)
     }
 }
 

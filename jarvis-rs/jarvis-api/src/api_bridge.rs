@@ -8,6 +8,7 @@ use chrono::DateTime;
 use chrono::Utc;
 use http::HeaderMap;
 use jarvis_protocol::auth::PlanType;
+use jarvis_protocol::error::ConnectionFailedError;
 use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::error::JarvisErrorDetails;
 use jarvis_protocol::error::RetryLimitReachedError;
@@ -148,6 +149,9 @@ pub fn map_api_error(err: ApiError) -> JarvisErr {
                 request_id: None,
             }),
             TransportError::Timeout => JarvisErr::RequestTimeout,
+            TransportError::Connection(source) => {
+                JarvisErr::ConnectionFailed(ConnectionFailedError { source })
+            }
             TransportError::Network(msg) | TransportError::Build(msg) => JarvisErr::Stream(msg),
         },
         ApiError::RateLimit(msg) => JarvisErr::Stream(msg),

@@ -42,6 +42,7 @@ jarvis-config = { workspace = true }
 jarvis-connectors = { workspace = true }
 jarvis-core = { workspace = true }
 jarvis-core-plugins = { workspace = true }
+jarvis-diagnostics = { workspace = true }
 jarvis-home = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-extension-api = { workspace = true }
@@ -74,6 +75,7 @@ jarvis-mcp-extension = { workspace = true }
 jarvis-model-provider = { workspace = true }
 jarvis-models-manager = { workspace = true }
 jarvis-protocol = { workspace = true }
+jarvis-queue-extension = { workspace = true }
 jarvis-app-server-protocol = { workspace = true }
 jarvis-app-server-transport = { workspace = true }
 jarvis-feedback = { workspace = true }

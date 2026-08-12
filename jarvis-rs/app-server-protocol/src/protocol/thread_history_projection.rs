@@ -4,8 +4,8 @@
 //! `ItemCompleted(TurnItem)` records, not legacy event-only rollouts.
 
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 
 use crate::protocol::thread_history::ThreadHistoryChangeSet;
 use crate::protocol::thread_history::ThreadHistoryItemChange;

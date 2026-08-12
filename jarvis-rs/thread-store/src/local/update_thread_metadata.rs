@@ -4,11 +4,11 @@ use std::path::PathBuf;
 use chrono::Utc;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::protocol::GitInfo;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_protocol::protocol::ThreadMemoryMode;
 use jarvis_rollout::ARCHIVED_SESSIONS_SUBDIR;
+use jarvis_rollout::RolloutItem;
 use jarvis_rollout::append_rollout_item_to_path;
 use jarvis_rollout::append_thread_name;
 use jarvis_rollout::find_archived_thread_path_by_id_str;
@@ -897,6 +897,7 @@ mod tests {
             Some(jarvis_state::ThreadSection {
                 id: jarvis_state::PINNED_THREAD_SECTION_ID.to_string(),
                 name: jarvis_state::PINNED_THREAD_SECTION_NAME.to_string(),
+                appearance: None,
             })
         );
         let pinned_metadata = runtime
@@ -909,6 +910,7 @@ mod tests {
             Some(jarvis_state::ThreadSection {
                 id: jarvis_state::PINNED_THREAD_SECTION_ID.to_string(),
                 name: jarvis_state::PINNED_THREAD_SECTION_NAME.to_string(),
+                appearance: None,
             })
         );
         assert_eq!(pinned_metadata.preview.as_deref(), Some("Hello from user"));
@@ -951,6 +953,7 @@ mod tests {
             Some(jarvis_state::ThreadSection {
                 id: jarvis_state::PINNED_THREAD_SECTION_ID.to_string(),
                 name: jarvis_state::PINNED_THREAD_SECTION_NAME.to_string(),
+                appearance: None,
             })
         );
         assert_eq!(

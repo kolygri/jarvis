@@ -9,7 +9,7 @@ pub(crate) mod records_cur;
 mod title;
 
 use jarvis_protocol::ThreadId;
-use jarvis_protocol::protocol::RolloutItem;
+use jarvis_rollout::RolloutItem;
 use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;

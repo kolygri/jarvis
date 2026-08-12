@@ -1,14 +1,19 @@
 use crate::agent::AgentStatus;
 use crate::config::ConstraintResult;
 use crate::elicitation::ElicitationRegistration;
+use crate::environment_config::EnvironmentConfig;
 use crate::session::SessionIo;
 use crate::session::SessionSettingsUpdate;
 use crate::session::SteerInputError;
 use crate::session::TurnInput;
 use crate::session::session::Session;
 use crate::user_message_admission::UserMessageAdmission;
+use jarvis_diagnostics::Gauge;
+use jarvis_diagnostics::GaugeGuard;
 use jarvis_exec_server::SelectedCapabilityRootsStatus;
+use jarvis_extension_api::ThreadIdleCause;
 use jarvis_features::Feature;
+use jarvis_history::RolloutItem;
 use jarvis_otel::SessionTelemetry;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::config_types::ApprovalsReviewer;
@@ -29,7 +34,6 @@ use jarvis_protocol::protocol::AskForApproval;
 use jarvis_protocol::protocol::Event;
 use jarvis_protocol::protocol::MultiAgentVersion;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::SandboxPolicy;
 use jarvis_protocol::protocol::SessionConfiguredEvent;
 use jarvis_protocol::protocol::SessionSource;
@@ -43,6 +47,7 @@ use jarvis_protocol::protocol::TurnEnvironmentSelection;
 use jarvis_protocol::protocol::TurnEnvironmentSelections;
 use jarvis_protocol::protocol::W3cTraceContext;
 use jarvis_protocol::user_input::UserInput;
+use jarvis_thread_store::PersistContext;
 use jarvis_thread_store::StoredThread;
 use jarvis_thread_store::StoredThreadHistory;
 use jarvis_thread_store::ThreadMetadataPatch;
@@ -61,6 +66,8 @@ use tokio::sync::watch;
 use tokio_util::sync::CancellationToken;
 
 use jarvis_rollout::state_db::StateDbHandle;
+
+static LIVE_THREADS: Gauge = Gauge::new("core.threads.live");
 
 #[derive(Clone, Debug)]
 pub struct ThreadConfigSnapshot {
@@ -188,6 +195,7 @@ pub struct JarvisThread {
     session_configured: SessionConfiguredEvent,
     rollout_path: Option<PathBuf>,
     out_of_band_elicitations: Mutex<OutOfBandElicitations>,
+    _diagnostics_guard: GaugeGuard,
 }
 
 #[derive(Default)]
@@ -221,6 +229,7 @@ impl JarvisThread {
             session_configured,
             rollout_path,
             out_of_band_elicitations: Mutex::new(OutOfBandElicitations::default()),
+            _diagnostics_guard: LIVE_THREADS.track(),
         }
     }
 
@@ -231,6 +240,11 @@ impl JarvisThread {
     /// Returns the session telemetry handle for thread-scoped production instrumentation.
     pub fn session_telemetry(&self) -> SessionTelemetry {
         self.session.services.session_telemetry.clone()
+    }
+
+    /// Returns extension-owned data attached to this thread runtime.
+    pub fn thread_extension_data(&self) -> &jarvis_extension_api::ExtensionData {
+        &self.session.services.thread_extension_data
     }
 
     pub async fn shutdown_and_wait(&self) -> JarvisResult<()> {
@@ -258,13 +272,15 @@ impl JarvisThread {
         }
     }
 
-    pub async fn emit_thread_idle_lifecycle_if_idle(&self) {
-        self.session.emit_thread_idle_lifecycle_if_idle().await;
+    pub async fn emit_thread_idle_lifecycle_if_idle(&self, cause: ThreadIdleCause) {
+        self.session.emit_thread_idle_lifecycle_if_idle(cause).await;
     }
 
     #[doc(hidden)]
     pub async fn ensure_rollout_materialized(&self) {
-        self.session.ensure_rollout_materialized().await;
+        self.session
+            .ensure_rollout_materialized(PersistContext::Standard)
+            .await;
     }
 
     #[doc(hidden)]
@@ -298,18 +314,18 @@ impl JarvisThread {
             .await
     }
 
-    /// Waits until Core has actually started a turn or steered the active turn.
+    /// Waits until Core has started a turn or steered the active turn.
     pub async fn submit_user_input_and_wait_for_admission(
         &self,
         op: Op,
         trace: Option<W3cTraceContext>,
         client_user_message_id: Option<String>,
     ) -> JarvisResult<UserMessageAdmission> {
-        if !matches!(op, Op::UserInput { .. }) {
+        let Op::UserInput { .. } = &op else {
             return Err(JarvisErr::InvalidRequest(
                 "user message admission requires user input".to_string(),
             ));
-        }
+        };
         self.session
             .services
             .agent_control
@@ -331,8 +347,10 @@ impl JarvisThread {
             .await?;
         tokio::select! {
             biased;
-            result = admission => result.map_err(|_| JarvisErr::InternalAgentDied)?,
-            () = self.io.session_loop_termination.clone() => Err(JarvisErr::InternalAgentDied),
+            result = admission => result.unwrap_or(Err(JarvisErr::InternalAgentDied)),
+            () = self.io.session_loop_termination.clone() => {
+                Err(JarvisErr::InternalAgentDied)
+            },
         }
     }
 
@@ -515,6 +533,20 @@ impl JarvisThread {
 
     /// Record raw Responses API items without starting a new turn.
     pub async fn inject_response_items(&self, items: Vec<ResponseItem>) -> JarvisResult<()> {
+        self.inject_response_items_for_turn(items).await?;
+        self.session.flush_rollout().await?;
+        Ok(())
+    }
+
+    /// Record raw Responses API items immediately before admitting a user turn.
+    ///
+    /// The caller must submit the associated user input while retaining its
+    /// thread-operation lock. The subsequent turn persistence includes both
+    /// these items and the user input, without an independent rollout flush.
+    pub async fn inject_response_items_for_turn(
+        &self,
+        items: Vec<ResponseItem>,
+    ) -> JarvisResult<()> {
         if items.is_empty() {
             return Err(JarvisErr::InvalidRequest(
                 "items must not be empty".to_string(),
@@ -535,7 +567,6 @@ impl JarvisThread {
         self.session
             .inject_no_new_turn(items, Some(turn_context.as_ref()))
             .await;
-        self.session.flush_rollout().await?;
         Ok(())
     }
 
@@ -675,13 +706,18 @@ impl JarvisThread {
         self.session.thread_environment_selections().await
     }
 
+    /// Installs resolved environment configuration and capability roots on this thread.
+    pub async fn environment_ready(
+        &self,
+        selection: &TurnEnvironmentSelection,
+        config: EnvironmentConfig,
+    ) -> JarvisResult<()> {
+        self.session.environment_ready(selection, config).await
+    }
+
     /// Passively inspects the selected capability roots whose environments are ready now.
     pub fn inspect_selected_capability_roots(&self) -> SelectedCapabilityRootsStatus {
-        self.session
-            .services
-            .turn_environments
-            .environment_manager()
-            .inspect_selected_capability_roots(&self.session.services.selected_capability_roots)
+        self.session.inspect_selected_capability_roots()
     }
 
     pub async fn read_mcp_resource(

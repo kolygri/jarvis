@@ -4,6 +4,8 @@
 mod advanced_reasoning_tests;
 #[path = "tests/key_chords.rs"]
 mod key_chords;
+#[path = "tests/mcp_startup.rs"]
+mod mcp_startup;
 mod model_catalog;
 mod plugin_catalog;
 mod rate_limits;
@@ -76,6 +78,7 @@ use jarvis_app_server_protocol::RequestId as AppServerRequestId;
 use jarvis_app_server_protocol::ServerNotification;
 use jarvis_app_server_protocol::ServerRequest;
 use jarvis_app_server_protocol::Thread;
+use jarvis_app_server_protocol::ThreadArchivedNotification;
 use jarvis_app_server_protocol::ThreadClosedNotification;
 use jarvis_app_server_protocol::ThreadItem;
 use jarvis_app_server_protocol::ThreadSettings;
@@ -93,6 +96,7 @@ use jarvis_app_server_protocol::TurnStatus;
 use jarvis_app_server_protocol::UserInput;
 use jarvis_app_server_protocol::UserInput as AppServerUserInput;
 use jarvis_app_server_protocol::WarningNotification;
+use jarvis_history::RolloutItem;
 use jarvis_models_manager::test_support::construct_model_info_offline_for_tests;
 use jarvis_models_manager::test_support::get_model_offline_for_tests;
 use jarvis_otel::SessionTelemetry;
@@ -108,10 +112,10 @@ use jarvis_protocol::models::ActivePermissionProfile;
 use jarvis_protocol::models::FileSystemPermissions;
 use jarvis_protocol::models::NetworkPermissions;
 use jarvis_protocol::models::PermissionProfile;
+use jarvis_protocol::openai_models::MODEL_SPECIALTY_CYBER;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::MAX_THREAD_GOAL_OBJECTIVE_CHARS;
 use jarvis_protocol::protocol::MultiAgentVersion;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::SessionMeta;
 use jarvis_protocol::protocol::SessionSource as RolloutSessionSource;
 use jarvis_protocol::protocol::SubAgentSource;
@@ -221,6 +225,7 @@ async fn handle_mcp_inventory_result_respects_origin_thread() {
     app.handle_mcp_inventory_result(
         Ok(vec![McpServerStatus {
             name: "docs".to_string(),
+            plugin_id: None,
             server_info: None,
             tools: HashMap::new(),
             resources: Vec::new(),
@@ -1433,6 +1438,43 @@ async fn collab_receiver_notification_does_not_cache_not_found_thread() {
     )));
 
     assert_eq!(app.agent_navigation.get(&receiver_thread_id), None);
+}
+
+#[tokio::test]
+async fn archived_untracked_threads_do_not_appear_in_agent_picker() -> Result<()> {
+    let mut app = Box::pin(make_test_app()).await;
+    let mut app_server = Box::pin(crate::start_embedded_app_server_for_picker(
+        app.chat_widget.config_ref(),
+    ))
+    .await?;
+    let primary_thread_id = ThreadId::new();
+    app.enqueue_primary_thread_session(
+        test_thread_session(primary_thread_id, test_path_buf("/tmp/project")),
+        Vec::new(),
+    )
+    .await?;
+
+    let archived_thread_id = ThreadId::new();
+    app.handle_app_server_event(
+        &app_server,
+        jarvis_app_server_client::AppServerEvent::ServerNotification(Box::new(
+            ServerNotification::ThreadArchived(ThreadArchivedNotification {
+                thread_id: archived_thread_id.to_string(),
+            }),
+        )),
+    )
+    .await;
+
+    assert!(!app.thread_event_channels.contains_key(&archived_thread_id));
+
+    Box::pin(app.open_agent_picker(&mut app_server)).await;
+
+    assert_eq!(
+        app.agent_navigation.ordered_thread_ids(),
+        vec![primary_thread_id]
+    );
+    assert_eq!(app.active_thread_id, Some(primary_thread_id));
+    Ok(())
 }
 
 #[tokio::test]
@@ -6552,8 +6594,38 @@ async fn prompt_edit_forks_before_selected_prompt_and_preserves_source() -> Resu
             crate::app_server_session::ResumeModelSettings::OverrideFromCurrentConfig,
         )
         .await?;
+    let selected_turn = started.turns[1].clone();
     app.enqueue_primary_thread_session(started.session, started.turns)
         .await?;
+    {
+        let mut store = app
+            .thread_event_channels
+            .get(&source_thread_id)
+            .expect("source thread event channel")
+            .store
+            .lock()
+            .await;
+        store.turns.pop();
+        store.push_notification(turn_started_notification(
+            source_thread_id,
+            &selected_turn.id,
+        ));
+        for item in selected_turn.items {
+            store.push_notification(ServerNotification::ItemCompleted(
+                jarvis_app_server_protocol::ItemCompletedNotification {
+                    thread_id: source_thread_id.to_string(),
+                    turn_id: selected_turn.id.clone(),
+                    completed_at_ms: 0,
+                    item,
+                },
+            ));
+        }
+        store.push_notification(turn_completed_notification(
+            source_thread_id,
+            &selected_turn.id,
+            TurnStatus::Interrupted,
+        ));
+    }
     while app_event_rx.try_recv().is_ok() {}
     let source_before = std::fs::read_to_string(&source_path)?;
     let mut tui = crate::tui::test_support::make_test_tui()?;
@@ -7251,7 +7323,7 @@ async fn selecting_cyber_model_defaults_active_thread_to_auto_review() {
             .into_iter()
             .find(|model| model.model == "gpt-5.4")
             .expect("gpt-5.4 model");
-        model.model_specialty = Some("cyber".to_string());
+        model.model_specialty = Some(MODEL_SPECIALTY_CYBER.to_string());
         app.model_catalog = Arc::new(ModelCatalog::new(vec![model]));
 
         let mut app_server =
@@ -7314,7 +7386,7 @@ async fn changing_cyber_model_reasoning_preserves_selected_permissions() {
             .into_iter()
             .find(|model| model.model == model_name)
             .expect("current model");
-        model.model_specialty = Some("cyber".to_string());
+        model.model_specialty = Some(MODEL_SPECIALTY_CYBER.to_string());
         app.model_catalog = Arc::new(ModelCatalog::new(vec![model]));
 
         assert!(
@@ -7417,7 +7489,7 @@ async fn selecting_cyber_model_falls_back_to_user_when_auto_review_is_unavailabl
         .into_iter()
         .find(|model| model.model == "gpt-5.4")
         .expect("gpt-5.4 model");
-    model.model_specialty = Some("cyber".to_string());
+    model.model_specialty = Some(MODEL_SPECIALTY_CYBER.to_string());
     app.model_catalog = Arc::new(ModelCatalog::new(vec![model]));
     let _ = app.config.features.disable(Feature::GuardianApproval);
     app.chat_widget
@@ -7472,7 +7544,7 @@ async fn selecting_cyber_model_respects_auto_review_requirements() {
             .into_iter()
             .find(|model| model.model == "gpt-5.4")
             .expect("gpt-5.4 model");
-        model.model_specialty = Some("cyber".to_string());
+        model.model_specialty = Some(MODEL_SPECIALTY_CYBER.to_string());
         app.model_catalog = Arc::new(ModelCatalog::new(vec![model]));
 
         let mut app_server =

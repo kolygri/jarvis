@@ -19,6 +19,7 @@ jarvis-core = { workspace = true }
 jarvis-extension-api = { workspace = true }
 jarvis-otel = { workspace = true }
 jarvis-protocol = { workspace = true }
+jarvis-rollout = { workspace = true }
 jarvis-state = { workspace = true }
 jarvis-tools = { workspace = true }
 jarvis-utils-template = { workspace = true }

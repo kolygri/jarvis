@@ -33,7 +33,6 @@ use jarvis_protocol::protocol::AgentReasoningEvent;
 use jarvis_protocol::protocol::AgentReasoningRawContentEvent;
 use jarvis_protocol::protocol::AgentStatus;
 use jarvis_protocol::protocol::ApplyPatchApprovalRequestEvent;
-use jarvis_protocol::protocol::CompactedItem;
 use jarvis_protocol::protocol::ContextCompactedEvent;
 use jarvis_protocol::protocol::DynamicToolCallResponseEvent;
 use jarvis_protocol::protocol::ErrorEvent;
@@ -50,7 +49,6 @@ use jarvis_protocol::protocol::McpToolCallBeginEvent;
 use jarvis_protocol::protocol::McpToolCallEndEvent;
 use jarvis_protocol::protocol::PatchApplyBeginEvent;
 use jarvis_protocol::protocol::PatchApplyEndEvent;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::ThreadRolledBackEvent;
 use jarvis_protocol::protocol::TurnAbortedEvent;
 use jarvis_protocol::protocol::TurnCompleteEvent;
@@ -61,6 +59,8 @@ use jarvis_protocol::protocol::WebSearchBeginEvent;
 use jarvis_protocol::protocol::WebSearchEndEvent;
 #[cfg(test)]
 use jarvis_protocol::review_format::REVIEW_FALLBACK_MESSAGE;
+use jarvis_rollout::CompactedItem;
+use jarvis_rollout::RolloutItem;
 use std::collections::HashMap;
 use tracing::warn;
 use uuid::Uuid;
@@ -400,7 +400,7 @@ impl ThreadHistoryBuilder {
         match item {
             RolloutItem::EventMsg(event) => self.handle_event(event),
             RolloutItem::Compacted(payload) => self.handle_compacted(payload),
-            RolloutItem::ResponseItem(item) => self.handle_response_item(item),
+            RolloutItem::ResponseItem(item) => self.handle_response_item(&item.item),
             RolloutItem::InterAgentCommunication(_)
             | RolloutItem::InterAgentCommunicationMetadata { .. }
             | RolloutItem::TurnContext(_)
@@ -862,6 +862,8 @@ impl ThreadHistoryBuilder {
             status: String::new(),
             revised_prompt: None,
             result: String::new(),
+            transparent_background: None,
+            failure: None,
             saved_path: None,
         });
         self.upsert_item_in_current_turn(item);
@@ -873,6 +875,8 @@ impl ThreadHistoryBuilder {
             status: payload.status.clone(),
             revised_prompt: payload.revised_prompt.clone(),
             result: payload.result.clone(),
+            transparent_background: payload.transparent_background,
+            failure: payload.failure.clone(),
             saved_path: payload.saved_path.clone(),
         });
         self.upsert_item_in_current_turn(item);
@@ -1648,7 +1652,6 @@ mod tests {
     use jarvis_protocol::protocol::AgentReasoningEvent;
     use jarvis_protocol::protocol::AgentReasoningRawContentEvent;
     use jarvis_protocol::protocol::ApplyPatchApprovalRequestEvent;
-    use jarvis_protocol::protocol::CompactedItem;
     use jarvis_protocol::protocol::DynamicToolCallResponseEvent;
     use jarvis_protocol::protocol::EnteredReviewModeEvent;
     use jarvis_protocol::protocol::ExecCommandBeginEvent;
@@ -1669,6 +1672,7 @@ mod tests {
     use jarvis_protocol::protocol::UserMessageEvent;
     use jarvis_protocol::protocol::WebSearchBeginEvent;
     use jarvis_protocol::protocol::WebSearchEndEvent;
+    use jarvis_rollout::CompactedItem;
     use jarvis_utils_absolute_path::test_support::PathBufExt;
     use jarvis_utils_absolute_path::test_support::test_path_buf;
     use pretty_assertions::assert_eq;
@@ -2079,6 +2083,8 @@ mod tests {
                         status: "completed".to_string(),
                         revised_prompt: Some("A blue square".to_string()),
                         result: "cG5n".to_string(),
+                        transparent_background: Some(true),
+                        failure: None,
                         saved_path: Some(saved_path.clone()),
                     },
                 )),
@@ -2109,6 +2115,8 @@ mod tests {
                 status: "completed".to_string(),
                 revised_prompt: Some("A blue square".to_string()),
                 result: "cG5n".to_string(),
+                transparent_background: Some(true),
+                failure: None,
                 saved_path: Some(saved_path),
             })]
         );
@@ -2371,6 +2379,13 @@ mod tests {
                 status: "completed".into(),
                 revised_prompt: Some("final prompt".into()),
                 result: "Zm9v".into(),
+                transparent_background: Some(true),
+                failure: Some(
+                    jarvis_extension_items::image_generation::ImageGenerationFailure::UsageLimitExceeded {
+                        limit_id: "image_gen".into(),
+                        resets_at: Some(1_786_150_800),
+                    },
+                ),
                 saved_path: Some(test_path_buf("/tmp/ig_123.png").abs()),
             })),
             RolloutItem::EventMsg(EventMsg::TurnComplete(TurnCompleteEvent {
@@ -2410,6 +2425,13 @@ mod tests {
                         status: "completed".into(),
                         revised_prompt: Some("final prompt".into()),
                         result: "Zm9v".into(),
+                        transparent_background: Some(true),
+                        failure: Some(
+                            jarvis_extension_items::image_generation::ImageGenerationFailure::UsageLimitExceeded {
+                                limit_id: "image_gen".into(),
+                                resets_at: Some(1_786_150_800),
+                            },
+                        ),
                         saved_path: Some(test_path_buf("/tmp/ig_123.png").abs()),
                     }),
                 ],
@@ -4380,7 +4402,7 @@ mod tests {
                 local_images: Vec::new(),
                 ..Default::default()
             })),
-            RolloutItem::ResponseItem(hook_prompt),
+            RolloutItem::ResponseItem(hook_prompt.into()),
             RolloutItem::EventMsg(EventMsg::TurnComplete(TurnCompleteEvent {
                 turn_id: "turn-a".into(),
                 started_at: None,
@@ -4456,15 +4478,18 @@ mod tests {
                 model_context_window: None,
                 collaboration_mode_kind: Default::default(),
             })),
-            RolloutItem::ResponseItem(jarvis_protocol::models::ResponseItem::Message {
-                id: Some(jarvis_protocol::ResponseItemId::with_suffix("msg", "1")),
-                role: "user".into(),
-                content: vec![jarvis_protocol::models::ContentItem::InputText {
-                    text: "plain text".into(),
-                }],
-                phase: None,
-                internal_chat_message_metadata_passthrough: None,
-            }),
+            RolloutItem::ResponseItem(
+                jarvis_protocol::models::ResponseItem::Message {
+                    id: Some(jarvis_protocol::ResponseItemId::with_suffix("msg", "1")),
+                    role: "user".into(),
+                    content: vec![jarvis_protocol::models::ContentItem::InputText {
+                        text: "plain text".into(),
+                    }],
+                    phase: None,
+                    internal_chat_message_metadata_passthrough: None,
+                }
+                .into(),
+            ),
             RolloutItem::EventMsg(EventMsg::TurnComplete(TurnCompleteEvent {
                 turn_id: "turn-a".into(),
                 started_at: None,
