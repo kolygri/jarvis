@@ -6,6 +6,7 @@ members = [
     "agent-identity",
     "backend-client",
     "bwrap",
+    "build-info",
     "ansi-escape",
     "async-utils",
     "app-server",
@@ -41,8 +42,9 @@ members = [
     "core",
     "core-api",
     "core-plugins",
-    "core-skills",
+    "diagnostics",
     "hooks",
+    "history",
     "http-client",
     "secrets",
     "exec",
@@ -61,6 +63,7 @@ members = [
     "ext/items",
     "ext/memories",
     "ext/mcp",
+    "ext/queue",
     "ext/skills",
     "ext/web-search",
     "external-agent-migration",
@@ -93,6 +96,7 @@ members = [
     "tools",
     "v8-poc",
     "websocket-client",
+    "workload-identity",
     "utils/absolute-path",
     "utils/audio",
     "utils/path-uri",
@@ -182,7 +186,7 @@ jarvis-context-fragments = { path = "context-fragments" }
 jarvis-core = { path = "core" }
 jarvis-core-api = { path = "core-api" }
 jarvis-core-plugins = { path = "core-plugins" }
-jarvis-core-skills = { path = "core-skills" }
+jarvis-diagnostics = { path = "diagnostics" }
 jarvis-exec = { path = "exec" }
 jarvis-file-system = { path = "file-system" }
 jarvis-exec-server-protocol = { path = "exec-server-protocol" }
@@ -204,6 +208,7 @@ jarvis-file-search = { path = "file-search" }
 jarvis-file-watcher = { path = "file-watcher" }
 jarvis-git-utils = { path = "git-utils" }
 jarvis-hooks = { path = "hooks" }
+jarvis-history = { path = "history" }
 jarvis-keyring-store = { path = "keyring-store" }
 jarvis-linux-sandbox = { path = "linux-sandbox" }
 jarvis-lmstudio = { path = "lmstudio" }
@@ -226,6 +231,7 @@ jarvis-model-provider = { path = "model-provider" }
 jarvis-process-hardening = { path = "process-hardening" }
 jarvis-protocol = { path = "protocol" }
 jarvis-prompts = { path = "prompts" }
+jarvis-queue-extension = { path = "ext/queue" }
 jarvis-responses-api-proxy = { path = "responses-api-proxy" }
 jarvis-response-debug-context = { path = "response-debug-context" }
 jarvis-rmcp-client = { path = "rmcp-client" }

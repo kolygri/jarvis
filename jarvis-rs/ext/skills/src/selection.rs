@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use jarvis_core_skills::injection::extract_tool_mentions;
 use jarvis_protocol::user_input::UserInput;
+use jarvis_skills::extract_tool_mentions;
 
 use crate::catalog::SkillAuthority;
 use crate::catalog::SkillCatalog;

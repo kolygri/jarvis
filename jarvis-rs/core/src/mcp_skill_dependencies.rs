@@ -11,17 +11,16 @@ use jarvis_protocol::request_user_input::RequestUserInputArgs;
 use jarvis_protocol::request_user_input::RequestUserInputQuestion;
 use jarvis_protocol::request_user_input::RequestUserInputQuestionOption;
 use jarvis_protocol::request_user_input::RequestUserInputResponse;
+use jarvis_rmcp_client::McpOAuthClientRegistration;
 use jarvis_rmcp_client::OAuthDiscoveryTimeout;
 use jarvis_rmcp_client::StreamableHttpRedirectMode;
 use jarvis_rmcp_client::perform_oauth_login;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
 
-use crate::SkillMetadata;
 use crate::config::edit::ConfigEditsBuilder;
 use crate::session::session::Session;
 use crate::session::turn_context::TurnContext;
-use crate::skills::model::SkillToolDependency;
 use jarvis_mcp::ElicitationReviewerHandle;
 use jarvis_mcp::McpOAuthLoginSupport;
 use jarvis_mcp::McpPermissionPromptAutoApproveContext;
@@ -29,6 +28,8 @@ use jarvis_mcp::mcp_permission_prompt_is_auto_approved;
 use jarvis_mcp::oauth_login_support;
 use jarvis_mcp::resolve_oauth_scopes;
 use jarvis_mcp::should_retry_without_scopes;
+use jarvis_skills::SkillMetadata;
+use jarvis_skills::SkillToolDependency;
 
 const SKILL_MCP_DEPENDENCY_PROMPT_ID: &str = "skill_mcp_dependency_install";
 const MCP_DEPENDENCY_OPTION_INSTALL: &str = "Install";
@@ -181,6 +182,7 @@ pub(crate) async fn maybe_install_mcp_dependencies(
             oauth_config.env_http_headers.clone(),
             &resolved_scopes.scopes,
             oauth_client_id,
+            McpOAuthClientRegistration::Auto,
             server_config.oauth_resource.as_deref(),
             config.mcp_oauth_callback_port,
             config.mcp_oauth_callback_url.as_deref(),
@@ -199,6 +201,7 @@ pub(crate) async fn maybe_install_mcp_dependencies(
                     oauth_config.env_http_headers,
                     &[],
                     oauth_client_id,
+                    McpOAuthClientRegistration::Auto,
                     server_config.oauth_resource.as_deref(),
                     config.mcp_oauth_callback_port,
                     config.mcp_oauth_callback_url.as_deref(),

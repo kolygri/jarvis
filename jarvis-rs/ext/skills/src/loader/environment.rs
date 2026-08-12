@@ -11,6 +11,7 @@ use jarvis_skills::SkillDependencies;
 use jarvis_skills::SkillPolicy;
 use jarvis_skills::parse_skill_frontmatter_metadata;
 use jarvis_utils_path_uri::PathUri;
+use jarvis_utils_plugins::SkillDiscoveryMode;
 
 use super::MAX_QUALIFIED_NAME_LEN;
 use super::discovery::DirectorySymlinkPolicy;
@@ -120,6 +121,7 @@ pub async fn load_environment_skills_from_root(
         SkillDiscoveryOptions {
             directory_symlinks: DirectorySymlinkPolicy::Follow,
             hidden_directories: HiddenDirectoryPolicy::Include,
+            mode: SkillDiscoveryMode::Recursive,
         },
     )
     .await;

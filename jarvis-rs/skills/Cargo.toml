@@ -15,11 +15,13 @@ workspace = true
 
 [dependencies]
 jarvis-protocol = { workspace = true }
+jarvis-shell-command = { workspace = true }
 jarvis-utils-absolute-path = { workspace = true }
 jarvis-utils-path-uri = { workspace = true }
 include_dir = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_yaml = { workspace = true }
+shlex = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
 

@@ -20,6 +20,7 @@ jarvis-async-utils = { workspace = true }
 jarvis-api = { workspace = true }
 jarvis-config = { workspace = true }
 jarvis-connectors = { workspace = true }
+jarvis-diagnostics = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-login = { workspace = true }
 jarvis-model-provider = { workspace = true }

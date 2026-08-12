@@ -37,9 +37,9 @@ use jarvis_protocol::openai_models::ModelsResponse;
 use jarvis_protocol::openai_models::ReasoningEffort;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::SessionSource;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 use jarvis_state::Phase2JobClaimOutcome;
 use jarvis_utils_absolute_path::test_support::PathExt;
 use pretty_assertions::assert_eq;
@@ -399,6 +399,7 @@ async fn memories_startup_phase1_uses_live_thread_service_tier_and_detached_meta
     let metadata: serde_json::Value =
         serde_json::from_str(&metadata_header).expect("turn metadata json");
     assert_eq!(metadata["request_kind"].as_str(), Some("memory"));
+    assert_eq!(metadata["sandbox_mode"].as_str(), Some("read-only"));
     assert!(metadata.get("session_id").is_none());
     assert!(metadata.get("thread_id").is_none());
     assert!(metadata.get("turn_id").is_none());
@@ -758,15 +759,18 @@ async fn seed_stage1_candidate(
     let line = RolloutLine {
         timestamp: updated_at.to_rfc3339(),
         ordinal: None,
-        item: RolloutItem::ResponseItem(ResponseItem::Message {
-            id: None,
-            role: "user".to_string(),
-            content: vec![ContentItem::InputText {
-                text: "remember this startup test conversation".to_string(),
-            }],
-            phase: None,
-            internal_chat_message_metadata_passthrough: None,
-        }),
+        item: RolloutItem::ResponseItem(
+            ResponseItem::Message {
+                id: None,
+                role: "user".to_string(),
+                content: vec![ContentItem::InputText {
+                    text: "remember this startup test conversation".to_string(),
+                }],
+                phase: None,
+                internal_chat_message_metadata_passthrough: None,
+            }
+            .into(),
+        ),
     };
     let jsonl = serde_json::to_string(&line)?;
     tokio::fs::write(&rollout_path, format!("{jsonl}\n")).await?;

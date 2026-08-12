@@ -64,6 +64,13 @@ pub fn default_filter() -> Targets {
             "jarvis_core::post_sampling_token_estimate",
             LevelFilter::OFF,
         )
+        // Full model request bodies and streamed response payloads overwhelm the
+        // SQLite log database, but remain available to explicit TRACE subscribers.
+        .with_target("jarvis_http_client::transport", LevelFilter::DEBUG)
+        .with_target("jarvis_api::sse", LevelFilter::DEBUG)
+        // Per-chunk streaming traces otherwise flood the bounded SQLite log queue.
+        .with_target("jarvis_tui::streaming::controller", LevelFilter::DEBUG)
+        .with_target("jarvis_tui::streaming::table_holdback", LevelFilter::DEBUG)
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

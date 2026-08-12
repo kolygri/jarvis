@@ -1186,6 +1186,7 @@ pub(crate) async fn apply_bespoke_event_handling(
                 ))
                 .await;
         }
+        EventMsg::ThreadQueueChanged(_) => {}
         EventMsg::ThreadSettingsApplied(thread_settings_event) => {
             let thread_settings =
                 thread_settings_from_core_snapshot(thread_settings_event.thread_settings);
@@ -2143,11 +2144,11 @@ mod tests {
     use jarvis_protocol::protocol::ItemStartedEvent;
     use jarvis_protocol::protocol::RateLimitSnapshot;
     use jarvis_protocol::protocol::RateLimitWindow;
-    use jarvis_protocol::protocol::RolloutItem;
     use jarvis_protocol::protocol::SessionSource;
     use jarvis_protocol::protocol::TokenUsage;
     use jarvis_protocol::protocol::TokenUsageInfo;
     use jarvis_protocol::protocol::UserMessageEvent;
+    use jarvis_rollout::RolloutItem;
     use jarvis_thread_store::StoredThread;
     use jarvis_thread_store::StoredThreadHistory;
     use jarvis_utils_absolute_path::AbsolutePathBuf;

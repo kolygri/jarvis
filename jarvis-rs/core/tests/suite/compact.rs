@@ -20,6 +20,8 @@ use jarvis_core::compact::SUMMARIZATION_PROMPT;
 use jarvis_core::compact::SUMMARY_PREFIX;
 use jarvis_core::config::Config;
 use jarvis_features::Feature;
+use jarvis_history::RolloutItem;
+use jarvis_history::RolloutLine;
 use jarvis_login::JarvisAuth;
 use jarvis_model_provider_info::ModelProviderInfo;
 use jarvis_model_provider_info::built_in_model_providers;
@@ -36,8 +38,6 @@ use jarvis_protocol::protocol::HookRunStatus;
 use jarvis_protocol::protocol::ItemCompletedEvent;
 use jarvis_protocol::protocol::ItemStartedEvent;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::WarningEvent;
 use jarvis_protocol::user_input::UserInput;
 use jarvis_utils_absolute_path::AbsolutePathBuf;
@@ -357,7 +357,7 @@ fn replacement_history_from_rollout(path: &Path) -> Result<Vec<Value>> {
             replacement_history = Some(
                 items
                     .into_iter()
-                    .map(serde_json::to_value)
+                    .map(|envelope| serde_json::to_value(envelope.item))
                     .collect::<std::result::Result<Vec<_>, _>>()?,
             );
         }

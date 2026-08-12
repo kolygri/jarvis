@@ -21,6 +21,7 @@ jarvis-mcp = { workspace = true }
 jarvis-protocol = { workspace = true }
 jarvis-tools = { workspace = true }
 jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-path-uri = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

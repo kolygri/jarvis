@@ -17,6 +17,7 @@ base64 = { workspace = true }
 bytes = { workspace = true }
 clatter = { workspace = true }
 jarvis-api = { workspace = true }
+jarvis-config = { workspace = true }
 jarvis-http-client = { workspace = true }
 jarvis-exec-server-protocol = { workspace = true }
 jarvis-file-system = { workspace = true }
@@ -25,10 +26,12 @@ jarvis-otel = { workspace = true }
 jarvis-protocol = { workspace = true }
 jarvis-sandboxing = { workspace = true }
 jarvis-utils-absolute-path = { workspace = true }
+jarvis-utils-home-dir = { workspace = true }
 jarvis-utils-path-uri = { workspace = true }
 jarvis-utils-pty = { workspace = true }
 jarvis-utils-rustls-provider = { workspace = true }
 jarvis-websocket-client = { workspace = true }
+dirs = { workspace = true }
 futures = { workspace = true }
 http = { workspace = true }
 prost = "0.14.3"

@@ -751,7 +751,9 @@ def test_stage_runtime_release_copies_package_layout_and_sets_version(
     package_root = script.staged_runtime_package_root(staged)
 
     assert {
-        "metadata_variant": json.loads((package_root / "codex-package.json").read_text())["variant"],
+        "metadata_variant": json.loads((package_root / "codex-package.json").read_text())[
+            "variant"
+        ],
         "codex": (package_root / "bin" / "codex").read_text(),
         "code_mode_host": (package_root / "bin" / "codex-code-mode-host").read_text(),
         "bwrap": (package_root / "codex-resources" / "bwrap").read_text(),
@@ -785,7 +787,9 @@ def test_stage_runtime_release_accepts_fresh_jarvis_package_layout(
     package_root = script.staged_runtime_package_root(staged)
 
     assert {
-        "metadata_variant": json.loads((package_root / "jarvis-package.json").read_text())["variant"],
+        "metadata_variant": json.loads((package_root / "jarvis-package.json").read_text())[
+            "variant"
+        ],
         "jarvis": (package_root / "bin" / "jarvis").read_text(),
         "code_mode_host": (package_root / "bin" / "jarvis-code-mode-host").read_text(),
         "bwrap": (package_root / "jarvis-resources" / "bwrap").read_text(),

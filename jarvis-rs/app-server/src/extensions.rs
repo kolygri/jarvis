@@ -18,6 +18,7 @@ use jarvis_extension_api::ExtensionEventSink;
 use jarvis_extension_api::ExtensionRegistry;
 use jarvis_extension_api::ExtensionRegistryBuilder;
 use jarvis_extension_api::ExtensionWarning;
+use jarvis_goal_extension::GoalExtensionConfig;
 use jarvis_goal_extension::GoalService;
 use jarvis_http_client::HttpClientFactory;
 use jarvis_login::AuthManager;
@@ -26,7 +27,7 @@ use jarvis_protocol::error::JarvisErr;
 use jarvis_protocol::protocol::Event;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_rollout::state_db::StateDbHandle;
-use jarvis_thread_store::ThreadStore;
+use jarvis_thread_store::QueueStore;
 
 use crate::outgoing_message::OutgoingMessageSender;
 use crate::outgoing_message::ThreadScopedOutgoingMessageSender;
@@ -44,8 +45,8 @@ pub(crate) struct ThreadExtensionDependencies {
     pub(crate) executor_skill_provider: Arc<dyn jarvis_skills_extension::SkillProvider>,
     pub(crate) git_attribution_base_url: String,
     pub(crate) http_client_factory: HttpClientFactory,
-    /// Process-scoped persistence backend for extensions that need stored thread history.
-    pub(crate) thread_store: Arc<dyn ThreadStore>,
+    /// Process-scoped persistence backend for queued user messages.
+    pub(crate) queue_store: Option<Arc<dyn QueueStore>>,
 }
 
 pub(crate) fn thread_extensions<S>(
@@ -66,9 +67,17 @@ where
         executor_skill_provider,
         git_attribution_base_url,
         http_client_factory,
-        thread_store: _thread_store,
+        queue_store,
     } = dependencies;
-    let mut builder = ExtensionRegistryBuilder::<Config>::with_event_sink(event_sink);
+    let mut builder = ExtensionRegistryBuilder::<Config>::with_event_sink(Arc::clone(&event_sink));
+    if let Some(queue) = queue_store {
+        let queue_service = Arc::new(jarvis_queue_extension::QueuedItemService::new(
+            queue,
+            thread_manager.clone(),
+            event_sink,
+        ));
+        jarvis_queue_extension::install(&mut builder, queue_service);
+    }
     if let Some(state_db) = state_db {
         jarvis_goal_extension::install_with_backend(
             &mut builder,
@@ -77,7 +86,10 @@ where
             jarvis_otel::global(),
             thread_manager,
             goal_service,
-            |config: &Config| config.features.enabled(jarvis_features::Feature::Goals),
+            |config: &Config| GoalExtensionConfig {
+                enabled: config.features.enabled(jarvis_features::Feature::Goals),
+                max_goal_token_budget: config.max_goal_token_budget,
+            },
         );
     }
     jarvis_git_attribution::install(

@@ -7,6 +7,7 @@ use core_test_support::skip_if_no_network;
 use jarvis_config::McpServerTransportConfig;
 use jarvis_core::config::ConfigBuilder;
 use jarvis_core::config::Constrained;
+use jarvis_core::plugins_manager_for_config;
 use jarvis_exec_server_test_support::environment_manager_without_environments;
 use jarvis_login::AuthManager;
 use jarvis_login::ExternalAuth;
@@ -19,6 +20,7 @@ use jarvis_mcp::JarvisAppsToolsCache;
 use jarvis_mcp::McpRuntime;
 use jarvis_mcp::McpRuntimeContext;
 use jarvis_mcp::McpRuntimeInput;
+use jarvis_mcp::McpStartupPolicy;
 use jarvis_mcp::McpToolCatalogCache;
 use jarvis_protocol::mcp::ClientMcpExtensions;
 use jarvis_protocol::protocol::AskForApproval;
@@ -86,9 +88,10 @@ async fn hosted_plugin_runtime_ps_mcp_tool_calls_use_current_auth_manager_token(
         .build()
         .await?;
     config.permissions.approval_policy = Constrained::allow_any(AskForApproval::Never);
-    let plugins_manager = jarvis_core_plugins::PluginsManager::new(home.path().to_path_buf());
+    let plugins_manager = plugins_manager_for_config(&config);
     let mcp_config = Arc::new(config.to_mcp_config(&plugins_manager).await);
     let runtime = McpRuntime::new(McpRuntimeInput {
+        startup_policy: McpStartupPolicy::Eager,
         config: mcp_config,
         plugins_available: false,
         ready_selected_capability_roots: Vec::new(),

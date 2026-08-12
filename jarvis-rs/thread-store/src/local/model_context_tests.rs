@@ -11,18 +11,18 @@ use jarvis_protocol::models::AgentMessageInputContent;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
 use jarvis_protocol::protocol::AskForApproval;
-use jarvis_protocol::protocol::CompactedItem;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::HistoryPosition;
 use jarvis_protocol::protocol::ItemCompletedEvent;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::SandboxPolicy;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_protocol::protocol::TurnCompleteEvent;
 use jarvis_protocol::protocol::TurnContextItem;
 use jarvis_protocol::protocol::TurnStartedEvent;
 use jarvis_protocol::user_input::UserInput;
+use jarvis_rollout::CompactedItem;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 use pretty_assertions::assert_eq;
 use tempfile::TempDir;
 use uuid::Uuid;
@@ -541,15 +541,18 @@ fn turn_complete(turn_id: &str) -> RolloutItem {
 }
 
 fn user_message(message: &str) -> RolloutItem {
-    RolloutItem::ResponseItem(ResponseItem::Message {
-        id: None,
-        role: "user".to_string(),
-        content: vec![ContentItem::InputText {
-            text: message.to_string(),
-        }],
-        phase: None,
-        internal_chat_message_metadata_passthrough: None,
-    })
+    RolloutItem::ResponseItem(
+        ResponseItem::Message {
+            id: None,
+            role: "user".to_string(),
+            content: vec![ContentItem::InputText {
+                text: message.to_string(),
+            }],
+            phase: None,
+            internal_chat_message_metadata_passthrough: None,
+        }
+        .into(),
+    )
 }
 
 fn contextual_user_message() -> RolloutItem {
@@ -575,15 +578,18 @@ fn completed_user_message(turn_id: &str, message: &str) -> RolloutItem {
 }
 
 fn agent_message(message: &str) -> RolloutItem {
-    RolloutItem::ResponseItem(ResponseItem::AgentMessage {
-        id: None,
-        author: "worker".to_string(),
-        recipient: "root".to_string(),
-        content: vec![AgentMessageInputContent::InputText {
-            text: message.to_string(),
-        }],
-        internal_chat_message_metadata_passthrough: None,
-    })
+    RolloutItem::ResponseItem(
+        ResponseItem::AgentMessage {
+            id: None,
+            author: "worker".to_string(),
+            recipient: "root".to_string(),
+            content: vec![AgentMessageInputContent::InputText {
+                text: message.to_string(),
+            }],
+            internal_chat_message_metadata_passthrough: None,
+        }
+        .into(),
+    )
 }
 
 fn turn_context(root: &Path, turn_id: &str) -> RolloutItem {
@@ -614,7 +620,8 @@ fn turn_context(root: &Path, turn_id: &str) -> RolloutItem {
 fn compacted(message: &str, replacement_history: Option<Vec<ResponseItem>>) -> RolloutItem {
     RolloutItem::Compacted(CompactedItem {
         message: message.to_string(),
-        replacement_history,
+        replacement_history: replacement_history
+            .map(|items| items.into_iter().map(Into::into).collect()),
         window_number: Some(1),
         first_window_id: None,
         previous_window_id: None,

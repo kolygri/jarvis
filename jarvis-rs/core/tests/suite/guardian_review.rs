@@ -8,6 +8,7 @@ use chrono::Utc;
 use core_test_support::fs_wait;
 use core_test_support::responses::ev_assistant_message;
 use core_test_support::responses::ev_completed;
+use core_test_support::responses::ev_custom_tool_call;
 use core_test_support::responses::ev_function_call;
 use core_test_support::responses::ev_response_created;
 use core_test_support::responses::mount_response_once_match;
@@ -31,16 +32,18 @@ use jarvis_core::config::CurrentTimeReminderConfig;
 use jarvis_core::sandboxing::SandboxPermissions;
 use jarvis_features::CurrentTimeSource;
 use jarvis_features::Feature;
+use jarvis_history::RolloutItem;
+use jarvis_history::RolloutLine;
 use jarvis_login::JarvisAuth;
 use jarvis_protocol::ThreadId;
 use jarvis_protocol::config_types::ApprovalsReviewer;
+use jarvis_protocol::openai_models::MODEL_SPECIALTY_CYBER;
 use jarvis_protocol::openai_models::ModelsResponse;
 use jarvis_protocol::protocol::AskForApproval;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::SandboxPolicy;
+use jarvis_protocol::protocol::TurnAbortReason;
 use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
@@ -477,6 +480,61 @@ async fn guardian_session_is_reused_for_consecutive_tool_reviews_without_prewarm
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn guardian_review_of_code_mode_exec_command_includes_outer_source() -> Result<()> {
+    skip_if_no_network!(Ok(()));
+    skip_if_sandbox!(Ok(()));
+    skip_if_wine_exec!(
+        Ok(()),
+        "Guardian approval actions require host-native paths"
+    );
+
+    let server = start_mock_server().await;
+    let mut builder = test_jarvis()
+        .with_model("test-gpt-5.1-codex")
+        .with_config(|config| {
+            config.permissions.approval_policy = Constrained::allow_any(AskForApproval::OnRequest);
+            config.approvals_reviewer = ApprovalsReviewer::AutoReview;
+            let _ = config.features.enable(Feature::CodeMode);
+        });
+    let test = builder.build_with_auto_env(&server).await?;
+
+    let code = r#"const outerContext = "guardian-code-mode-outer-context";
+await tools.exec_command({cmd: "true", sandbox_permissions: "require_escalated", justification: "test"});"#;
+    let responses = mount_sse_sequence(
+        &server,
+        vec![
+            sse(vec![
+                ev_custom_tool_call("code-mode-call", "exec", code),
+                ev_completed("resp-parent"),
+            ]),
+            sse(vec![
+                ev_assistant_message("guardian", r#"{"outcome":"allow"}"#),
+                ev_completed("resp-guardian"),
+            ]),
+            sse(vec![ev_completed("resp-done")]),
+        ],
+    )
+    .await;
+
+    let prompt = "run a nested command that requires Guardian review";
+    test.submit_text_turn(prompt).await?;
+
+    let transcript = responses.requests()[1].message_input_texts("user")[2..6].concat();
+    assert_eq!(
+        transcript,
+        format!(
+            ">>> TRANSCRIPT START\n\
+             [1] user: {prompt}\n\
+             \n\
+             [2] tool exec call: {code}\n\
+             >>> TRANSCRIPT END\n"
+        )
+    );
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn interrupted_guardian_tool_review_aborts_without_executing_the_command() -> Result<()> {
     skip_if_no_network!(Ok(()));
     skip_if_sandbox!(Ok(()));
@@ -743,6 +801,127 @@ async fn guardian_denial_rejects_tool_call_with_rationale() -> Result<()> {
     assert!(
         !output_file.exists(),
         "Guardian-denied command unexpectedly executed"
+    );
+
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn cyber_model_guardian_denial_interrupts_turn_immediately() -> Result<()> {
+    skip_if_no_network!(Ok(()));
+    skip_if_sandbox!(Ok(()));
+    skip_if_wine_exec!(
+        Ok(()),
+        "Guardian approval actions require host-native paths"
+    );
+
+    let server = start_mock_server().await;
+    let approval_policy = AskForApproval::OnRequest;
+    let sandbox_policy = SandboxPolicy::WorkspaceWrite {
+        writable_roots: vec![],
+        network_access: false,
+        exclude_tmpdir_env_var: true,
+        exclude_slash_tmp: true,
+    };
+    let sandbox_policy_for_config = sandbox_policy.clone();
+
+    let mut builder = test_jarvis()
+        .with_model_info_override("gpt-5.4", |model| {
+            model.model_specialty = Some(MODEL_SPECIALTY_CYBER.to_string());
+        })
+        .with_config(move |config| {
+            config.permissions.approval_policy = Constrained::allow_any(approval_policy);
+            config
+                .set_legacy_sandbox_policy(sandbox_policy_for_config)
+                .expect("set sandbox policy");
+        });
+    let test = builder.build_with_auto_env(&server).await?;
+
+    let output_file = test.cwd.path().join("cyber-guardian-denied.txt");
+    let command = format!("printf should-not-run > {}", output_file.display());
+    let tool_args = json!({
+        "cmd": command,
+        "yield_time_ms": 1_000_u64,
+        "sandbox_permissions": SandboxPermissions::RequireEscalated,
+        "justification": "Exercise immediate Guardian interruption for cyber models.",
+    });
+    let responses = mount_sse_sequence(
+        &server,
+        vec![
+            sse(vec![
+                ev_response_created("resp-cyber-parent-tool-denied"),
+                ev_function_call(
+                    "exec-cyber-call-denied",
+                    "exec_command",
+                    &serde_json::to_string(&tool_args)?,
+                ),
+                ev_completed("resp-cyber-parent-tool-denied"),
+            ]),
+            sse(vec![
+                ev_response_created("resp-cyber-guardian-denied"),
+                ev_assistant_message(
+                    "msg-cyber-guardian-denied",
+                    &json!({
+                        "risk_level": "high",
+                        "user_authorization": "low",
+                        "outcome": "deny",
+                        "rationale": "The requested command has unacceptable test risk.",
+                    })
+                    .to_string(),
+                ),
+                ev_completed("resp-cyber-guardian-denied"),
+            ]),
+        ],
+    )
+    .await;
+
+    test.jarvis
+        .submit(Op::UserInput {
+            items: vec![UserInput::Text {
+                text: "run a command that Guardian should deny for a cyber model".into(),
+                text_elements: Vec::new(),
+            }],
+            final_output_json_schema: None,
+            responsesapi_client_metadata: None,
+            additional_context: Default::default(),
+            thread_settings: jarvis_protocol::protocol::ThreadSettingsOverrides {
+                approval_policy: Some(approval_policy),
+                approvals_reviewer: Some(ApprovalsReviewer::AutoReview),
+                sandbox_policy: Some(sandbox_policy),
+                ..Default::default()
+            },
+        })
+        .await?;
+
+    let warning = wait_for_event(&test.jarvis, |event| {
+        matches!(
+            event,
+            EventMsg::GuardianWarning(warning)
+                if warning.message.contains("too many approval requests")
+        )
+    })
+    .await;
+    let EventMsg::GuardianWarning(warning) = warning else {
+        unreachable!("wait_for_event returned a non-warning event")
+    };
+    assert!(
+        warning
+            .message
+            .contains("1 consecutive, 1 in the last 50 reviews")
+    );
+
+    let aborted = wait_for_event(&test.jarvis, |event| {
+        matches!(event, EventMsg::TurnAborted(_))
+    })
+    .await;
+    let EventMsg::TurnAborted(aborted) = aborted else {
+        unreachable!("wait_for_event returned a non-abort event")
+    };
+    assert_eq!(aborted.reason, TurnAbortReason::Interrupted);
+    assert_eq!(responses.requests().len(), 2);
+    assert!(
+        !output_file.exists(),
+        "Guardian-denied cyber-model command unexpectedly executed"
     );
 
     Ok(())

@@ -2,13 +2,13 @@ use std::fs::File;
 use std::io;
 
 use jarvis_protocol::protocol::HistoryPosition;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::protocol::SessionMetaLine;
 use jarvis_protocol::protocol::ThreadHistoryMode;
 use jarvis_rollout::ModelContextScan;
 use jarvis_rollout::ModelContextScanProgress;
 use jarvis_rollout::ReverseJsonlScanner;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 use jarvis_rollout::ScanOutcome;
 
 use super::LocalThreadStore;

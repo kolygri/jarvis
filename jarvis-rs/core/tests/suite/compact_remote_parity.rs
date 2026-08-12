@@ -12,12 +12,12 @@ use core_test_support::test_jarvis::TestJarvisHarness;
 use core_test_support::test_jarvis::test_jarvis;
 use core_test_support::wait_for_event;
 use jarvis_features::Feature;
+use jarvis_history::RolloutItem;
+use jarvis_history::RolloutLine;
 use jarvis_login::JarvisAuth;
 use jarvis_protocol::config_types::ServiceTier;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::Op;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
 use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
 use serde_json::Value;
@@ -801,7 +801,7 @@ fn replacement_history_from_rollout(path: &Path) -> Result<Value> {
         {
             let values = items
                 .into_iter()
-                .map(|item| serde_json::to_value(item).expect("serialize replacement item"))
+                .map(|item| serde_json::to_value(item.item).expect("serialize replacement item"))
                 .collect::<Vec<_>>();
             replacement_history = Some(Value::Array(values));
         }

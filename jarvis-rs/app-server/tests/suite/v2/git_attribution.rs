@@ -27,8 +27,8 @@ use jarvis_app_server_protocol::UserInput;
 use jarvis_config::types::AuthCredentialsStoreMode;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
-use jarvis_protocol::protocol::RolloutItem;
-use jarvis_protocol::protocol::RolloutLine;
+use jarvis_rollout::RolloutItem;
+use jarvis_rollout::RolloutLine;
 use pretty_assertions::assert_eq;
 use serde::de::DeserializeOwned;
 use serde_json::json;
@@ -333,8 +333,8 @@ fn replace_attribution_fragment_with_legacy(
         .filter(|line| !line.trim().is_empty())
         .map(|line| {
             let mut line = serde_json::from_str::<RolloutLine>(line)?;
-            if let RolloutItem::ResponseItem(ResponseItem::Message { role, content, .. }) =
-                &mut line.item
+            if let RolloutItem::ResponseItem(response_item) = &mut line.item
+                && let ResponseItem::Message { role, content, .. } = &mut response_item.item
                 && role == "developer"
             {
                 for item in content {

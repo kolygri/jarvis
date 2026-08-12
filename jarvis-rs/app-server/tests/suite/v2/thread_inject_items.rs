@@ -15,8 +15,8 @@ use jarvis_app_server_protocol::UserInput as V2UserInput;
 use jarvis_core::RolloutRecorder;
 use jarvis_protocol::models::ContentItem;
 use jarvis_protocol::models::ResponseItem;
-use jarvis_protocol::protocol::InitialHistory;
-use jarvis_protocol::protocol::RolloutItem;
+use jarvis_rollout::InitialHistory;
+use jarvis_rollout::RolloutItem;
 use serde_json::Value;
 use tempfile::TempDir;
 use tokio::time::timeout;
@@ -79,7 +79,7 @@ async fn thread_inject_items_adds_raw_response_items_to_thread_history() -> Resu
         resumed_history
             .history
             .iter()
-            .any(|item| matches!(item, RolloutItem::ResponseItem(response_item) if strip_response_item_id(responses::strip_metadata(response_item.clone())) == injected_item)),
+            .any(|item| matches!(item, RolloutItem::ResponseItem(response_item) if strip_response_item_id(responses::strip_metadata(response_item.item.clone())) == injected_item)),
         "injected item should be persisted in rollout history"
     );
 

@@ -9,12 +9,14 @@ cursor: Some((1, 1))
 
 
 handakuten
-cursor: Some((3, 1))
+cursor: Some((0, 2))
 "ab "
 "ﾊﾟc" Hidden by multi-width symbols: [(1, " ")]
+"   "
 
 
 standalone
-cursor: Some((2, 1))
+cursor: Some((0, 2))
 "a "
 "ﾞb"
+"  "

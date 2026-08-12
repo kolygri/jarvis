@@ -14,6 +14,7 @@ mod windows;
 pub use bwrap::find_system_bwrap_in_path;
 #[cfg(target_os = "linux")]
 pub use bwrap::system_bwrap_warning;
+pub use denial::is_likely_executor_managed_sandbox_denied;
 pub use denial::is_likely_sandbox_denied;
 pub use jarvis_windows_sandbox::WindowsSandboxProxySettingsMode;
 pub use manager::SandboxCommand;

@@ -11,6 +11,7 @@ use crate::session_startup_prewarm::SessionStartupPrewarmResolution;
 use crate::state::TaskKind;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::TurnStartedEvent;
+use jarvis_thread_store::PersistContext;
 use tracing::Instrument;
 use tracing::trace_span;
 
@@ -62,7 +63,7 @@ impl SessionTask for RegularTask {
         .await;
         let prewarmed_client_session = match prewarmed_client_session {
             SessionStartupPrewarmResolution::Cancelled => {
-                run_hooks_and_record_inputs(&sess, &ctx, &input).await;
+                run_hooks_and_record_inputs(&sess, &ctx, &input, PersistContext::Standard).await;
                 return Ok(None);
             }
             SessionStartupPrewarmResolution::Unavailable { .. } => None,

@@ -6,7 +6,7 @@ mod executor;
 mod host;
 mod orchestrator;
 
-use jarvis_core_skills::HostSkillsSnapshot;
+use crate::HostSkillsSnapshot;
 use jarvis_exec_server::ExecutorCapabilityDiscoverySnapshot;
 use jarvis_exec_server::FileSystemSandboxContext;
 use jarvis_exec_server::ResolvedSelectedCapabilityRoot;

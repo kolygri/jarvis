@@ -5,7 +5,7 @@ use chrono::DateTime;
 use jarvis_app_server_protocol::ThreadHistoryChangeSet;
 use jarvis_app_server_protocol::project_rollout_line;
 use jarvis_protocol::ThreadId;
-use jarvis_protocol::protocol::RolloutLine;
+use jarvis_rollout::RolloutLine;
 use tokio::io::AsyncReadExt;
 use tokio::io::AsyncSeekExt;
 use tracing::warn;

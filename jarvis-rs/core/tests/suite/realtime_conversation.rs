@@ -15,6 +15,8 @@ use core_test_support::wait_for_event;
 use core_test_support::wait_for_event_match;
 use jarvis_config::config_toml::RealtimeWsVersion;
 use jarvis_core::test_support::auth_manager_from_auth;
+use jarvis_history::InitialHistory;
+use jarvis_history::RolloutItem;
 use jarvis_login::JarvisAuth;
 use jarvis_login::OPENAI_API_KEY_ENV_VAR;
 use jarvis_protocol::ThreadId;
@@ -27,7 +29,6 @@ use jarvis_protocol::protocol::ConversationStartTransport;
 use jarvis_protocol::protocol::ConversationTextParams;
 use jarvis_protocol::protocol::ConversationTextRole;
 use jarvis_protocol::protocol::EventMsg;
-use jarvis_protocol::protocol::InitialHistory;
 use jarvis_protocol::protocol::JarvisErrorInfo;
 use jarvis_protocol::protocol::Op;
 use jarvis_protocol::protocol::RealtimeAudioFrame;
@@ -37,7 +38,6 @@ use jarvis_protocol::protocol::RealtimeEvent;
 use jarvis_protocol::protocol::RealtimeNoopRequested;
 use jarvis_protocol::protocol::RealtimeOutputModality;
 use jarvis_protocol::protocol::RealtimeVoice;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::SessionSource;
 use jarvis_protocol::user_input::UserInput;
 use pretty_assertions::assert_eq;
@@ -2700,14 +2700,14 @@ async fn conversation_startup_context_current_thread_selects_many_turns_by_budge
             let turn_number = index + 1;
             let assistant_turn = format!("assistant turn {turn_number}");
             [
-                RolloutItem::ResponseItem(ResponseItem::Message {
+                ResponseItem::Message {
                     id: None,
                     role: "user".to_string(),
                     content: vec![ContentItem::InputText { text: user_turn }],
                     phase: None,
                     internal_chat_message_metadata_passthrough: None,
-                }),
-                RolloutItem::ResponseItem(ResponseItem::Message {
+                },
+                ResponseItem::Message {
                     id: None,
                     role: "assistant".to_string(),
                     content: vec![ContentItem::OutputText {
@@ -2715,8 +2715,9 @@ async fn conversation_startup_context_current_thread_selects_many_turns_by_budge
                     }],
                     phase: None,
                     internal_chat_message_metadata_passthrough: None,
-                }),
+                },
             ]
+            .map(|item| RolloutItem::ResponseItem(item.into()))
         })
         .collect::<Vec<_>>();
     test.jarvis.shutdown_and_wait().await?;

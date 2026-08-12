@@ -44,12 +44,12 @@ impl PendingUserMessageAdmissions {
         submission_id: &str,
         admission: JarvisResult<UserMessageAdmission>,
     ) {
-        let admission_sender = self
+        let sender = self
             .pending
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .remove(submission_id);
-        if let Some(sender) = admission_sender {
+        if let Some(sender) = sender {
             let _ = sender.send(admission);
         }
     }

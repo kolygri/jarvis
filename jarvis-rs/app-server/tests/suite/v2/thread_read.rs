@@ -64,7 +64,6 @@ use jarvis_protocol::models::MessagePhase;
 use jarvis_protocol::protocol::AgentMessageEvent;
 use jarvis_protocol::protocol::EventMsg;
 use jarvis_protocol::protocol::ItemCompletedEvent;
-use jarvis_protocol::protocol::RolloutItem;
 use jarvis_protocol::protocol::SessionSource as ProtocolSessionSource;
 use jarvis_protocol::protocol::ThreadMemoryMode;
 use jarvis_protocol::protocol::TurnCompleteEvent;
@@ -72,11 +71,13 @@ use jarvis_protocol::protocol::TurnStartedEvent;
 use jarvis_protocol::protocol::UserMessageEvent;
 use jarvis_protocol::user_input::ByteRange;
 use jarvis_protocol::user_input::TextElement;
+use jarvis_rollout::RolloutItem;
 use jarvis_thread_store::AppendThreadItemsParams;
 use jarvis_thread_store::CreateThreadParams;
 use jarvis_thread_store::InMemoryThreadStore;
 use jarvis_thread_store::LocalThreadStore;
 use jarvis_thread_store::LocalThreadStoreConfig;
+use jarvis_thread_store::PersistContext;
 use jarvis_thread_store::ThreadMetadataPatch;
 use jarvis_thread_store::ThreadPersistenceMetadata;
 use jarvis_thread_store::ThreadStore;
@@ -487,7 +488,9 @@ async fn thread_search_occurrences_reads_paginated_projection() -> Result<()> {
             },
         })
         .await?;
-    store.persist_thread(thread_id).await?;
+    store
+        .persist_thread(thread_id, PersistContext::Standard)
+        .await?;
     store
         .append_items(AppendThreadItemsParams {
             thread_id,
@@ -1535,7 +1538,9 @@ async fn paginated_history_lists_and_legacy_reads_use_projected_turns_and_items(
             },
         })
         .await?;
-    store.persist_thread(thread_id).await?;
+    store
+        .persist_thread(thread_id, PersistContext::Standard)
+        .await?;
     store
         .append_items(AppendThreadItemsParams {
             thread_id,

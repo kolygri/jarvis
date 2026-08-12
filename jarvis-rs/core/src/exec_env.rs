@@ -1,3 +1,7 @@
+pub use jarvis_apply_patch::JARVIS_APPLY_PATCH_PRESERVE_LINE_ENDINGS_ENV_VAR;
+use jarvis_features::Feature;
+use jarvis_features::Features;
+use jarvis_protocol::SessionId;
 use jarvis_protocol::ThreadId;
 #[cfg(test)]
 use jarvis_protocol::config_types::EnvironmentVariablePattern;
@@ -6,6 +10,7 @@ use jarvis_protocol::models::ActivePermissionProfile;
 use jarvis_protocol::shell_environment;
 use std::collections::HashMap;
 
+pub use jarvis_protocol::shell_environment::JARVIS_SESSION_ID_ENV_VAR;
 pub use jarvis_protocol::shell_environment::JARVIS_THREAD_ID_ENV_VAR;
 
 /// Informational name of the active permission profile. Child processes can
@@ -30,6 +35,14 @@ pub fn create_env(
     shell_environment::create_env(policy, thread_id.as_deref())
 }
 
+/// Exposes the shared root-session identity to model-reachable shell commands.
+pub(crate) fn inject_session_id_env(env: &mut HashMap<String, String>, session_id: SessionId) {
+    env.insert(
+        JARVIS_SESSION_ID_ENV_VAR.to_string(),
+        session_id.to_string(),
+    );
+}
+
 /// Injects the selected named permission profile into a shell tool's environment.
 ///
 /// This is applied after the shell environment policy so the runtime-selected
@@ -47,6 +60,24 @@ pub(crate) fn inject_permission_profile_env(
         env.insert(
             JARVIS_PERMISSION_PROFILE_ENV_VAR.to_string(),
             active_permission_profile.id.clone(),
+        );
+    }
+}
+
+/// Carries the configured apply-patch line-ending rollout state into child
+/// processes.
+///
+/// Apply this after inherited or client-provided environment overrides so the
+/// active feature configuration remains authoritative. The in-process
+/// apply-patch path reads the feature directly.
+pub fn inject_apply_patch_env(env: &mut HashMap<String, String>, features: &Features) {
+    env.retain(|key, _| {
+        !key.eq_ignore_ascii_case(JARVIS_APPLY_PATCH_PRESERVE_LINE_ENDINGS_ENV_VAR)
+    });
+    if features.enabled(Feature::ApplyPatchPreserveLineEndings) {
+        env.insert(
+            JARVIS_APPLY_PATCH_PRESERVE_LINE_ENDINGS_ENV_VAR.to_string(),
+            "1".to_string(),
         );
     }
 }

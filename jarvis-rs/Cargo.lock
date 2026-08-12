@@ -5930,6 +5930,7 @@ dependencies = [
  "jarvis-connectors",
  "jarvis-core",
  "jarvis-core-plugins",
+ "jarvis-diagnostics",
  "jarvis-exec-server",
  "jarvis-extension-api",
  "jarvis-external-agent-migration",
@@ -5956,6 +5957,7 @@ dependencies = [
  "jarvis-otel",
  "jarvis-plugin",
  "jarvis-protocol",
+ "jarvis-queue-extension",
  "jarvis-rmcp-client",
  "jarvis-rollout",
  "jarvis-sandboxing",
@@ -6058,7 +6060,9 @@ dependencies = [
  "jarvis-app-server-protocol-noop-macros",
  "jarvis-experimental-api-macros",
  "jarvis-extension-items",
+ "jarvis-history",
  "jarvis-protocol",
+ "jarvis-rollout",
  "jarvis-secrets",
  "jarvis-shell-command",
  "jarvis-utils-absolute-path",
@@ -6242,6 +6246,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "jarvis-build-info"
+version = "0.0.0"
+dependencies = [
+ "jarvis-install-context",
+ "pretty_assertions",
+ "semver",
+ "serde",
+ "serde_json",
+ "tempfile",
+]
+
+[[package]]
 name = "jarvis-bwrap"
 version = "0.0.0"
 dependencies = [
@@ -6306,6 +6322,7 @@ dependencies = [
  "jarvis-features",
  "jarvis-git-attribution",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-home",
  "jarvis-http-client",
  "jarvis-install-context",
@@ -6326,6 +6343,7 @@ dependencies = [
  "jarvis-state",
  "jarvis-stdio-to-uds",
  "jarvis-terminal-detection",
+ "jarvis-thread-store",
  "jarvis-tui",
  "jarvis-utils-absolute-path",
  "jarvis-utils-cargo-bin",
@@ -6457,16 +6475,23 @@ name = "jarvis-code-mode"
 version = "0.0.0"
 dependencies = [
  "futures",
+ "http-body-util",
  "jarvis-code-mode-protocol",
  "jarvis-http-client",
  "jarvis-install-context",
  "jarvis-protocol",
  "jarvis-websocket-client",
  "pretty_assertions",
+ "prost",
+ "reqwest 0.12.28",
+ "serde_json",
  "tokio",
  "tokio-tungstenite",
  "tokio-util",
+ "tonic",
+ "tower",
  "tracing",
+ "uuid",
 ]
 
 [[package]]
@@ -6483,11 +6508,14 @@ dependencies = [
  "jarvis-protocol",
  "jarvis-utils-cargo-bin",
  "pretty_assertions",
+ "prost",
  "serde_json",
  "tempfile",
  "tokio",
+ "tokio-stream",
  "tokio-tungstenite",
  "tokio-util",
+ "tonic",
  "tracing",
  "tracing-subscriber",
  "uuid",
@@ -6497,12 +6525,18 @@ dependencies = [
 name = "jarvis-code-mode-protocol"
 version = "0.0.0"
 dependencies = [
+ "glob",
  "jarvis-protocol",
  "pretty_assertions",
+ "prost",
+ "protoc-bin-vendored",
  "serde",
  "serde_json",
  "tokio",
  "tokio-util",
+ "tonic",
+ "tonic-prost",
+ "tonic-prost-build",
 ]
 
 [[package]]
@@ -6651,7 +6685,7 @@ dependencies = [
  "jarvis-connectors",
  "jarvis-context-fragments",
  "jarvis-core-plugins",
- "jarvis-core-skills",
+ "jarvis-diagnostics",
  "jarvis-exec-server",
  "jarvis-exec-server-test-support",
  "jarvis-execpolicy",
@@ -6661,6 +6695,7 @@ dependencies = [
  "jarvis-feedback",
  "jarvis-file-system",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-home",
  "jarvis-hooks",
  "jarvis-http-client",
@@ -6757,6 +6792,7 @@ dependencies = [
  "jarvis-exec-server",
  "jarvis-extension-api",
  "jarvis-features",
+ "jarvis-history",
  "jarvis-home",
  "jarvis-image-generation-extension",
  "jarvis-login",
@@ -6780,7 +6816,6 @@ dependencies = [
  "jarvis-app-server-protocol",
  "jarvis-config",
  "jarvis-connectors",
- "jarvis-core-skills",
  "jarvis-exec-server",
  "jarvis-exec-server-test-support",
  "jarvis-git-utils",
@@ -6794,7 +6829,6 @@ dependencies = [
  "jarvis-protocol",
  "jarvis-shell-command",
  "jarvis-skills",
- "jarvis-skills-extension",
  "jarvis-tools",
  "jarvis-utils-absolute-path",
  "jarvis-utils-path",
@@ -6823,36 +6857,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "jarvis-core-skills"
+name = "jarvis-diagnostics"
 version = "0.0.0"
 dependencies = [
- "anyhow",
- "dunce",
- "futures",
- "jarvis-analytics",
- "jarvis-config",
- "jarvis-context-fragments",
- "jarvis-exec-server",
- "jarvis-login",
- "jarvis-model-provider",
- "jarvis-otel",
- "jarvis-protocol",
- "jarvis-shell-command",
- "jarvis-skills",
- "jarvis-utils-absolute-path",
- "jarvis-utils-path-uri",
- "jarvis-utils-plugins",
- "jarvis-utils-string",
+ "libc",
  "pretty_assertions",
- "serde",
- "serde_json",
- "serde_yaml",
- "shlex",
- "tempfile",
- "tokio",
- "toml 0.9.11+spec-1.1.0",
- "tracing",
- "zip",
 ]
 
 [[package]]
@@ -6872,6 +6881,7 @@ dependencies = [
  "jarvis-core",
  "jarvis-feedback",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-login",
  "jarvis-model-provider-info",
  "jarvis-otel",
@@ -6912,9 +6922,11 @@ dependencies = [
  "bytes",
  "clatter",
  "ctor 0.6.3",
+ "dirs",
  "futures",
  "http 1.4.0",
  "jarvis-api",
+ "jarvis-config",
  "jarvis-exec-server-protocol",
  "jarvis-exec-server-test-support",
  "jarvis-file-system",
@@ -6925,6 +6937,7 @@ dependencies = [
  "jarvis-sandboxing",
  "jarvis-test-binary-support",
  "jarvis-utils-absolute-path",
+ "jarvis-utils-home-dir",
  "jarvis-utils-path-uri",
  "jarvis-utils-pty",
  "jarvis-utils-rustls-provider",
@@ -7016,6 +7029,7 @@ dependencies = [
  "jarvis-protocol",
  "jarvis-tools",
  "jarvis-utils-absolute-path",
+ "jarvis-utils-path-uri",
  "pretty_assertions",
  "serde_json",
  "tokio",
@@ -7082,6 +7096,7 @@ dependencies = [
  "anyhow",
  "jarvis-login",
  "jarvis-protocol",
+ "log",
  "mime_guess",
  "pretty_assertions",
  "sentry",
@@ -7178,6 +7193,7 @@ dependencies = [
  "jarvis-extension-api",
  "jarvis-otel",
  "jarvis-protocol",
+ "jarvis-rollout",
  "jarvis-state",
  "jarvis-tools",
  "jarvis-utils-absolute-path",
@@ -7200,6 +7216,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "jarvis-history"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "jarvis-protocol",
+ "pretty_assertions",
+ "schemars 0.8.22",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "jarvis-home"
 version = "0.0.0"
 dependencies = [
@@ -7215,6 +7243,7 @@ name = "jarvis-hooks"
 version = "0.0.0"
 dependencies = [
  "anyhow",
+ "async-channel",
  "chrono",
  "futures",
  "jarvis-config",
@@ -7222,6 +7251,7 @@ dependencies = [
  "jarvis-protocol",
  "jarvis-utils-absolute-path",
  "jarvis-utils-output-truncation",
+ "jarvis-utils-pty",
  "pretty_assertions",
  "regex",
  "schemars 0.8.22",
@@ -7298,6 +7328,9 @@ dependencies = [
  "jarvis-utils-absolute-path",
  "jarvis-utils-home-dir",
  "pretty_assertions",
+ "semver",
+ "serde",
+ "serde_json",
  "tempfile",
 ]
 
@@ -7402,6 +7435,7 @@ dependencies = [
  "jarvis-async-utils",
  "jarvis-config",
  "jarvis-connectors",
+ "jarvis-diagnostics",
  "jarvis-exec-server",
  "jarvis-exec-server-test-support",
  "jarvis-login",
@@ -7801,6 +7835,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "jarvis-queue-extension"
+version = "0.0.0"
+dependencies = [
+ "anyhow",
+ "core_test_support",
+ "jarvis-core",
+ "jarvis-extension-api",
+ "jarvis-protocol",
+ "jarvis-state",
+ "jarvis-thread-store",
+ "jarvis-utils-absolute-path",
+ "pretty_assertions",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "jarvis-response-debug-context"
 version = "0.0.0"
 dependencies = [
@@ -7843,6 +7898,7 @@ dependencies = [
  "jarvis-exec-server",
  "jarvis-http-client",
  "jarvis-keyring-store",
+ "jarvis-network-proxy",
  "jarvis-protocol",
  "jarvis-secrets",
  "jarvis-utils-cargo-bin",
@@ -7880,6 +7936,7 @@ dependencies = [
  "jarvis-extension-items",
  "jarvis-file-search",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-otel",
  "jarvis-protocol",
  "jarvis-state",
@@ -8005,11 +8062,13 @@ version = "0.0.0"
 dependencies = [
  "include_dir",
  "jarvis-protocol",
+ "jarvis-shell-command",
  "jarvis-utils-absolute-path",
  "jarvis-utils-path-uri",
  "pretty_assertions",
  "serde",
  "serde_yaml",
+ "shlex",
  "thiserror 2.0.18",
  "tracing",
 ]
@@ -8022,8 +8081,8 @@ dependencies = [
  "dunce",
  "futures",
  "insta",
+ "jarvis-analytics",
  "jarvis-config",
- "jarvis-core-skills",
  "jarvis-exec-server",
  "jarvis-extension-api",
  "jarvis-mcp",
@@ -8057,6 +8116,7 @@ dependencies = [
  "anyhow",
  "chrono",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-protocol",
  "jarvis-utils-absolute-path",
  "libsqlite3-sys",
@@ -8119,6 +8179,7 @@ dependencies = [
  "chrono",
  "futures",
  "jarvis-app-server-protocol",
+ "jarvis-extension-items",
  "jarvis-git-utils",
  "jarvis-install-context",
  "jarvis-otel",
@@ -8127,6 +8188,7 @@ dependencies = [
  "jarvis-state",
  "jarvis-utils-absolute-path",
  "jarvis-utils-path",
+ "jarvis-utils-path-uri",
  "pretty_assertions",
  "pulldown-cmark",
  "serde",
@@ -8203,6 +8265,7 @@ dependencies = [
  "jarvis-feedback",
  "jarvis-file-search",
  "jarvis-git-utils",
+ "jarvis-history",
  "jarvis-http-client",
  "jarvis-install-context",
  "jarvis-login",
@@ -8599,6 +8662,21 @@ dependencies = [
  "tracing-appender",
  "windows 0.58.0",
  "windows-sys 0.52.0",
+]
+
+[[package]]
+name = "jarvis-workload-identity"
+version = "0.0.0"
+dependencies = [
+ "jarvis-http-client",
+ "pretty_assertions",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "url",
+ "wiremock",
 ]
 
 [[package]]
@@ -10683,6 +10761,70 @@ dependencies = [
 ]
 
 [[package]]
+name = "protoc-bin-vendored"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d1c381df33c98266b5f08186583660090a4ffa0889e76c7e9a5e175f645a67fa"
+dependencies = [
+ "protoc-bin-vendored-linux-aarch_64",
+ "protoc-bin-vendored-linux-ppcle_64",
+ "protoc-bin-vendored-linux-s390_64",
+ "protoc-bin-vendored-linux-x86_32",
+ "protoc-bin-vendored-linux-x86_64",
+ "protoc-bin-vendored-macos-aarch_64",
+ "protoc-bin-vendored-macos-x86_64",
+ "protoc-bin-vendored-win32",
+]
+
+[[package]]
+name = "protoc-bin-vendored-linux-aarch_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c350df4d49b5b9e3ca79f7e646fde2377b199e13cfa87320308397e1f37e1a4c"
+
+[[package]]
+name = "protoc-bin-vendored-linux-ppcle_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a55a63e6c7244f19b5c6393f025017eb5d793fd5467823a099740a7a4222440c"
+
+[[package]]
+name = "protoc-bin-vendored-linux-s390_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1dba5565db4288e935d5330a07c264a4ee8e4a5b4a4e6f4e83fad824cc32f3b0"
+
+[[package]]
+name = "protoc-bin-vendored-linux-x86_32"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8854774b24ee28b7868cd71dccaae8e02a2365e67a4a87a6cd11ee6cdbdf9cf5"
+
+[[package]]
+name = "protoc-bin-vendored-linux-x86_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b38b07546580df720fa464ce124c4b03630a6fb83e05c336fea2a241df7e5d78"
+
+[[package]]
+name = "protoc-bin-vendored-macos-aarch_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "89278a9926ce312e51f1d999fee8825d324d603213344a9a706daa009f1d8092"
+
+[[package]]
+name = "protoc-bin-vendored-macos-x86_64"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "81745feda7ccfb9471d7a4de888f0652e806d5795b61480605d4943176299756"
+
+[[package]]
+name = "protoc-bin-vendored-win32"
+version = "3.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "95067976aca6421a523e491fce939a3e65249bac4b977adee0ee9771568e8aa3"
+
+[[package]]
 name = "psl"
 version = "2.1.184"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12139,6 +12281,10 @@ name = "semver"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d767eb0aabc880b29956c35734170f26ed551a859dbd361d140cdbeca61ab1e2"
+dependencies = [
+ "serde",
+ "serde_core",
+]
 
 [[package]]
 name = "sentry"

@@ -13,8 +13,8 @@ doctest = false
 workspace = true
 
 [dependencies]
+jarvis-analytics = { workspace = true }
 jarvis-config = { workspace = true }
-jarvis-core-skills = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-extension-api = { workspace = true }
 jarvis-mcp = { workspace = true }

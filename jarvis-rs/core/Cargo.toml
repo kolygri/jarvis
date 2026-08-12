@@ -34,7 +34,7 @@ jarvis-connectors = { workspace = true }
 jarvis-context-fragments = { workspace = true }
 jarvis-config = { workspace = true }
 jarvis-core-plugins = { workspace = true }
-jarvis-core-skills = { workspace = true }
+jarvis-diagnostics = { workspace = true }
 jarvis-exec-server = { workspace = true }
 jarvis-extension-api = { workspace = true }
 jarvis-extension-items = { workspace = true }
@@ -49,6 +49,7 @@ jarvis-models-manager = { workspace = true }
 jarvis-shell-command = { workspace = true }
 jarvis-execpolicy = { workspace = true }
 jarvis-git-utils = { workspace = true }
+jarvis-history = { workspace = true }
 jarvis-hooks = { workspace = true }
 jarvis-http-client = { workspace = true }
 jarvis-install-context = { workspace = true }
